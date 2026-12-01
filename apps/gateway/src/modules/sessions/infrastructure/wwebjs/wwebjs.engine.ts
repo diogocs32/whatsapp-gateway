@@ -136,7 +136,7 @@ export class FencedLocalAuth extends LocalAuth {
 // quebra getChats/getContacts (o wwebjs depende do Store interno). Fixar acelera e estabiliza.
 // DEFAULT = última build validada com chip (14/08/2026). Ela sai do catálogo em 13/10/2026;
 // a candidata 2.3000.1046934385-alpha deve passar por canário por sessão antes de promoção.
-// O patch desta versão inclui o fallback `$1` e o `__x_id` da mídia.
+// O fallback `$1` e o `__x_id` da mídia vêm do upstream desde a 1.34.8 (PRs #201832 e #201923).
 // WWEBJS_WEB_VERSION aceita: versão explícita | 'auto' (currentVersion do wa-version — MAIS NOVA,
 // risco de LID-only nos contatos) | 'live' (não fixa). Config por sessão prevalece sobre a env.
 const DEFAULT_WEB_VERSION = '2.3000.1045101284-alpha';
@@ -2352,7 +2352,8 @@ export class WWebJSEngine implements IEngine {
     const abort = new AbortController();
     try {
       const work = this.mediaQueue.run(async () => {
-        // O pin 1780711 oferece downloadMediaStream; fallback só para instalação divergente.
+        // A 1.34.8 (contém o commit 1780711) oferece downloadMediaStream; fallback só para
+        // instalação divergente.
         const canStream = typeof msg.downloadMediaStream === 'function';
         const streamed = canStream
           ? await msg.downloadMediaStream({
@@ -2849,7 +2850,8 @@ export class WWebJSEngine implements IEngine {
 
   // Auto-heal do P-014: a página com event loop preso NÃO volta sozinha — um reload (F5 via CDP,
   // que age pelo processo do browser mesmo com o renderer ocupado) refaz a página, e a re-injeção
-  // pós-navegação (fix do commit 1780711 — main-frame filter no framenavigated) recoloca o Store.
+  // pós-navegação (fix do commit 1780711, incluído na 1.34.8 — main-frame filter no
+  // framenavigated) recoloca o Store.
   // SEM QR: o pareamento persiste no perfil. Single-flight + cooldown para não flapar; disparado
   // pelo probe do withStoreReady quando a página não responde.
   private lastHealAt = 0;

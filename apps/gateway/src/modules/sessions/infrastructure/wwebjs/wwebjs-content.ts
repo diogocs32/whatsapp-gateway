@@ -244,7 +244,8 @@ export function wwebjsForwardBlock(msg: WwebjsForwardLike): string | null {
 }
 
 // Chave de mensagem do WhatsApp Web: `_serialized`, ou `$1` nas builds ≥ 2.3000.104x (rename do WA
-// Web que o patch `$1` só corrige em `msg.id` — patches/whatsapp-web.js+1.34.7.patch).
+// Web). A 1.34.8 normaliza id/from/to/author (Base._normalizeId, PR #201832), mas NÃO o `msgId`
+// da reação (Reaction.js: `parentMsgKey` cru) — por isso a leitura defensiva continua aqui.
 function serializedOf(k: unknown): string | null {
   if (!k || typeof k !== 'object') return null;
   const o = k as { _serialized?: unknown; $1?: unknown };

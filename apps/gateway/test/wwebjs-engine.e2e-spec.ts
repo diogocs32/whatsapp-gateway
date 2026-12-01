@@ -703,12 +703,13 @@ describe('WWebJSEngine — shutdown limpo do processo (P-015)', () => {
   });
 });
 
-describe('patch `$1` do WhatsApp Web aplicado na lib (B-002)', () => {
-  // O WA Web ≥2.3000.104x renomeou `_serialized` → `$1` nas message keys; sem o patch
-  // (patches/whatsapp-web.js+1.34.7.patch, aplicado pelo postinstall via patch-package) a lib
-  // quebra em getChats/sendMessage/downloadMedia nas builds novas. Este teste falha ALTO se o
-  // install rodou sem aplicar o patch (ex.: patches/ fora do COPY do Dockerfile).
-  it('Utils.js instalado contém o helper getMsgKeyId e Puppeteer.js o guard de exposeFunction', async () => {
+describe('fix `$1` do WhatsApp Web e patch 1.34.8 presentes na lib (B-002)', () => {
+  // O WA Web ≥2.3000.104x renomeou `_serialized` → `$1` nas message keys; sem o fallback a lib
+  // quebra em getChats/sendMessage/downloadMedia nas builds novas. Desde a 1.34.8 o fallback vem do
+  // upstream (PR #201832); patches/whatsapp-web.js+1.34.8.patch (postinstall via patch-package)
+  // mantém getChats tolerante e o guard de exposeFunction. Este teste falha ALTO se a lib regredir
+  // ou se o install rodou sem aplicar o patch (ex.: patches/ fora do COPY do Dockerfile).
+  it('Utils.js instalado normaliza `$1` e isola chats; Puppeteer.js tem o guard de exposeFunction', async () => {
     const { createRequire } = await import('node:module');
     const { readFile } = await import('node:fs/promises');
     const { dirname, join: joinPath } = await import('node:path');
@@ -718,8 +719,8 @@ describe('patch `$1` do WhatsApp Web aplicado na lib (B-002)', () => {
       joinPath(libRoot, 'src/util/Injected/Utils.js'),
       'utf8',
     );
-    expect(utils).toContain('window.WWebJS.getMsgKeyId');
-    expect(utils).toContain('key?._serialized ?? key?.$1');
+    expect(utils).toContain('_serialized: msg.id.$1');
+    expect(utils).toContain('getChats ignorou chats');
     const pup = await readFile(
       joinPath(libRoot, 'src/util/Puppeteer.js'),
       'utf8',
