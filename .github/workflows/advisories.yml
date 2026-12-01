@@ -49,7 +49,7 @@ jobs:
       # apps/gateway/Dockerfile. A versão exata mantém o runner em paridade com as imagens (E16).
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0 (node24)
         with:
-          node-version: '26.10.0'
+          node-version: '26.13.1'
           package-manager-cache: false
 
       - name: Autoteste do comparador de faixas (offline)

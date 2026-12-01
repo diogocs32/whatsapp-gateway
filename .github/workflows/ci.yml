@@ -42,7 +42,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0 (node24)
         with:
-          node-version: '26.10.0'
+          node-version: '26.13.1'
           cache: npm
 
       - name: Instalar dependências (allowScripts revisado — E16)
@@ -117,7 +117,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0 (node24)
         with:
-          node-version: '26.10.0'
+          node-version: '26.13.1'
           package-manager-cache: false
 
       # Os dois apps do Dokploy são construídos com estes Dockerfiles (contexto = raiz). Quebra de

@@ -48,8 +48,8 @@ são 63 repos = 63 requisições por rodada em 25/09, nenhum com mais de 100 adv
 `gh auth login` antes. **Exit:** `0` nada pendente · `1`
 pendência · `2` falha de consulta/config (API fora, rede, repo renomeado sem config atualizado).
 
-**O Node local NÃO conta:** o runtime avaliado é o do `FROM node:26.10.0-bookworm-slim` do estágio
-final de `apps/gateway/Dockerfile` (undici 8.10.2); `ARG` e espelho de registry são resolvidos. Se o
+**O Node local NÃO conta:** o runtime avaliado é o do `FROM node:26.13.1-bookworm-slim` do estágio
+final de `apps/gateway/Dockerfile` (undici 8.12.4); `ARG` e espelho de registry são resolvidos. Se o
 estágio final voltar a uma tag móvel (ou digest puro), a rodada sai com **exit 2** — a versão de
 produção ficaria ao acaso do cache do build. Advisory novo do undici ou release de segurança do Node
 (`security: true` em `nodejs.org/dist/index.json`) mais nova que a fixada → **subir o `FROM` nos DOIS
@@ -154,7 +154,8 @@ releases de segurança do próprio Node são lidas de `nodejs.org/dist/index.jso
 **Troca assumida com o pin (D-023):** o Node de produção não sobe mais sozinho com o cache do build —
 o gatilho para subir o `FROM` é esse alerta. Tabela útil (conferida em 25/09 em
 `deps/undici/src/package.json` de cada tag): Node 26.8.0/26.8.1 → undici 8.10.0; 26.8.2, 26.9.0 e
-26.10.0 → 8.10.2.
+26.10.0 → 8.10.2; 26.13.1 → 8.12.4 (conferido em 30/11 nas notas da
+[v26.13.1](https://github.com/nodejs/node/releases/tag/v26.13.1), release de segurança).
 
 ## 7. Quando revisar a lista de repos
 

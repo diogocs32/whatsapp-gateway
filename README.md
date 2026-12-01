@@ -50,10 +50,10 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 
 ## Pré-requisitos
 
-- **Node 26.10.0 / npm 11.19.1** (versões do CI e das imagens; mínimo técnico Node ≥ 22.22). No WSL, via nvm:
+- **Node 26.13.1 / npm 11.20.0** (versões do CI e das imagens; mínimo técnico Node ≥ 22.22). No WSL, via nvm:
   ```bash
-  nvm install 26.10.0 && nvm alias default 26.10.0 && nvm use 26.10.0
-  node -v   # v26.10.0
+  nvm install 26.13.1 && nvm alias default 26.13.1 && nvm use 26.13.1
+  node -v   # v26.13.1
   ```
 - **Docker** + Docker Compose (para Postgres/Redis/MinIO).
 
