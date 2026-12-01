@@ -563,18 +563,66 @@ export const WEBHOOK_EVENTS = [
   'session.client_too_old',
 ] as const;
 
-// ---- API keys (F9.1) ----
+// ---- API keys (F9.1; escopos P-121/D-055) ----
+// Catálogo de escopos e presets. ESPELHO de apps/gateway/src/modules/iam/domain/api-key-scope.ts
+// (fonte de verdade; o gateway é CommonJS e não importa valor deste pacote) — o tsc do gateway
+// prova que os dois são idênticos (`api-key-scope.spec.ts`). Chave com `scopes` vazio = Completa
+// (legado, acesso total via API); com escopos = restrita às rotas que declaram um deles
+// (tabela rota → escopo em docs/INTEGRACAO.md §1.1).
+export const API_KEY_SCOPES = [
+  'sessoes:ler',
+  'saude:ler',
+  'mensagens:ler',
+  'mensagens:enviar',
+  'mensagens:marcar-lida',
+  'presenca',
+  'contatos:ler',
+  'contatos:verificar',
+  'inbox:ler',
+] as const;
+export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
+
+export const API_KEY_PRESETS = {
+  'atendimento-ia': [
+    'sessoes:ler',
+    'saude:ler',
+    'mensagens:ler',
+    'mensagens:enviar',
+    'mensagens:marcar-lida',
+    'presenca',
+    'contatos:ler',
+    'contatos:verificar',
+  ],
+  'somente-leitura': [
+    'sessoes:ler',
+    'saude:ler',
+    'mensagens:ler',
+    'contatos:ler',
+    'inbox:ler',
+  ],
+  completo: [],
+} as const satisfies Record<string, readonly ApiKeyScope[]>;
+export type ApiKeyPreset = keyof typeof API_KEY_PRESETS;
+
 export interface ApiKeyDto {
   id: string;
   name: string;
   prefix: string;
+  // P-121 (aditivo): escopos gravados na chave, na ordem do catálogo; [] = Completa (legado).
+  // `string[]` (não ApiKeyScope[]): uma linha antiga pode guardar valor fora do catálogo atual,
+  // que o gateway trata como "não libera nada".
+  scopes: string[];
   lastUsedAt: string | null;
   revokedAt: string | null;
   createdAt: string;
 }
 
+// P-121 (aditivo): `preset` OU `scopes` (os dois juntos = 400; `scopes: []` = 400). Só `name` cria a
+// chave Completa de sempre. Escopo fora do catálogo = 400.
 export interface CreateApiKeyRequest {
   name: string;
+  preset?: ApiKeyPreset;
+  scopes?: ApiKeyScope[];
 }
 
 // Resposta da criação: a chave em texto (`key`) é retornada UMA ÚNICA VEZ.
@@ -583,6 +631,7 @@ export interface CreatedApiKeyDto {
   name: string;
   prefix: string;
   key: string;
+  scopes: string[]; // P-121 (aditivo): o que ficou gravado; [] = Completa
 }
 
 // ---- Usuários / assentos (F9.4) ----

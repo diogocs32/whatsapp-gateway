@@ -197,7 +197,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `assignSingle` L325, `ProxiesController.setAssignment` (proxies.controller.ts:216)
 - `markReleased(sessionId, sessionName)` · L374 · async
   - chama: `ProxyRepository.markReleased` (proxy.repository.ts:101)
-  - chamado por: `SessionsController.remove` (sessions.controller.ts:406)
+  - chamado por: `SessionsController.remove` (sessions.controller.ts:411)
 - `suggestionFor(sessionName)` · L395 · async
   - chama: `pickReleased` (proxy-suggestion.ts:18), `suggestionAvailability` (proxy-suggestion.ts:40), `ProxyRepository.findById` (proxy.repository.ts:59), `ProxyRepository.findReleasedByName` (proxy.repository.ts:108), `ProxyRepository.proxyOwnerName` (proxy.repository.ts:89)
   - chamado por: `ProxiesController.suggestion` (proxies.controller.ts:89)

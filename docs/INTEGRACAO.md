@@ -8,8 +8,67 @@
 
 ## 1. Autenticação
 
-Toda rota `/api/*` exige o header **`X-Api-Key: <sua-chave>`** (papel ADMIN; gere no painel).
+Toda rota `/api/*` exige o header **`X-Api-Key: <sua-chave>`** (gere no painel, card **API keys**).
+A chave **Completa** — todas as criadas antes de 01/12/2026 e as criadas pela API só com `name` —
+vale papel ADMIN, como sempre; a chave **restrita** só alcança as rotas dos escopos dela (§1.1).
 Sessões são referenciadas por **nome** (`campanha1`) ou ID — ambos funcionam na URL.
+
+### 1.1 Chave com permissão — escopos (P-121 · D-055, aditivo)
+
+Ao criar a chave, o painel oferece três presets (o recomendado já vem marcado):
+
+| Preset no painel                       | `preset` na API      | Escopos gravados                                                                                                                    | Para quê                                                                                           |
+| -------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Atendimento / IA** (recomendado)     | `atendimento-ia`     | `sessoes:ler` `saude:ler` `mensagens:ler` `mensagens:enviar` `mensagens:marcar-lida` `presenca` `contatos:ler` `contatos:verificar` | agente de IA ou atendimento; cobre as 11 ferramentas de [ia/ferramentas.json](ia/ferramentas.json) |
+| **Somente leitura**                    | `somente-leitura`    | `sessoes:ler` `saude:ler` `mensagens:ler` `contatos:ler` `inbox:ler`                                                                | painéis e relatórios; não envia, não altera e não consulta o WhatsApp                              |
+| **Completo (acesso total, como hoje)** | `completo` ou omitir | nenhum (`[]`)                                                                                                                       | integração de confiança, como o n8n em produção                                                    |
+
+**Regra.** Chave **sem escopo** = ADMIN em toda rota que aceita `X-Api-Key` (nada muda para o node
+n8n 0.4.1 nem para chave já emitida). Chave **com escopo** equivale a OPERATOR **só** nas rotas da
+tabela abaixo cujo escopo ela tem; qualquer outra rota responde **403** com o motivo:
+
+- `Chave sem permissão para esta ação: requer escopo <escopo>` — a rota está na tabela, a chave não
+  tem aquele escopo;
+- `Rota não disponível para chave restrita: nenhum escopo libera esta ação; …` — a rota não está na
+  tabela (ex.: start/stop/restart/logout/QR, localização, enquete, reação, encaminhar, grupos,
+  canais, campanhas, bloquear/salvar contato, perfil, config de envio, overrides do guard-rail,
+  inventário, triagem da caixa única, `GET /guardrail/{sessao}`);
+- `Rota de administração não disponível para chave restrita (requer papel ADMIN); …` — criar,
+  renomear ou apagar sessão, webhooks, proxies, `PATCH /guardrail/config`.
+
+O 403 sai **antes** de validar o corpo e de resolver a sessão. As rotas do painel (`/api/api-keys`,
+`/api/users`, `/api/license`, `/api/audit`, `PUT /api/branding`, `/connect-link`) continuam só com o
+login: qualquer `X-Api-Key` recebe 401. O escopo **não** limita a sessão (uma chave restrita alcança
+todas as sessões — P-123) e não muda depois de criada: para trocar, crie outra chave e revogue a
+antiga. `mensagens:enviar` inclui o primeiro contato (`cold: true`); o guard-rail (423) vale igual.
+
+**Tabela rota → escopo** (fonte executável:
+`apps/gateway/src/modules/iam/interface/api-key-scope-routes.spec.ts` — rota que ganha ou perde
+escopo quebra esse teste até a tabela ser atualizada):
+
+| Escopo                  | Rotas (`{s}` = sessão por nome ou ID)                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sessoes:ler`           | `GET /api/sessions` · `GET /api/sessions/{s}` · `GET /api/sessions/{s}/config`                                                                                                             |
+| `saude:ler`             | `GET /api/sessions/{s}/health` · `GET /api/guardrail/config` · `GET /api/observability/summary` · `GET /api/observability/{timeline,reply-rate,new-recipients}/{s}`                        |
+| `mensagens:ler`         | `GET /api/sessions/{s}/messages` · `GET …/messages/conversations` · `GET …/messages/search` · `GET …/messages/{msgId}/media`                                                               |
+| `mensagens:enviar`      | `POST /api/sessions/{s}/messages/text` · `POST …/messages/media` · `POST …/messages/media-url`                                                                                             |
+| `mensagens:marcar-lida` | `POST /api/sessions/{s}/messages/{msgId}/read`                                                                                                                                             |
+| `presenca`              | `POST /api/sessions/{s}/presence` — `composing`/`recording`/`paused` valem para o chat; **`available`/`unavailable` mudam a presença GLOBAL da conta** (online/offline)                    |
+| `contatos:ler`          | `GET /api/sessions/{s}/contacts/directory` (agenda salva no banco)                                                                                                                         |
+| `contatos:verificar`    | `POST /api/sessions/{s}/contacts/check` · `GET …/contacts/check-quota` · `GET …/contacts/{jid}/profile-picture` (as duas consultas vão ao WhatsApp ao vivo e servem para enumerar números) |
+| `inbox:ler`             | `GET /api/inbox/conversations` · `GET /api/inbox/messages`                                                                                                                                 |
+
+Webhook não tem escopo de propósito: quem cadastra webhook recebe o conteúdo de todas as mensagens
+numa URL qualquer — fica com a chave Completa ou o painel.
+
+**Criar pela API** (só com o login do painel, papel ADMIN): `POST /api/api-keys`
+`{"name":"agente-ia","preset":"atendimento-ia"}` ou `{"name":"…","scopes":["mensagens:ler","mensagens:enviar"]}`
+→ 201 `{id, name, prefix, key, scopes}` (a `key` aparece uma única vez). Só `{"name":"…"}` cria a
+chave Completa de sempre. **400:** `preset` e `scopes` juntos; `scopes: []` (para acesso total,
+omita os dois ou use `"preset":"completo"`); escopo fora do catálogo; `preset` desconhecido.
+`scopes` repetido é gravado uma vez, na ordem do catálogo. `GET /api/api-keys` devolve `scopes` de
+cada chave (`[]` = Completa). Tipos: `ApiKeyScope`, `ApiKeyPreset`, `API_KEY_PRESETS` em
+`packages/contracts`.
 
 > **Exceções (sem `X-Api-Key`):** `GET /api/branding` (público — a tela de login precisa dele) e
 > as rotas **`/api/public/connect*`** do link de conexão (E27, §11), cuja credencial é o token do

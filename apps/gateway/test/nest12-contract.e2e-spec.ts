@@ -96,11 +96,14 @@ describe('E18 — contrato /api consumido pelo n8n no runtime Nest 12', () => {
       payload: { name: keyName },
     });
     expect(created.statusCode).toBe(201);
+    // P-121 (D-055, aditivo): a criação devolve `scopes`; só `name` = chave Completa (`[]`), que
+    // vale ADMIN como sempre — é a chave que o node n8n 0.4.1 usa.
     expect(created.json()).toEqual({
       id: expect.any(String),
       name: keyName,
       prefix: expect.any(String),
       key: expect.any(String),
+      scopes: [],
     });
     apiKey = created.json().key;
     apiKeyId = created.json().id;

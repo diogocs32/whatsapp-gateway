@@ -12,6 +12,7 @@ import {
 import { z } from 'zod';
 import { clampInt } from '../../../shared-kernel/query-int';
 import { ApiKeyAuthGuard } from '../../iam/interface/api-key-auth.guard';
+import { RequiresScope } from '../../iam/interface/roles.decorator';
 import { RolesGuard } from '../../iam/interface/roles.guard';
 import { SessionRefPipe } from '../../sessions/interface/session-ref.pipe';
 import { deriveTriageStatus } from '../application/triage-status';
@@ -108,6 +109,7 @@ export class InboxController {
 
   // Lista de conversas de todos os aparelhos, mais recente primeiro, com o semáforo calculado.
   // `status` filtra a lista; os contadores vêm do conjunto INTEIRO (senão o painel mentiria).
+  @RequiresScope('inbox:ler')
   @Get('conversations')
   async conversations(
     @Query('limit') limit?: string,
@@ -145,6 +147,7 @@ export class InboxController {
 
   // Fluxo cronológico ("todas as mensagens na sequência") — carga inicial da tela. O tempo real
   // fica com o SSE `/api/events/stream`, que já entrega os eventos de todas as sessões.
+  @RequiresScope('inbox:ler')
   @Get('messages')
   async messages(
     @Query('limit') limit?: string,

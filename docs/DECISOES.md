@@ -1232,3 +1232,89 @@ forward.service.ts` (o `sendWithIntent` é do controller e `sessions` não pode 
   - React Router: CHANGELOG da `react-router@8.5.3` (v8.0.0, "Remove react-router-dom package").
   - Node: [v26.13.1](https://github.com/nodejs/node/releases/tag/v26.13.1).
   - Provas no [DONE](sessions/DONE-2026-11-30-2136-atualizacao-geral.md).
+
+## D-055 — 2026-12-01 — Chave de API com escopo: catálogo no iam, `@RequiresScope` por rota e negação por padrão; chave sem escopo segue ADMIN (P-121)
+
+- **Contexto:** pedido do dono (01/12): "pode começar a etapa das chaves de API com permissão". Até
+  aqui toda `X-Api-Key` valia ADMIN. Essa "decisão de produto" nunca virou D-xxx: vivia só no
+  comentário do `RolesGuard` (`apps/gateway/src/modules/iam/interface/roles.guard.ts:23-24` até
+  `a7df8d8`), foi registrada como intencional na ABE-10 de
+  [auditoria-melhorias-2026-09.md](auditoria-melhorias-2026-09.md) e ficou pendente na P-033
+  ("escopos de API key"). A coluna `wa_api_keys.scopes` era gravada vazia e ninguém a lia. Com o
+  guia de IA (`docs/ia`, Hermes), a chave passou a ir para agentes, que com ADMIN podiam apagar e
+  deslogar sessões, mudar guard-rail e cadastrar webhook. O limite era só o texto da skill.
+- **Decisão (substitui a antiga regra "API key = ADMIN", que passa a valer só para chave sem
+  escopo):**
+  1. **Catálogo único** de 9 escopos no domínio do iam (`iam/domain/api-key-scope.ts`):
+     `sessoes:ler`, `saude:ler`, `mensagens:ler`, `mensagens:enviar`, `mensagens:marcar-lida`,
+     `presenca`, `contatos:ler`, `contatos:verificar`, `inbox:ler`. O `packages/contracts` espelha os
+     valores para o painel (o gateway é CommonJS e não importa valor de lá), e o tsc do gateway prova
+     que os dois são idênticos (`api-key-scope.spec.ts`).
+  2. **`@RequiresScope(x)` só no método** (o guard lê só o handler): a tabela rota → escopo fica
+     explícita rota a rota. Rota sem o decorator é **negada** para chave restrita, então rota nova
+     nasce fechada. A tabela é executável (`iam/interface/api-key-scope-routes.spec.ts` varre todos os
+     controllers) e está em INTEGRACAO §1.1.
+  3. **Regra no `RolesGuard`:** `scopes` vazio = ADMIN, como antes (nada muda para chave já emitida
+     nem para o node n8n 0.4.1). `scopes` não vazio = OPERATOR, e só em rota com escopo contido na
+     chave e papel mínimo ≤ OPERATOR. Rota ADMIN/OWNER é negada mesmo que alguém ponha o decorator
+     nela. 403 com o motivo (escopo exigido, rota não disponível para chave restrita, rota de
+     administração). JWT do painel inalterado.
+  4. **Presets:** `atendimento-ia` (as 11 ferramentas de `docs/ia/ferramentas.json`, provado no e2e),
+     `somente-leitura` (só `*:ler`, sem `contatos:verificar`) e `completo` (`[]`).
+  5. **Criação aditiva:** `POST /api/api-keys` aceita `preset` OU `scopes`. Os dois juntos, `scopes: []`,
+     escopo ou preset desconhecido dão 400. Só `{name}` cria a chave Completa de sempre. A lista vai
+     sem repetição e na ordem do catálogo. A criação e a listagem devolvem `scopes`.
+  6. **Painel:** escolhe o preset ao criar ("Atendimento / IA" recomendado e pré-selecionado) e mostra
+     um selo por chave (antigas = "Completo"). Se o gateway devolver escopos diferentes do pedido
+     (gateway antigo ignora `preset`), o painel avisa que a chave tem acesso total.
+  7. **Fora de qualquer escopo, de propósito:** webhooks (rota ADMIN, e quem cadastra recebe o conteúdo
+     de todas as mensagens numa URL qualquer); `GET /api/guardrail/{sessao}` (com
+     `GUARDRAIL_ENFORCE=true` a avaliação pode mudar o estado); ciclo de vida, QR, localização,
+     enquete, reação, encaminhar, grupos, canais, campanhas, perfil e config de envio. Incluir uma rota
+     num escopo depois é aditivo; tirar quebra quem já usa. Por isso o catálogo começa mínimo.
+- **Alternativas rejeitadas:**
+  - Escopos amplos leitura/envio/administração (proposta original da P-121): "administração"
+    devolveria o ADMIN, e "envio" não separa presença e leitura.
+  - Escopo na classe do controller: libera rotas de escrita sem querer (ex.: triagem da caixa única).
+  - Liberar por padrão o que não declara escopo: rota nova nasceria aberta para a chave do agente.
+  - Migrar as chaves existentes para um preset: quebraria integrações em produção (R0).
+  - Escopo `webhooks:gerenciar`: contradiz a regra "chave restrita nunca é ADMIN" e abre exfiltração.
+  - `mensagens:primeiro-contato` separado de `mensagens:enviar`: é a mesma rota; o guard teria de ler
+    o corpo. O guard-rail (423) continua valendo para `cold: true`.
+  - `scopes: []` explícito como "Completa": uma lista vazia, que parece "nenhuma permissão", viraria
+    acesso total. Agora dá 400.
+  - Escopo por sessão e expiração agora (ABE-10): fora do pedido. Ficam na P-123.
+- **Consequências:**
+  - Contrato aditivo (`ApiKeyScope`, `ApiKeyPreset`, `API_KEY_SCOPES`, `API_KEY_PRESETS`, `scopes` em
+    `ApiKeyDto`/`CreatedApiKeyDto`, `preset`/`scopes` em `CreateApiKeyRequest`). Sem migration (a
+    coluna `scopes String[] @default([])` já existia), sem env.
+  - Deploy manual dos dois apps (D-027), gateway antes do painel. Painel novo com gateway velho: a
+    chave sai Completa e o painel avisa. Painel velho com gateway novo: só cria Completa, como antes.
+  - **Rollback do gateway** para um SHA anterior trata TODA chave restrita como ADMIN (o código antigo
+    ignora `scopes`). Antes de voltar versão, revogue as chaves restritas emitidas, ou aceite o risco.
+  - Os escopos de uma chave não mudam depois de criada: para trocar, crie outra e revogue a antiga.
+  - Uma chave restrita alcança todas as sessões (P-123).
+- **Fontes conferidas (01/12):** NestJS via Context7 `/nestjs/docs.nestjs.com`
+  (`content/fundamentals/execution-context.md`: decorator com `SetMetadata`, `Reflector.get` no
+  handler, `getAllAndOverride` método > classe). O índice não tem a 12.6.3, então conferi nas typings
+  instaladas (`@nestjs/core/services/reflector.service.d.ts:50-61,101-109`,
+  `@nestjs/common/decorators/core/set-metadata.decorator.d.ts`). zod 3.25.76 via Context7
+  `/colinhacks/zod` (`packages/docs/content/packages/v3.mdx`: `z.enum` com tupla `as const`,
+  `superRefine`/`addIssue`) e `apps/gateway/node_modules/zod/v3/types.d.ts:26-32,760-761`
+  (`RawCreateParams.message`). Provas no [DONE](sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md).
+- **Nota (01/12, revisão de código e verificação de segurança independentes do PR #51):** o núcleo
+  foi aprovado (180 rotas varridas, sem desvio da regra). Ajustes aplicados no mesmo PR:
+  1. `wa_api_keys.scopes` aceita NULL (a migration `20260622021044_add_api_keys` não tem NOT NULL).
+     O Prisma já entregava `[]`, e agora o repositório normaliza `scopes ?? []` explicitamente
+     (NULL = Completa, como `[]`), com unit e e2e sobre uma linha NULL real. Não criamos
+     `SET NOT NULL`: geraria drift com o DDL que o Prisma espera para `String[]`. O marcador
+     explícito de acesso total ficou na P-124.
+  2. `GET …/contacts/:jid/profile-picture` saiu de `contatos:ler` para `contatos:verificar`: é
+     consulta ao vivo no WhatsApp e serve para enumerar números. O preset `somente-leitura` deixa de
+     consultar o WhatsApp; o `atendimento-ia` segue com acesso. Nenhuma das 11 ferramentas usa a rota.
+  3. O rótulo de `presenca` passou a dizer que `available`/`unavailable` mudam a presença GLOBAL da
+     conta (`baileys.engine.ts:1854`). Restringir isso para chave restrita ficou como opção na P-123.
+  4. Painel: o "+ Nova chave" volta ao preset recomendado ao abrir e ao fechar.
+  5. A skill do Hermes tirou o ciclo de vida da sessão do alcance do agente (é do painel).
+  - Achados anteriores ao PR, registrados sem implementar: `cold` declarado pelo cliente escapa do G5
+    (P-125), destino com `@` alcança grupo/canal/status (P-126) e higiene do e2e (P-127).

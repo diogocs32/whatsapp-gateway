@@ -57,12 +57,13 @@ publica** uma especificação OpenAPI; ela está registrada como [P-119](../PEND
 isso:
 
 - não escreva um OpenAPI à mão a partir deste guia para colocar em produção (sairia do contrato sem
-  teste e expõe a chave ADMIN a um GPT);
+  teste e entregaria uma chave a um GPT de terceiros);
 - para automação com modelos da OpenAI, use a API com function calling
   ([ferramentas.md](ferramentas.md#3-openai)).
 
-Quando a P-119 sair, a Action usará autenticação por API key (header `X-Api-Key`), e o esquema deve
-expor só as rotas das ferramentas, não as de administração.
+Quando a P-119 sair, a Action usará autenticação por API key (header `X-Api-Key`) com uma chave
+**Atendimento / IA** (P-121 — o gateway devolve 403 nas rotas de administração), e o esquema deve
+expor só as rotas das ferramentas.
 
 ## n8n AI Agent
 

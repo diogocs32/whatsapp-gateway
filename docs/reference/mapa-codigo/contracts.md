@@ -6,16 +6,18 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 | Arquivo | Linhas |
 | --- | --- |
-| `contracts/index.ts` | 943 |
+| `contracts/index.ts` | 992 |
 
 ## `contracts/index.ts`
 
-943 linhas · caminho: `packages/contracts/src/index.ts`
-- importado por: `dashboard/components/chat/ChatThread.tsx`, `dashboard/components/chat/ForwardDialog.tsx`, `dashboard/components/chat/MediaView.tsx`, `dashboard/components/chat/MessageBubble.tsx`, `dashboard/components/chat/Reactions.tsx`, `dashboard/components/chat/forward-context.ts`, `dashboard/components/sessions/ConnectLinkDialog.tsx`, `dashboard/lib/api.ts`, `dashboard/lib/auth.tsx`, `dashboard/lib/branding.tsx`, `dashboard/lib/connect-link-memory.ts`, `dashboard/lib/connect-link.spec.ts`, `dashboard/lib/connect-link.ts`, `dashboard/lib/forward.spec.ts`, `dashboard/lib/forward.ts`, `dashboard/lib/live-events.spec.ts`, `dashboard/lib/live-events.ts`, `dashboard/lib/message-format.ts`, `dashboard/lib/proxy-suggestion.spec.ts`, `dashboard/lib/proxy-suggestion.ts`, `dashboard/lib/proxy-usage.spec.ts`, `dashboard/lib/proxy-usage.ts`, `dashboard/lib/public-connect.ts`, `dashboard/lib/send-feedback.ts`, `dashboard/lib/session-filter.spec.ts`, `dashboard/lib/session-filter.ts`, `dashboard/lib/session-sort.spec.ts`, `dashboard/lib/session-sort.ts`, `dashboard/routes/ApiKeys.tsx`, `dashboard/routes/Atendimento.tsx`, `dashboard/routes/Audit.tsx`, `dashboard/routes/Campaigns.tsx`, `dashboard/routes/Contacts.tsx`, `dashboard/routes/Dashboard.tsx`, `dashboard/routes/Groups.tsx`, `dashboard/routes/Health.tsx`, `dashboard/routes/Inbox.tsx`, `dashboard/routes/License.tsx`, `dashboard/routes/Proxies.tsx`, `dashboard/routes/Sessions.tsx`, `dashboard/routes/Users.tsx`, `dashboard/routes/Webhooks.tsx`
+992 linhas · caminho: `packages/contracts/src/index.ts`
+- importado por: `dashboard/components/chat/ChatThread.tsx`, `dashboard/components/chat/ForwardDialog.tsx`, `dashboard/components/chat/MediaView.tsx`, `dashboard/components/chat/MessageBubble.tsx`, `dashboard/components/chat/Reactions.tsx`, `dashboard/components/chat/forward-context.ts`, `dashboard/components/sessions/ConnectLinkDialog.tsx`, `dashboard/lib/api-key-presets.spec.ts`, `dashboard/lib/api-key-presets.ts`, `dashboard/lib/api.ts`, `dashboard/lib/auth.tsx`, `dashboard/lib/branding.tsx`, `dashboard/lib/connect-link-memory.ts`, `dashboard/lib/connect-link.spec.ts`, `dashboard/lib/connect-link.ts`, `dashboard/lib/forward.spec.ts`, `dashboard/lib/forward.ts`, `dashboard/lib/live-events.spec.ts`, `dashboard/lib/live-events.ts`, `dashboard/lib/message-format.ts`, `dashboard/lib/proxy-suggestion.spec.ts`, `dashboard/lib/proxy-suggestion.ts`, `dashboard/lib/proxy-usage.spec.ts`, `dashboard/lib/proxy-usage.ts`, `dashboard/lib/public-connect.ts`, `dashboard/lib/send-feedback.ts`, `dashboard/lib/session-filter.spec.ts`, `dashboard/lib/session-filter.ts`, `dashboard/lib/session-sort.spec.ts`, `dashboard/lib/session-sort.ts`, `dashboard/routes/ApiKeys.tsx`, `dashboard/routes/Atendimento.tsx`, `dashboard/routes/Audit.tsx`, `dashboard/routes/Campaigns.tsx`, `dashboard/routes/Contacts.tsx`, `dashboard/routes/Dashboard.tsx`, `dashboard/routes/Groups.tsx`, `dashboard/routes/Health.tsx`, `dashboard/routes/Inbox.tsx`, `dashboard/routes/License.tsx`, `dashboard/routes/Proxies.tsx`, `dashboard/routes/Sessions.tsx`, `dashboard/routes/Users.tsx`, `dashboard/routes/Webhooks.tsx`
 
 **Funções e constantes de topo**
 - `CONNECT_LINK_ERROR_CODES` = `[ 'CONNECT_LINK_NOT_FOUND', // 404: token ausente/inválido/desconheci…` · L299
 - `WEBHOOK_EVENTS` = `[ '*', 'message', 'message.ack', 'message.reaction', 'session.status'…` · L556
+- `API_KEY_SCOPES` = `[ 'sessoes:ler', 'saude:ler', 'mensagens:ler', 'mensagens:enviar', 'm…` · L572
+- `API_KEY_PRESETS` = `{ 'atendimento-ia': [ 'sessoes:ler', 'saude:ler', 'mensagens:ler', 'm…` · L585
 
 **Tipos**
 - type `Role` L4
@@ -74,57 +76,59 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - interface `SessionRestrictedPayload` L533 · 5 propriedade(s)
 - type `MessageAckStatus` L542
 - interface `MessageAckEventPayload` L543 · 5 propriedade(s)
-- interface `ApiKeyDto` L567 · 6 propriedade(s)
-- interface `CreateApiKeyRequest` L576 · 1 propriedade(s)
-- interface `CreatedApiKeyDto` L581 · 4 propriedade(s)
-- interface `UserDto` L589 · 5 propriedade(s)
-- interface `CreateUserRequest` L597 · 4 propriedade(s)
-- interface `UpdateUserRequest` L604 · 2 propriedade(s)
-- interface `UsersListResponse` L609 · 3 propriedade(s)
-- interface `LicenseStatus` L616 · 9 propriedade(s)
-- interface `InstallLicenseRequest` L628 · 1 propriedade(s)
-- interface `Branding` L633 · 4 propriedade(s)
-- interface `UpdateBrandingRequest` L640 · 4 propriedade(s)
-- interface `AuditLogDto` L648 · 7 propriedade(s)
-- type `ProxyProtocol` L659
-- type `ProxySource` L660
-- type `ProxyStatus` L661
-- type `ProxyMode` L662
-- type `ProxyStrategy` L663
-- interface `ProxyDto` L666 · 13 propriedade(s)
-- interface `ProxySessionRefDto` L684 · 2 propriedade(s)
-- interface `ProxyListItemDto` L691 · 2 propriedade(s)
-- interface `BulkDeleteProxiesRequest` L700 · 1 propriedade(s)
-- interface `BulkDeleteProxiesResult` L704 · 2 propriedade(s)
-- type `ProxySuggestionReason` L712
-- interface `ProxySuggestionDto` L714 · 6 propriedade(s)
-- interface `ProxySuggestionResponse` L723 · 1 propriedade(s)
-- interface `CreateProxyRequest` L727 · 6 propriedade(s)
-- interface `ProxyAssignmentDto` L736 · 6 propriedade(s)
-- interface `SetProxyAssignmentRequest` L747 · 6 propriedade(s)
-- interface `ProxyTestResult` L758 · 4 propriedade(s)
-- interface `BulkImportProxiesRequest` L765 · 2 propriedade(s)
-- interface `BulkImportResult` L771 · 3 propriedade(s)
-- interface `WebshareSyncResult` L777 · 4 propriedade(s)
-- type `GroupParticipantRole` L785
-- type `GroupParticipantAction` L786
-- interface `GroupParticipantDto` L788 · 4 propriedade(s)
-- interface `GroupDto` L795 · 8 propriedade(s)
-- interface `CreateGroupRequest` L806 · 2 propriedade(s)
-- interface `GroupParticipantsRequest` L811 · 2 propriedade(s)
-- interface `GroupSubjectRequest` L816 · 1 propriedade(s)
-- interface `GroupDescriptionRequest` L819 · 1 propriedade(s)
-- interface `GroupInviteDto` L822 · 2 propriedade(s)
-- interface `ContactCheckDto` L828 · 3 propriedade(s)
-- interface `ProfilePictureDto` L833 · 2 propriedade(s)
-- interface `BlockRequest` L837 · 2 propriedade(s)
-- interface `ContactDirectoryDto` L843 · 11 propriedade(s)
-- interface `ChannelDto` L858 · 4 propriedade(s)
-- interface `CreateChannelRequest` L864 · 2 propriedade(s)
-- type `CampaignStatus` L870
-- type `CampaignMessageType` L872
-- type `CampaignRecipientStatus` L874
-- interface `CampaignDto` L877 · 19 propriedade(s)
-- interface `CreateCampaignRequest` L901 · 15 propriedade(s)
-- interface `ReplyRateMetricDto` L920 · 13 propriedade(s)
-- interface `CampaignRecipientDto` L936 · 5 propriedade(s)
+- type `ApiKeyScope` L583
+- type `ApiKeyPreset` L605
+- interface `ApiKeyDto` L607 · 7 propriedade(s)
+- interface `CreateApiKeyRequest` L622 · 3 propriedade(s)
+- interface `CreatedApiKeyDto` L629 · 5 propriedade(s)
+- interface `UserDto` L638 · 5 propriedade(s)
+- interface `CreateUserRequest` L646 · 4 propriedade(s)
+- interface `UpdateUserRequest` L653 · 2 propriedade(s)
+- interface `UsersListResponse` L658 · 3 propriedade(s)
+- interface `LicenseStatus` L665 · 9 propriedade(s)
+- interface `InstallLicenseRequest` L677 · 1 propriedade(s)
+- interface `Branding` L682 · 4 propriedade(s)
+- interface `UpdateBrandingRequest` L689 · 4 propriedade(s)
+- interface `AuditLogDto` L697 · 7 propriedade(s)
+- type `ProxyProtocol` L708
+- type `ProxySource` L709
+- type `ProxyStatus` L710
+- type `ProxyMode` L711
+- type `ProxyStrategy` L712
+- interface `ProxyDto` L715 · 13 propriedade(s)
+- interface `ProxySessionRefDto` L733 · 2 propriedade(s)
+- interface `ProxyListItemDto` L740 · 2 propriedade(s)
+- interface `BulkDeleteProxiesRequest` L749 · 1 propriedade(s)
+- interface `BulkDeleteProxiesResult` L753 · 2 propriedade(s)
+- type `ProxySuggestionReason` L761
+- interface `ProxySuggestionDto` L763 · 6 propriedade(s)
+- interface `ProxySuggestionResponse` L772 · 1 propriedade(s)
+- interface `CreateProxyRequest` L776 · 6 propriedade(s)
+- interface `ProxyAssignmentDto` L785 · 6 propriedade(s)
+- interface `SetProxyAssignmentRequest` L796 · 6 propriedade(s)
+- interface `ProxyTestResult` L807 · 4 propriedade(s)
+- interface `BulkImportProxiesRequest` L814 · 2 propriedade(s)
+- interface `BulkImportResult` L820 · 3 propriedade(s)
+- interface `WebshareSyncResult` L826 · 4 propriedade(s)
+- type `GroupParticipantRole` L834
+- type `GroupParticipantAction` L835
+- interface `GroupParticipantDto` L837 · 4 propriedade(s)
+- interface `GroupDto` L844 · 8 propriedade(s)
+- interface `CreateGroupRequest` L855 · 2 propriedade(s)
+- interface `GroupParticipantsRequest` L860 · 2 propriedade(s)
+- interface `GroupSubjectRequest` L865 · 1 propriedade(s)
+- interface `GroupDescriptionRequest` L868 · 1 propriedade(s)
+- interface `GroupInviteDto` L871 · 2 propriedade(s)
+- interface `ContactCheckDto` L877 · 3 propriedade(s)
+- interface `ProfilePictureDto` L882 · 2 propriedade(s)
+- interface `BlockRequest` L886 · 2 propriedade(s)
+- interface `ContactDirectoryDto` L892 · 11 propriedade(s)
+- interface `ChannelDto` L907 · 4 propriedade(s)
+- interface `CreateChannelRequest` L913 · 2 propriedade(s)
+- type `CampaignStatus` L919
+- type `CampaignMessageType` L921
+- type `CampaignRecipientStatus` L923
+- interface `CampaignDto` L926 · 19 propriedade(s)
+- interface `CreateCampaignRequest` L950 · 15 propriedade(s)
+- interface `ReplyRateMetricDto` L969 · 13 propriedade(s)
+- interface `CampaignRecipientDto` L985 · 5 propriedade(s)

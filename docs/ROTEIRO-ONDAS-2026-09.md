@@ -70,6 +70,7 @@ Legenda: ⬜ a fazer · 🟡 em andamento · ✅ feita · ⏸️ bloqueada (ver 
 | E28   | 9    | Proxies: excluir vários de uma vez (marcar + 1 confirmação) e seletor verde (livre)/vermelho (em uso) com o nº de sessões por proxy, na sessão existente e na criação, sem bloquear compartilhar (P-107, pedido do dono 11/10)                                                        | `feature/onda9-e28-proxies-lote-uso`                       | merge ao fim; **deploy manual dos 2 apps** (gateway antes do painel; sem migration)                                                                                | ✅ 11/10 (D-051; PR desta feature)                                                                                                                                                                                                           |
 | E30   | 9    | Renomear sessão sem excluir e recriar: `PATCH /api/sessions/{sessao}` `{name}` (ADMIN, aditivo, sem reiniciar) + ✎/editor inline na coluna Nome da tela de Sessões; o filtro pedido junto já existia (E27/P-089) e só espera deploy (P-110, pedido do dono 07/11; E29 = A5 no PR #46) | `feature/onda9-e30-renomear-sessao`                        | merge ao fim; **deploy manual dos 2 apps** (gateway antes do painel; sem migration)                                                                                | ✅ 07/11 (D-053; PR #47) · **E30b/P-111 ordenação pelo cabeçalho ✅ 07/11 (PR #48, merge pelo dono)**                                                                                                                                        |
 | E31   | 5    | Atualização geral de versões, pedido do dono 30/11 (D-054): engines no mais novo publicado (Baileys rc14 + backport #2900; wwebjs 1.34.8 do registry), Nest 12.6.3, Prisma 7.10.1, BullMQ 6.7.10, React Router 8, Node 26.13.1; adiados em P-112 a P-117                              | `feature/atualizacao-geral-2026-11`                        | PR e **deploy manual dos 2 apps** pelo dono (gateway antes do painel; B-004 antes; sem migration)                                                                  | ✅ código 01/12 (sem PR; skill `atualizar-dependencias`)                                                                                                                                                                                     |
+| E32   | 9    | Chave de API com escopo, pedido do dono 01/12 (D-055): catálogo de 9 escopos no iam + `@RequiresScope` por rota (negação por padrão), presets Atendimento / IA (recomendado), Somente leitura e Completo; chave sem escopo segue ADMIN (P-121)                                        | `feature/p121-api-keys-escopo`                             | PR e **deploy manual dos 2 apps** pelo dono (gateway antes do painel; sem migration/env)                                                                           | ✅ código 01/12 (PR #51; merge pelo dono)                                                                                                                                                                                                    |
 
 **Ordem e porquê:** a Onda 1 vem antes de tudo porque o stop-first (B-004) só é seguro depois das
 guardas de build (P-055) e porque o Nest de produção tem advisory high (P-054). A Onda 6 (wwebjs)
@@ -633,6 +634,12 @@ Recorte P-022: licença/cgroup/withDeadline/probes/agendamento/C10/P-104 já tê
 Preserve patches/allowScripts/instalação estrita, brace-expansion runtime2.1.7/dev1.1.21/5.0.12, ip-address10.7.1/sharp0.35.5/librsvg2.63.2 e três smokes finais; TS5.9.3/CLI11/Vitest5/SWC/CJS/buildinfo, P-104/C10/CAS/P2002, D-047/D-048/D-049/D-050, W5/E20/épocas/lease/8s e arquivos locais. ATIVA WWEBJS intacta. P-100/P-101/P-102 abertas/P-099 sem drenar. Nenhuma conta/QR/contact-check/envio real/produção/Dokploy/deploy/canário; publicação/canários C/D/E/F/B-004/B-005/B-007, stop-first D-049/D-050 e snapshots E21 7dias/24h manuais preservados. Reconcilie docs/mapa/checkpoint R9 e entregue próxima mensagem conforme evidência.
 ```
 
+### E32 — chave de API com escopo (P-121, D-055) — onda 9 (produto) — ✅ código 01/12
+
+Pedido do dono (01/12): "pode começar a etapa das chaves de API com permissão". Ver
+[DONE](sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md) e D-055. Tabela rota → escopo em
+INTEGRACAO §1.1; ampliações (escopo por sessão, expiração, mais rotas) na P-123.
+
 ### E31 — atualização geral de versões (D-054) — onda 5 (manutenção) — ✅ código 01/12
 
 Pedido do dono no próprio chat (30/11), sem mensagem prévia: "atualize para versão mais atual do
@@ -1190,3 +1197,14 @@ Revisão/CI/merge finais canônicos no PR único; nenhuma ação produtiva.
 - Adiados: P-113 (zod 4), P-114 (aceite proposto), P-115 (build do WA Web), P-116 (majors e infra)
   e P-117 (menores). Deploy manual dos dois apps, gateway antes do painel e B-004 antes; sem
   migration/env. [DONE](sessions/DONE-2026-11-30-2136-atualizacao-geral.md).
+
+### 01/12 — E32 chave de API com escopo (P-121, D-055, sem deploy)
+
+- Pedido do dono (01/12): "pode começar a etapa das chaves de API com permissão".
+- Gateway: catálogo de 9 escopos em `iam/domain/api-key-scope.ts` (espelho em `packages/contracts`,
+  conferido no tsc), `@RequiresScope` em 24 rotas, regra no `RolesGuard` (sem escopo = ADMIN de
+  sempre; com escopo = OPERATOR só nas rotas do escopo; o resto 403). `POST /api/api-keys` aceita
+  `preset` ou `scopes` (aditivo); a lista devolve `scopes`.
+- Painel: preset na criação ("Atendimento / IA" pré-selecionado) e selo de permissão por chave.
+- Provas no [DONE](sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md). Deploy manual dos dois
+  apps, gateway antes do painel; sem migration/env.

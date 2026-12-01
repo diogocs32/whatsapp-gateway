@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiKeyAuthGuard } from '../iam/interface/api-key-auth.guard';
+import { RequiresScope } from '../iam/interface/roles.decorator';
 import { RolesGuard } from '../iam/interface/roles.guard';
 import { MetricsService } from './metrics.service';
 import { ReplyRateService } from './reply-rate.service';
@@ -16,11 +17,13 @@ export class ObservabilityController {
     private readonly newRecipients: NewRecipientsService,
   ) {}
 
+  @RequiresScope('saude:ler')
   @Get('summary')
   summary() {
     return this.metrics.summary();
   }
 
+  @RequiresScope('saude:ler')
   @Get('timeline/:sessionId')
   timeline(
     @Param('sessionId') sessionId: string,
@@ -32,6 +35,7 @@ export class ObservabilityController {
 
   // G4 — reply-rate por sessão (aceita id ou nome). Sem ?window devolve o snapshot 7d+30d;
   // com ?window=7|30 devolve só aquela janela. Modo observação: mede sem agir (quarentena é G5).
+  @RequiresScope('saude:ler')
   @Get('reply-rate/:sessionId')
   replyRateMetrics(
     @Param('sessionId') sessionId: string,
@@ -46,6 +50,7 @@ export class ObservabilityController {
 
   // E20 — contagem de novas relações sem resposta na janela fixa de 30 dias.
   // Leitura autenticada; não altera snapshots G4, estado G5 ou caminho de envio.
+  @RequiresScope('saude:ler')
   @Get('new-recipients/:sessionId')
   newRecipientMetrics(@Param('sessionId') sessionId: string) {
     return this.newRecipients.compute(sessionId);

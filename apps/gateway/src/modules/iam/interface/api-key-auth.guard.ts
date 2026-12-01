@@ -15,6 +15,14 @@ import {
   type JwtPayload,
 } from './auth.guard';
 
+// Quem a chave é, posto em `req.apiKey` para o RolesGuard (escopos — P-121/D-055) e para a
+// auditoria/log (nome). `scopes` vazio = chave legada/"Completa".
+export interface ApiKeyPrincipal {
+  id: string;
+  name: string;
+  scopes: readonly string[];
+}
+
 // Guard dos endpoints de API: aceita header X-Api-Key (integrações: n8n etc.) OU Bearer JWT (painel).
 // Compatível com o padrão WAHA/Evolution (X-Api-Key).
 @Injectable()
@@ -30,7 +38,7 @@ export class ApiKeyAuthGuard implements CanActivate {
       FastifyRequest & {
         cookies?: Record<string, string | undefined>;
         user?: JwtPayload;
-        apiKey?: { id: string; name: string };
+        apiKey?: ApiKeyPrincipal;
       }
     >();
 
@@ -42,7 +50,11 @@ export class ApiKeyAuthGuard implements CanActivate {
       if (!record) {
         throw new UnauthorizedException('API key inválida ou revogada');
       }
-      req.apiKey = { id: record.id, name: record.name };
+      req.apiKey = {
+        id: record.id,
+        name: record.name,
+        scopes: record.scopes,
+      };
       return true;
     }
 

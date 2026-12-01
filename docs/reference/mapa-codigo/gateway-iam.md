@@ -6,7 +6,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 | Arquivo | Linhas |
 | --- | --- |
-| `modules/iam/application/api-key.service.ts` | 49 |
+| `modules/iam/application/api-key.service.ts` | 62 |
 | `modules/iam/application/audit.service.ts` | 23 |
 | `modules/iam/application/auth-session.service.ts` | 160 |
 | `modules/iam/application/branding.service.ts` | 23 |
@@ -17,6 +17,8 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/iam/application/token.service.ts` | 37 |
 | `modules/iam/application/user.service.spec.ts` | 63 |
 | `modules/iam/application/user.service.ts` | 112 |
+| `modules/iam/domain/api-key-scope.spec.ts` | 157 |
+| `modules/iam/domain/api-key-scope.ts` | 115 |
 | `modules/iam/domain/api-key.repository.ts` | 31 |
 | `modules/iam/domain/audit.repository.ts` | 20 |
 | `modules/iam/domain/branding.repository.ts` | 10 |
@@ -31,14 +33,17 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/iam/domain/user.repository.ts` | 31 |
 | `modules/iam/iam.module.ts` | 93 |
 | `modules/iam/infrastructure/admin-seeder.ts` | 43 |
-| `modules/iam/infrastructure/prisma-api-key.repository.ts` | 77 |
+| `modules/iam/infrastructure/prisma-api-key.repository.spec.ts` | 53 |
+| `modules/iam/infrastructure/prisma-api-key.repository.ts` | 80 |
 | `modules/iam/infrastructure/prisma-audit.repository.ts` | 44 |
 | `modules/iam/infrastructure/prisma-branding.repository.ts` | 42 |
 | `modules/iam/infrastructure/prisma-license.repository.ts` | 28 |
 | `modules/iam/infrastructure/prisma-refresh-token.repository.ts` | 163 |
 | `modules/iam/infrastructure/prisma-user.repository.ts` | 89 |
-| `modules/iam/interface/api-key-auth.guard.ts` | 67 |
-| `modules/iam/interface/api-keys.controller.ts` | 56 |
+| `modules/iam/interface/api-key-auth.guard.ts` | 79 |
+| `modules/iam/interface/api-key-scope-routes.spec.ts` | 172 |
+| `modules/iam/interface/api-keys.controller.spec.ts` | 110 |
+| `modules/iam/interface/api-keys.controller.ts` | 106 |
 | `modules/iam/interface/audit.controller.ts` | 31 |
 | `modules/iam/interface/audit.interceptor.spec.ts` | 315 |
 | `modules/iam/interface/audit.interceptor.ts` | 102 |
@@ -48,34 +53,35 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/iam/interface/csrf.spec.ts` | 160 |
 | `modules/iam/interface/csrf.ts` | 88 |
 | `modules/iam/interface/license.controller.ts` | 57 |
-| `modules/iam/interface/roles.decorator.ts` | 9 |
-| `modules/iam/interface/roles.guard.ts` | 62 |
+| `modules/iam/interface/roles.decorator.ts` | 19 |
+| `modules/iam/interface/roles.guard.spec.ts` | 293 |
+| `modules/iam/interface/roles.guard.ts` | 82 |
 | `modules/iam/interface/users.controller.ts` | 114 |
 
 ## `modules/iam/application/api-key.service.ts`
 
-49 linhas · caminho: `apps/gateway/src/modules/iam/application/api-key.service.ts`
-- importa (interno): `shared-kernel/crypto.ts`, `shared-kernel/ulid.ts`, `modules/iam/domain/api-key.repository.ts`
-- importado por: `modules/iam/iam.module.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/api-keys.controller.ts`
+62 linhas · caminho: `apps/gateway/src/modules/iam/application/api-key.service.ts`
+- importa (interno): `shared-kernel/crypto.ts`, `shared-kernel/ulid.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/domain/api-key.repository.ts`
+- importado por: `modules/iam/iam.module.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/api-keys.controller.spec.ts`, `modules/iam/interface/api-keys.controller.ts`
 
-**class `ApiKeyService`** L18 · @Injectable
+**class `ApiKeyService`** L20 · @Injectable
 - injeta (construtor): `repo: @Inject(API_KEY_REPOSITORY) ApiKeyRepository`
-- `constructor(repo)` · L20
-- `create(name, scopes)` · L25 · async
+- `constructor(repo)` · L22
+- `create(name, scopes)` · L28 · async
   - chama: `ApiKeyRepository.create` (api-key.repository.ts:23), `sha512` (crypto.ts:154), `newId` (ulid.ts:4)
-  - chamado por: `ApiKeysController.create` (api-keys.controller.ts:26)
-- `list()` · L33
+  - chamado por: `ApiKeysController.create` (api-keys.controller.ts:70)
+- `list()` · L46
   - chama: `ApiKeyRepository.list` (api-key.repository.ts:25)
-  - chamado por: `ApiKeysController.list` (api-keys.controller.ts:37)
-- `revoke(id)` · L37
+  - chamado por: `ApiKeysController.list` (api-keys.controller.ts:86)
+- `revoke(id)` · L50
   - chama: `ApiKeyRepository.revoke` (api-key.repository.ts:26)
-  - chamado por: `ApiKeysController.revoke` (api-keys.controller.ts:50)
-- `validate(rawKey)` · L42 · async
+  - chamado por: `ApiKeysController.revoke` (api-keys.controller.ts:100)
+- `validate(rawKey)` · L55 · async
   - chama: `ApiKeyRepository.findByHash` (api-key.repository.ts:24), `ApiKeyRepository.touch` (api-key.repository.ts:27), `sha512` (crypto.ts:154)
-  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:28)
+  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:36)
 
 **Tipos**
-- interface `CreatedApiKey` L11 · 4 propriedade(s)
+- interface `CreatedApiKey` L12 · 5 propriedade(s)
 
 ## `modules/iam/application/audit.service.ts`
 
@@ -283,6 +289,53 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 **Tipos**
 - interface `CreateUserData` L23 · 4 propriedade(s)
 
+## `modules/iam/domain/api-key-scope.spec.ts`
+
+157 linhas · caminho: `apps/gateway/src/modules/iam/domain/api-key-scope.spec.ts`
+- importa (interno): `modules/iam/domain/api-key-scope.ts`, `modules/iam/domain/role.ts`
+
+- describe “P-121 — catálogo de escopos de chave de API” · L20
+  - it “packages/contracts espelha exatamente o catálogo e os presets do domínio” · L23
+  - it “catálogo sem repetição; presets só com escopos do catálogo, na ordem dele” · L36
+  - it “completo = vazio (legado); somente-leitura não envia, não marca lida, não verifica número” · L47
+  - it “isApiKeyScope e canonicalScopes (dedup + ordem do catálogo)” · L61
+  - it “scopesForCreate: nada = [] (Completa), preset = cópia do preset, lista = canônica” · L70
+- describe “P-121 — decideApiKeyAccess (regra do RolesGuard para X-Api-Key)” · L83
+  - it “chave legada (scopes vazio) = ADMIN em qualquer rota, com ou sem escopo” · L84
+  - it “restrita passa como OPERATOR na rota cujo escopo ela tem” · L97
+  - it “restrita: rota sem escopo declarado = negada (deny by default)” · L109
+  - it “restrita: escopo faltando = negada, dizendo qual escopo a rota exige” · L119
+  - it “restrita: rota ADMIN/OWNER negada mesmo que declare um escopo que a chave tem” · L132
+  - it “escopo gravado fora do catálogo não libera nada (falha fechada)” · L145
+
+## `modules/iam/domain/api-key-scope.ts`
+
+115 linhas · caminho: `apps/gateway/src/modules/iam/domain/api-key-scope.ts`
+- importa (interno): `modules/iam/domain/role.ts`
+- importado por: `modules/iam/application/api-key.service.ts`, `modules/iam/domain/api-key-scope.spec.ts`, `modules/iam/infrastructure/prisma-api-key.repository.spec.ts`, `modules/iam/interface/api-key-scope-routes.spec.ts`, `modules/iam/interface/api-keys.controller.spec.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.spec.ts`, `modules/iam/interface/roles.guard.ts`, `gateway/test/api-key-scopes.e2e-spec.ts`
+
+**Funções e constantes de topo**
+- `API_KEY_SCOPES` = `[ 'sessoes:ler', 'saude:ler', 'mensagens:ler', 'mensagens:enviar', 'm…` · L18
+- `API_KEY_PRESETS` = `{ 'atendimento-ia': [ 'sessoes:ler', 'saude:ler', 'mensagens:ler', 'm…` · L35
+- `API_KEY_PRESET_NAMES` = `[ 'atendimento-ia', 'somente-leitura', 'completo', ] as const satisfi…` · L56
+- `RESTRICTED_API_KEY_ROLE` = `'OPERATOR'` · L63
+- `isApiKeyScope(value)` · L65
+  - chamado por: `createApiKeySchema` (api-keys.controller.ts:26)
+- `canonicalScopes(scopes)` · L70
+  - chamado por: `scopesForCreate` L77
+- `scopesForCreate(input)` · L77
+  - chama: `canonicalScopes` L70
+  - chamado por: `ApiKeysController.create` (api-keys.controller.ts:70)
+- `API_KEY_DENIED` = `{ admin: (required: Role) => `Rota de administração não disponível pa…` · L88
+- `decideApiKeyAccess(keyScopes, routeScope, required)` · L100
+  - chama: `roleMeets` (role.ts:15)
+  - chamado por: `RolesGuard.canActivate` (roles.guard.ts:35)
+
+**Tipos**
+- type `ApiKeyScope` L29
+- type `ApiKeyPreset` L55
+- type `ApiKeyAccess` L85
+
 ## `modules/iam/domain/api-key.repository.ts`
 
 31 linhas · caminho: `apps/gateway/src/modules/iam/domain/api-key.repository.ts`
@@ -296,20 +349,20 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - interface `CreateApiKeyInput` L14 · 5 propriedade(s)
 - interface `ApiKeyRepository` L22
   - `ApiKeyRepository.create(input)` · L23
-    - implementado por: `PrismaApiKeyRepository.create` (prisma-api-key.repository.ts:24)
-    - chamado por: `ApiKeyService.create` (api-key.service.ts:25)
+    - implementado por: `PrismaApiKeyRepository.create` (prisma-api-key.repository.ts:27)
+    - chamado por: `ApiKeyService.create` (api-key.service.ts:28)
   - `ApiKeyRepository.findByHash(hash)` · L24
-    - implementado por: `PrismaApiKeyRepository.findByHash` (prisma-api-key.repository.ts:36)
-    - chamado por: `ApiKeyService.validate` (api-key.service.ts:42)
+    - implementado por: `PrismaApiKeyRepository.findByHash` (prisma-api-key.repository.ts:39)
+    - chamado por: `ApiKeyService.validate` (api-key.service.ts:55)
   - `ApiKeyRepository.list()` · L25
-    - implementado por: `PrismaApiKeyRepository.list` (prisma-api-key.repository.ts:41)
-    - chamado por: `ApiKeyService.list` (api-key.service.ts:33)
+    - implementado por: `PrismaApiKeyRepository.list` (prisma-api-key.repository.ts:44)
+    - chamado por: `ApiKeyService.list` (api-key.service.ts:46)
   - `ApiKeyRepository.revoke(id)` · L26
-    - implementado por: `PrismaApiKeyRepository.revoke` (prisma-api-key.repository.ts:48)
-    - chamado por: `ApiKeyService.revoke` (api-key.service.ts:37)
+    - implementado por: `PrismaApiKeyRepository.revoke` (prisma-api-key.repository.ts:51)
+    - chamado por: `ApiKeyService.revoke` (api-key.service.ts:50)
   - `ApiKeyRepository.touch(id)` · L27
-    - implementado por: `PrismaApiKeyRepository.touch` (prisma-api-key.repository.ts:55)
-    - chamado por: `ApiKeyService.validate` (api-key.service.ts:42)
+    - implementado por: `PrismaApiKeyRepository.touch` (prisma-api-key.repository.ts:58)
+    - chamado por: `ApiKeyService.validate` (api-key.service.ts:55)
 
 ## `modules/iam/domain/audit.repository.ts`
 
@@ -455,13 +508,13 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 ## `modules/iam/domain/role.ts`
 
 18 linhas · caminho: `apps/gateway/src/modules/iam/domain/role.ts`
-- importado por: `modules/iam/application/user.service.ts`, `modules/iam/domain/user.entity.ts`, `modules/iam/domain/user.repository.ts`, `modules/iam/infrastructure/prisma-user.repository.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/iam/interface/users.controller.ts`
+- importado por: `modules/iam/application/user.service.ts`, `modules/iam/domain/api-key-scope.spec.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/domain/user.entity.ts`, `modules/iam/domain/user.repository.ts`, `modules/iam/infrastructure/prisma-user.repository.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/iam/interface/users.controller.ts`
 
 **Funções e constantes de topo**
 - `ROLES` = `['OWNER', 'ADMIN', 'OPERATOR', 'VIEWER'] as const` · L2
 - `ROLE_RANK` = `{ VIEWER: 1, OPERATOR: 2, ADMIN: 3, OWNER: 4, }` · L7
 - `roleMeets(role, min)` · L15
-  - chamado por: `RolesGuard.canActivate` (roles.guard.ts:29)
+  - chamado por: `decideApiKeyAccess` (api-key-scope.ts:100), `RolesGuard.canActivate` (roles.guard.ts:35)
 
 **Tipos**
 - type `Role` L3
@@ -545,35 +598,44 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `onApplicationBootstrap()` · L26 · async
   - chama: `UserRepository.count` (user.repository.ts:22), `UserRepository.create` (user.repository.ts:21), `hashPassword` (crypto.ts:59), `newId` (ulid.ts:4)
 
+## `modules/iam/infrastructure/prisma-api-key.repository.spec.ts`
+
+53 linhas · caminho: `apps/gateway/src/modules/iam/infrastructure/prisma-api-key.repository.spec.ts`
+- importa (interno): `infra/prisma/prisma.service.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/infrastructure/prisma-api-key.repository.ts`
+
+- describe “P-121 — PrismaApiKeyRepository normaliza scopes NULL” · L32
+  - it “findByHash: NULL vira [] e a regra trata como chave Completa (ADMIN)” · L33
+  - it “list: NULL vira [], escopos gravados passam intactos” · L42
+
 ## `modules/iam/infrastructure/prisma-api-key.repository.ts`
 
-77 linhas · caminho: `apps/gateway/src/modules/iam/infrastructure/prisma-api-key.repository.ts`
+80 linhas · caminho: `apps/gateway/src/modules/iam/infrastructure/prisma-api-key.repository.ts`
 - importa (interno): `infra/prisma/prisma.service.ts`, `modules/iam/domain/api-key.repository.ts`
-- importado por: `modules/iam/iam.module.ts`
+- importado por: `modules/iam/iam.module.ts`, `modules/iam/infrastructure/prisma-api-key.repository.spec.ts`
 
-**class `PrismaApiKeyRepository`** L19 · @Injectable · `implements ApiKeyRepository`
+**class `PrismaApiKeyRepository`** L22 · @Injectable · `implements ApiKeyRepository`
 - injeta (construtor): `prisma: PrismaService`
-- `logger` · L21 · private · campo
-- `constructor(prisma)` · L22
-- `create(input)` · L24 · async
+- `logger` · L24 · private · campo
+- `constructor(prisma)` · L25
+- `create(input)` · L27 · async
   - implementa: `ApiKeyRepository.create` (api-key.repository.ts:23)
   - banco: `waApiKey.create`
-- `findByHash(hash)` · L36 · async
+- `findByHash(hash)` · L39 · async
   - implementa: `ApiKeyRepository.findByHash` (api-key.repository.ts:24)
-  - chama: `toDomain` L65
+  - chama: `toDomain` L68
   - banco: `waApiKey.findUnique`
-- `list()` · L41 · async
+- `list()` · L44 · async
   - implementa: `ApiKeyRepository.list` (api-key.repository.ts:25)
-  - chama: `toDomain` L65
+  - chama: `toDomain` L68
   - banco: `waApiKey.findMany`
-- `revoke(id)` · L48 · async
+- `revoke(id)` · L51 · async
   - implementa: `ApiKeyRepository.revoke` (api-key.repository.ts:26)
   - banco: `waApiKey.update`
-- `touch(id)` · L55 · async
+- `touch(id)` · L58 · async
   - implementa: `ApiKeyRepository.touch` (api-key.repository.ts:27)
   - banco: `waApiKey.update`
-- `toDomain(row)` · L65 · private
-  - chamado por: `findByHash` L36, `list` L41
+- `toDomain(row)` · L68 · private
+  - chamado por: `findByHash` L39, `list` L44
 
 **Tipos**
 - interface `ApiKeyRow` L9 · 7 propriedade(s)
@@ -710,34 +772,63 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/iam/interface/api-key-auth.guard.ts`
 
-67 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-key-auth.guard.ts`
+79 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-key-auth.guard.ts`
 - importa (interno): `bootstrap/config.ts`, `modules/iam/application/api-key.service.ts`, `modules/iam/interface/auth.guard.ts`
-- importado por: `modules/campaigns/interface/campaigns.controller.ts`, `modules/channels/interface/channels.controller.ts`, `modules/contacts/interface/contacts.controller.ts`, `modules/groups/interface/groups.controller.ts`, `modules/guardrail/guardrail.controller.ts`, `modules/iam/iam.module.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/observability/observability.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/session-account-inventory.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
+- importado por: `modules/campaigns/interface/campaigns.controller.ts`, `modules/channels/interface/channels.controller.ts`, `modules/contacts/interface/contacts.controller.ts`, `modules/groups/interface/groups.controller.ts`, `modules/guardrail/guardrail.controller.ts`, `modules/iam/iam.module.ts`, `modules/iam/interface/api-key-scope-routes.spec.ts`, `modules/iam/interface/roles.guard.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/observability/observability.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/session-account-inventory.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
 
-**class `ApiKeyAuthGuard`** L20 · @Injectable · `implements CanActivate`
+**class `ApiKeyAuthGuard`** L28 · @Injectable · `implements CanActivate`
 - injeta (construtor): `apiKeys: ApiKeyService` · `jwt: JwtService` · `config: ConfigService<Env, true>`
-- `constructor(apiKeys, jwt, config)` · L22
-- `canActivate(context)` · L28 · async
-  - chama: `ApiKeyService.validate` (api-key.service.ts:42), `assertCookieAuthCsrfSafe` (auth.guard.ts:46), `extractToken` (auth.guard.ts:33)
+- `constructor(apiKeys, jwt, config)` · L30
+- `canActivate(context)` · L36 · async
+  - chama: `ApiKeyService.validate` (api-key.service.ts:55), `assertCookieAuthCsrfSafe` (auth.guard.ts:46), `extractToken` (auth.guard.ts:33)
+
+**Tipos**
+- interface `ApiKeyPrincipal` L20 · 3 propriedade(s)
+
+## `modules/iam/interface/api-key-scope-routes.spec.ts`
+
+172 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-key-scope-routes.spec.ts`
+- importa (interno): `modules/iam/domain/api-key-scope.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`
+
+- describe “P-121 — tabela rota → escopo (metadata real de todos os controllers)” · L111
+  - it “as rotas com escopo são exatamente as da tabela” · L112
+  - it “toda rota com escopo aceita X-Api-Key, não exige ADMIN/OWNER e usa escopo do catálogo” · L123
+  - it “todo escopo do catálogo libera ao menos uma rota (nenhum escopo morto)” · L138
+  - it “rotas sensíveis seguem sem escopo (negadas para chave restrita)” · L142
+
+## `modules/iam/interface/api-keys.controller.spec.ts`
+
+110 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-keys.controller.spec.ts`
+- importa (interno): `modules/iam/application/api-key.service.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/interface/api-keys.controller.ts`
+
+- describe “P-121 — POST /api/api-keys (validação do create)” · L34
+  - it “só o nome (contrato de antes) cria a chave Completa: scopes []” · L35
+  - it “scopes explícito: sem repetição e na ordem do catálogo” · L53
+  - it “escopo desconhecido → 400 citando o valor e a lista válida” · L65
+  - it “scopes vazio → 400 (vazio não pode virar acesso total por engano)” · L74
+  - it “preset e scopes juntos → 400” · L80
+  - it “preset desconhecido → 400 com os nomes válidos” · L90
+  - it “nome continua obrigatório (1..60)” · L104
 
 ## `modules/iam/interface/api-keys.controller.ts`
 
-56 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-keys.controller.ts`
-- importa (interno): `modules/iam/application/api-key.service.ts`, `modules/iam/interface/auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`
-- importado por: `modules/iam/iam.module.ts`
+106 linhas · caminho: `apps/gateway/src/modules/iam/interface/api-keys.controller.ts`
+- importa (interno): `modules/iam/application/api-key.service.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/interface/auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`
+- importado por: `modules/iam/iam.module.ts`, `modules/iam/interface/api-keys.controller.spec.ts`, `modules/iam/interface/roles.guard.spec.ts`
 
-**class `ApiKeysController`** L20 · @UseGuards(JwtAuthGuard, RolesGuard) · @MinRole('ADMIN') · @Controller('api-keys')
+**class `ApiKeysController`** L64 · @UseGuards(JwtAuthGuard, RolesGuard) · @MinRole('ADMIN') · @Controller('api-keys')
 - injeta (construtor): `apiKeys: ApiKeyService`
-- `constructor(apiKeys)` · L24
-- `create(body)` · L26 · async · @Post
-  - chama: `ApiKeyService.create` (api-key.service.ts:25)
-- `list()` · L37 · async · @Get
-  - chama: `ApiKeyService.list` (api-key.service.ts:33)
-- `revoke(id)` · L50 · async · @Delete(':id')
-  - chama: `ApiKeyService.revoke` (api-key.service.ts:37)
+- `constructor(apiKeys)` · L68
+- `create(body)` · L70 · async · @Post
+  - chama: `ApiKeyService.create` (api-key.service.ts:28), `scopesForCreate` (api-key-scope.ts:77)
+- `list()` · L86 · async · @Get
+  - chama: `ApiKeyService.list` (api-key.service.ts:46)
+- `revoke(id)` · L100 · async · @Delete(':id')
+  - chama: `ApiKeyService.revoke` (api-key.service.ts:50)
 
 **Funções e constantes de topo**
-- `createSchema` = `z.object({ name: z.string().min(1).max(60) })` · L17
+- `createApiKeySchema` = `z .object({ name: z.string().min(1).max(60), preset: z .enum(API_KEY_…` · L26
+  - chama: `isApiKeyScope` (api-key-scope.ts:65)
 
 ## `modules/iam/interface/audit.controller.ts`
 
@@ -839,12 +930,12 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 **Funções e constantes de topo**
 - `extractToken(req)` · L33
-  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:28), `bearerOrCookieToken` L40, `canActivate` L63
+  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:36), `bearerOrCookieToken` L40, `canActivate` L63
 - `bearerOrCookieToken(req)` · L40
   - chama: `extractToken` L33
 - `assertCookieAuthCsrfSafe(req, config)` · L46
   - chama: `assertCsrfSafe` (csrf.ts:69), `parseAllowedOrigins` (csrf.ts:27)
-  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:28), `canActivate` L63
+  - chamado por: `ApiKeyAuthGuard.canActivate` (api-key-auth.guard.ts:36), `canActivate` L63
 
 **Tipos**
 - interface `JwtPayload` L13 · 3 propriedade(s)
@@ -863,7 +954,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `get()` · L29 · @Get
   - chama: `BrandingService.get` (branding.service.ts:14)
 - `update(body)` · L35 · async · @Put · @UseGuards(JwtAuthGuard, RolesGuard) · @MinRole('OWNER')
-  - chama: `BrandingService.set` (branding.service.ts:18), `MinRole` (roles.decorator.ts:8)
+  - chama: `BrandingService.set` (branding.service.ts:18), `MinRole` (roles.decorator.ts:10)
 
 **Funções e constantes de topo**
 - `updateSchema` = `z.object({ productName: z.string().min(1).max(60), primaryColor: z .s…` · L15
@@ -935,26 +1026,47 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/iam/interface/roles.decorator.ts`
 
-9 linhas · caminho: `apps/gateway/src/modules/iam/interface/roles.decorator.ts`
-- importa (interno): `modules/iam/domain/role.ts`
-- importado por: `modules/guardrail/guardrail.controller.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/audit.controller.ts`, `modules/iam/interface/branding.controller.ts`, `modules/iam/interface/license.controller.ts`, `modules/iam/interface/roles.guard.ts`, `modules/iam/interface/users.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
+19 linhas · caminho: `apps/gateway/src/modules/iam/interface/roles.decorator.ts`
+- importa (interno): `modules/iam/domain/api-key-scope.ts`, `modules/iam/domain/role.ts`
+- importado por: `modules/contacts/interface/contacts.controller.ts`, `modules/guardrail/guardrail.controller.ts`, `modules/iam/interface/api-key-scope-routes.spec.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/audit.controller.ts`, `modules/iam/interface/branding.controller.ts`, `modules/iam/interface/license.controller.ts`, `modules/iam/interface/roles.guard.spec.ts`, `modules/iam/interface/roles.guard.ts`, `modules/iam/interface/users.controller.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/observability/observability.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
 
 **Funções e constantes de topo**
-- `MIN_ROLE_KEY` = `'minRole'` · L4
-- `MinRole(role)` · L8
-  - chamado por: `GuardrailController.updateConfig` (guardrail.controller.ts:37), `BrandingController.update` (branding.controller.ts:35), `SessionsController.create` (sessions.controller.ts:104), `SessionsController.remove` (sessions.controller.ts:406), `SessionsController.update` (sessions.controller.ts:203)
+- `MIN_ROLE_KEY` = `'minRole'` · L5
+- `REQUIRED_SCOPE_KEY` = `'requiredApiKeyScope'` · L6
+- `MinRole(role)` · L10
+  - chamado por: `GuardrailController.updateConfig` (guardrail.controller.ts:38), `BrandingController.update` (branding.controller.ts:35), `SessionsController.create` (sessions.controller.ts:104), `SessionsController.remove` (sessions.controller.ts:411), `SessionsController.update` (sessions.controller.ts:205)
+- `RequiresScope(scope)` · L17
+  - chamado por: `ContactsController.check` (contacts.controller.ts:99), `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:92), `ContactsController.listDirectory` (contacts.controller.ts:61), `ContactsController.profilePicture` (contacts.controller.ts:120), `GuardrailController.config` (guardrail.controller.ts:32), `InboxController.conversations` (inbox.controller.ts:112), `InboxController.messages` (inbox.controller.ts:150), `MessagesController.conversations` (messages.controller.ts:267), `MessagesController.downloadMedia` (messages.controller.ts:446), `MessagesController.list` (messages.controller.ts:278), `MessagesController.markRead` (messages.controller.ts:489), `MessagesController.search` (messages.controller.ts:362), `MessagesController.sendMedia` (messages.controller.ts:652), `MessagesController.sendMediaUrl` (messages.controller.ts:723), `MessagesController.sendText` (messages.controller.ts:622), `ObservabilityController.newRecipientMetrics` (observability.controller.ts:53), `ObservabilityController.replyRateMetrics` (observability.controller.ts:38), `ObservabilityController.summary` (observability.controller.ts:20), `ObservabilityController.timeline` (observability.controller.ts:26), `SessionsController.get` (sessions.controller.ts:194), `SessionsController.getConfig` (sessions.controller.ts:245), `SessionsController.health` (sessions.controller.ts:235), `SessionsController.list` (sessions.controller.ts:173), `SessionsController.presence` (sessions.controller.ts:270)
+
+## `modules/iam/interface/roles.guard.spec.ts`
+
+293 linhas · caminho: `apps/gateway/src/modules/iam/interface/roles.guard.spec.ts`
+- importa (interno): `modules/contacts/interface/contacts.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`, `modules/iam/domain/api-key-scope.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`
+
+- describe “P-121 — RolesGuard com chave de API” · L59
+  - it “chave legada (scopes vazio) continua ADMIN: passa em leitura, escrita e rota ADMIN” · L60
+  - it “restrita passa na rota com escopo que ela tem (leitura e escrita)” · L84
+  - it “restrita: rota sem escopo declarado → 403 (deny by default)” · L108
+  - it “restrita: rota ADMIN → 403 (DELETE sessão, criar sessão, POST webhooks, api-keys)” · L130
+  - it “restrita: escopo faltando → 403 dizendo o escopo exigido” · L178
+  - it “foto de perfil (consulta ao vivo) exige contatos:verificar: leitura não, atendimento-ia sim” · L192
+  - it “@RequiresScope na CLASSE não libera nada (o guard lê só o handler)” · L212
+  - it “@MinRole(ADMIN) + @RequiresScope no mesmo método: a chave restrita continua negada” · L228
+- describe “P-121 — RolesGuard com JWT do painel (inalterado)” · L251
+  - it “papel pelo verbo/@MinRole, sem olhar escopo” · L254
+  - it “sem credencial → 401” · L287
 
 ## `modules/iam/interface/roles.guard.ts`
 
-62 linhas · caminho: `apps/gateway/src/modules/iam/interface/roles.guard.ts`
-- importa (interno): `modules/iam/domain/role.ts`, `modules/iam/interface/auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`
-- importado por: `modules/campaigns/interface/campaigns.controller.ts`, `modules/channels/interface/channels.controller.ts`, `modules/contacts/interface/contacts.controller.ts`, `modules/groups/interface/groups.controller.ts`, `modules/guardrail/guardrail.controller.ts`, `modules/iam/iam.module.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/audit.controller.ts`, `modules/iam/interface/branding.controller.ts`, `modules/iam/interface/license.controller.ts`, `modules/iam/interface/users.controller.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/observability/observability.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/connect-links.controller.ts`, `modules/sessions/interface/session-account-inventory.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
+82 linhas · caminho: `apps/gateway/src/modules/iam/interface/roles.guard.ts`
+- importa (interno): `modules/iam/domain/api-key-scope.ts`, `modules/iam/domain/role.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`
+- importado por: `modules/campaigns/interface/campaigns.controller.ts`, `modules/channels/interface/channels.controller.ts`, `modules/contacts/interface/contacts.controller.ts`, `modules/groups/interface/groups.controller.ts`, `modules/guardrail/guardrail.controller.ts`, `modules/iam/iam.module.ts`, `modules/iam/interface/api-keys.controller.ts`, `modules/iam/interface/audit.controller.ts`, `modules/iam/interface/branding.controller.ts`, `modules/iam/interface/license.controller.ts`, `modules/iam/interface/roles.guard.spec.ts`, `modules/iam/interface/users.controller.ts`, `modules/messaging/interface/inbox.controller.ts`, `modules/messaging/interface/messages.controller.ts`, `modules/observability/observability.controller.ts`, `modules/proxies/interface/proxies.controller.ts`, `modules/sessions/interface/connect-links.controller.ts`, `modules/sessions/interface/session-account-inventory.controller.ts`, `modules/sessions/interface/sessions.controller.ts`, `modules/webhooks/interface/webhooks.controller.ts`
 
-**class `RolesGuard`** L25 · @Injectable · `implements CanActivate`
+**class `RolesGuard`** L31 · @Injectable · `implements CanActivate`
 - injeta (construtor): `reflector: Reflector`
-- `constructor(reflector)` · L27
-- `canActivate(context)` · L29
-  - chama: `roleMeets` (role.ts:15)
+- `constructor(reflector)` · L33
+- `canActivate(context)` · L35
+  - chama: `decideApiKeyAccess` (api-key-scope.ts:100), `roleMeets` (role.ts:15)
 
 ## `modules/iam/interface/users.controller.ts`
 

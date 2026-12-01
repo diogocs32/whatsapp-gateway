@@ -72,7 +72,9 @@ com ambiente limpo: só passam as variáveis declaradas pela skill ou listadas e
 `terminal.env_passthrough`.
 
 1. **Crie uma chave só para o Hermes** no painel do ConexoZenvo: **API keys** → **+ Nova chave** →
-   nome `hermes-<seu-nome>` → **Criar**. Copie na hora; ela não aparece de novo.
+   nome `hermes-<seu-nome>` → deixe marcado **Atendimento / IA (recomendado)** → **Criar**. Copie
+   na hora; ela não aparece de novo. Essa chave alcança as rotas das 11 ferramentas da skill e
+   poucas leituras vizinhas, e mais nada; nunca use a **Completo** no Hermes (ela é ADMIN). Escopos: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
 2. **Forma recomendada:** abra o Hermes na CLI local e carregue a skill (`/conexozenvo-whatsapp`).
    Ele pede `CONEXOZENVO_API_URL` (ex.: `https://api.conexozenvo.com`, sem `/api`) e
    `CONEXOZENVO_API_KEY`. Sessões por mensageria (Telegram, Discord…) não coletam segredo na
@@ -90,7 +92,8 @@ Nunca coloque a chave no `SKILL.md`, no `config.yaml`, em prompt ou em memória 
 
 ## 3. Testar com segurança
 
-A chave tem poder de ADMIN no gateway, e o gateway está em produção. Teste em degraus:
+O gateway está em produção. Com a chave **Atendimento / IA** o Hermes não consegue parar, deslogar
+nem apagar sessão (403), mas envia mensagens de verdade. Teste em degraus:
 
 1. **Fora do Hermes, só leitura** (num terminal seu):
 
@@ -98,7 +101,9 @@ A chave tem poder de ADMIN no gateway, e o gateway está em produção. Teste em
    curl -sS "$CONEXOZENVO_API_URL/api/sessions" -H "X-Api-Key: $CONEXOZENVO_API_KEY"
    ```
 
-   Lista JSON = URL e chave certas. 401 = chave errada ou revogada.
+   Lista JSON = URL e chave certas. 401 = chave errada ou revogada. Para conferir o limite:
+   `curl -sS -o /dev/null -w '%{http_code}\n' "$CONEXOZENVO_API_URL/api/webhooks" -H "X-Api-Key: $CONEXOZENVO_API_KEY"`
+   deve dar **403** (se der 200, a chave é Completa: revogue e crie a "Atendimento / IA").
 
 2. **Aprovação manual durante o teste.** Em `~/.hermes/config.yaml`, `approvals.mode: manual`; não
    use `--yolo` nem `/yolo` com esta skill. No modo `smart` (padrão), um LLM auxiliar decide quais
@@ -129,8 +134,9 @@ configurado no Hermes. Peça leituras com `limit` pequeno.
   assinatura do ConexoZenvo.
 - **Sem servidor MCP próprio.** A skill usa `curl`; um servidor MCP com as mesmas ferramentas está
   proposto na [P-118](../PENDENCIAS.md) ([outros-agentes.md](outros-agentes.md#clientes-mcp-hermes-claude-cursor)).
-- **A chave é ADMIN.** Não há chave com escopo reduzido ([P-121](../PENDENCIAS.md)); o limite é a
-  skill.
+- **A chave não limita a sessão.** A "Atendimento / IA" (P-121) barra ciclo de vida, webhooks,
+  proxies, guard-rail, grupos e campanhas, mas alcança todas as sessões e envia para qualquer número
+  ([P-123](../PENDENCIAS.md)); o resto do limite é a skill.
 
 ## Fontes
 
@@ -160,6 +166,7 @@ Hermes v0.23.2 (`~/.hermes/hermes-agent`):
 - Toolset `terminal`: `cli-config.yaml.example:1585` e `:1612`.
 
 ConexoZenvo: assinatura do webhook em
-`apps/gateway/src/modules/webhooks/infrastructure/webhook-queue.ts:166-177`; chave ADMIN em
-`apps/gateway/src/modules/iam/interface/roles.guard.ts:23-49`. A função `cz` da skill foi testada
+`apps/gateway/src/modules/webhooks/infrastructure/webhook-queue.ts:166-177`; escopos da chave em
+`apps/gateway/src/modules/iam/domain/api-key-scope.ts:18-114`, aplicados em
+`apps/gateway/src/modules/iam/interface/roles.guard.ts:54-67` (P-121, D-055). A função `cz` da skill foi testada
 em bash e zsh contra um servidor HTTP local de eco (chave falsa, sem tocar produção) em 01/12/2026.
