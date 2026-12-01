@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import type { AuthUser } from '@contracts';
 import { api, setUnauthorizedHandler } from './api';
 import { clearRememberedLinkUrls } from './connect-link-memory';

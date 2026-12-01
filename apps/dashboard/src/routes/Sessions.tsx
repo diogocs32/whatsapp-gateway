@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import type {
   ProxyListItemDto,
   ProxySuggestionDto,
@@ -434,10 +434,11 @@ export function Sessions() {
   // P-089 — filtro por nome, status e número. Estado LOCAL síncrono (é ele que controla os
   // inputs) e a URL (?nome=&status=&numero=) só como espelho, para sobreviver ao recarregar e poder
   // ser compartilhada. Input controlado direto pela URL quebra a digitação: o BrowserRouter aplica
-  // cada navegação em React.startTransition (react-router 7.18.3, chunk-BV7QT456.mjs:10504-10510) e
-  // o React devolve ao DOM o valor antigo até a transição entrar — cursor pula para o fim, IME
-  // (Gboard) e tecla morta (acento no macOS/iOS) geram lixo. `replace`: digitar não empilha
-  // histórico. O setSearchParams fica FORA do updater do setState (StrictMode chama o updater 2×).
+  // cada navegação em React.startTransition (react-router 8.5.3,
+  // dist/development/lib/dom/lib.js:163-166) e o React devolve ao DOM o valor antigo até a
+  // transição entrar — cursor pula para o fim, IME (Gboard) e tecla morta (acento no macOS/iOS)
+  // geram lixo. `replace`: digitar não empilha histórico. O setSearchParams fica FORA do updater
+  // do setState (StrictMode chama o updater 2×).
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilterState] = useState<SessionFilter>(() =>
     parseSessionFilter(searchParams),

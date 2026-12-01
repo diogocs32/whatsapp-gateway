@@ -44,13 +44,13 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 | ORM        | **Prisma 7.8** (generator `prisma-client` + driver adapter `@prisma/adapter-pg`) |
 | DB / Cache | PostgreSQL **18** · Redis **7** (`ioredis` 5) · filas **BullMQ**                 |
 | Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                                |
-| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **7**                  |
+| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **8**                  |
 
 ---
 
 ## Pré-requisitos
 
-- **Node 26.10.0 / npm 11.19.1** (versões do CI e das imagens; mínimo técnico Node ≥ 22.12). No WSL, via nvm:
+- **Node 26.10.0 / npm 11.19.1** (versões do CI e das imagens; mínimo técnico Node ≥ 22.22). No WSL, via nvm:
   ```bash
   nvm install 26.10.0 && nvm alias default 26.10.0 && nvm use 26.10.0
   node -v   # v26.10.0

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { WEBHOOK_EVENTS, type WebhookDto } from '@contracts';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
