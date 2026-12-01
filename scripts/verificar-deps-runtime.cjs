@@ -17,7 +17,7 @@
  * de IDs válidos no Node/node_modules final, depois do prune (não só no transform do Vitest).
  *
  * Vale para dist CommonJS (module: node20 e package sem type: module, E19). O Prisma gerado
- * preserva import() nativo dos dois arquivos de query compiler; em 7.10.0, esses subpaths usam
+ * preserva import() nativo dos dois arquivos de query compiler; em 7.10.1 (conferido), esses subpaths usam
  * o mesmo export wildcard em import/require. O smoke SQL da imagem prova esse carregamento.
  * Se surgirem imports com condições distintas ou dist ESM, rever a guarda; ela falha quando
  * não encontra nenhum pacote.
