@@ -5,30 +5,30 @@
 Inventário determinístico gerado pelo compilador do TypeScript (type-checker). Relações de alto nível, fluxos e “onde mexer” por pendência: [MAPA-CODIGO.md](../../MAPA-CODIGO.md).
 
 - Regenerar: `node scripts/mapa-codigo.mjs` · conferir se está em dia: `node scripts/mapa-codigo.mjs --check`
-- 387 arquivos · 1900 símbolos (métodos/funções/assinaturas/constantes) · 2005 chamadas resolvidas · 1524 testes (it/test)
+- 395 arquivos · 1920 símbolos (métodos/funções/assinaturas/constantes) · 2039 chamadas resolvidas · 1572 testes (it/test)
 
 ## Áreas
 
 | Área | Arquivos | Linhas | Mapa |
 | --- | --- | --- | --- |
-| packages/contracts | 1 | 943 | [contracts.md](contracts.md) |
-| Dashboard (React) | 77 | 20769 | [dashboard.md](dashboard.md) |
+| packages/contracts | 1 | 992 | [contracts.md](contracts.md) |
+| Dashboard (React) | 79 | 21075 | [dashboard.md](dashboard.md) |
 | Gateway — bootstrap (config, logs, adapter) | 15 | 1916 | [gateway-bootstrap.md](gateway-bootstrap.md) |
 | módulo `campaigns` | 7 | 1845 | [gateway-campaigns.md](gateway-campaigns.md) |
 | módulo `channels` | 2 | 87 | [gateway-channels.md](gateway-channels.md) |
-| módulo `contacts` | 4 | 473 | [gateway-contacts.md](gateway-contacts.md) |
-| Gateway — testes e2e (apps/gateway/test) | 54 | 20092 | [gateway-e2e.md](gateway-e2e.md) |
+| módulo `contacts` | 4 | 478 | [gateway-contacts.md](gateway-contacts.md) |
+| Gateway — testes e2e (apps/gateway/test) | 55 | 20436 | [gateway-e2e.md](gateway-e2e.md) |
 | módulo `events` | 3 | 92 | [gateway-events.md](gateway-events.md) |
 | módulo `groups` | 2 | 268 | [gateway-groups.md](gateway-groups.md) |
-| módulo `guardrail` | 7 | 1753 | [gateway-guardrail.md](gateway-guardrail.md) |
+| módulo `guardrail` | 7 | 1754 | [gateway-guardrail.md](gateway-guardrail.md) |
 | módulo `health` | 6 | 837 | [gateway-health.md](gateway-health.md) |
-| módulo `iam` | 45 | 3493 | [gateway-iam.md](gateway-iam.md) |
+| módulo `iam` | 50 | 4423 | [gateway-iam.md](gateway-iam.md) |
 | Gateway — infra (prisma, redis, storage, directory) | 10 | 684 | [gateway-infra.md](gateway-infra.md) |
-| módulo `messaging` | 26 | 4335 | [gateway-messaging.md](gateway-messaging.md) |
-| módulo `observability` | 10 | 1089 | [gateway-observability.md](gateway-observability.md) |
+| módulo `messaging` | 26 | 4347 | [gateway-messaging.md](gateway-messaging.md) |
+| módulo `observability` | 10 | 1094 | [gateway-observability.md](gateway-observability.md) |
 | módulo `proxies` | 23 | 3397 | [gateway-proxies.md](gateway-proxies.md) |
 | Gateway — raiz (main.ts, app.module.ts) | 2 | 156 | [gateway-raiz.md](gateway-raiz.md) |
-| módulo `sessions` | 67 | 23310 | [gateway-sessions.md](gateway-sessions.md) |
+| módulo `sessions` | 67 | 23315 | [gateway-sessions.md](gateway-sessions.md) |
 | Gateway — shared-kernel | 18 | 1531 | [gateway-shared-kernel.md](gateway-shared-kernel.md) |
 | módulo `webhooks` | 8 | 693 | [gateway-webhooks.md](gateway-webhooks.md) |
 
@@ -36,9 +36,9 @@ Inventário determinístico gerado pelo compilador do TypeScript (type-checker).
 
 | Verbo | Rota | Handler | Decorators (guards/roles/etc.) |
 | --- | --- | --- | --- |
-| GET | `/api/api-keys` | `ApiKeysController.list` (api-keys.controller.ts:37) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| POST | `/api/api-keys` | `ApiKeysController.create` (api-keys.controller.ts:26) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| DELETE | `/api/api-keys/:id` | `ApiKeysController.revoke` (api-keys.controller.ts:50) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| GET | `/api/api-keys` | `ApiKeysController.list` (api-keys.controller.ts:86) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| POST | `/api/api-keys` | `ApiKeysController.create` (api-keys.controller.ts:70) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| DELETE | `/api/api-keys/:id` | `ApiKeysController.revoke` (api-keys.controller.ts:100) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | GET | `/api/audit` | `AuditController.list` (audit.controller.ts:15) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | POST | `/api/auth/login` | `AuthController.signIn` (auth.controller.ts:50) | `@RouteConfig({ rateLimit: LOGIN_RATE_LIMIT })` |
 | POST | `/api/auth/logout` | `AuthController.logout` (auth.controller.ts:96) |  |
@@ -56,21 +56,21 @@ Inventário determinístico gerado pelo compilador do TypeScript (type-checker).
 | POST | `/api/campaigns/:id/resume` | `CampaignsController.resume` (campaigns.controller.ts:168) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/campaigns/:id/start` | `CampaignsController.start` (campaigns.controller.ts:158) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET(SSE) | `/api/events/stream` | `EventsController.stream` (events.controller.ts:14) | `@UseGuards(SseAuthGuard)` |
-| GET | `/api/guardrail/:sessionId` | `GuardrailController.evaluate` (guardrail.controller.ts:51) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/guardrail/config` | `GuardrailController.config` (guardrail.controller.ts:32) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| PATCH | `/api/guardrail/config` | `GuardrailController.updateConfig` (guardrail.controller.ts:37) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| GET | `/api/guardrail/:sessionId` | `GuardrailController.evaluate` (guardrail.controller.ts:52) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/guardrail/config` | `GuardrailController.config` (guardrail.controller.ts:32) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
+| PATCH | `/api/guardrail/config` | `GuardrailController.updateConfig` (guardrail.controller.ts:38) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | GET | `/api/health` | `HealthController.check` (health.controller.ts:10) |  |
-| GET | `/api/inbox/conversations` | `InboxController.conversations` (inbox.controller.ts:111) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/inbox/messages` | `InboxController.messages` (inbox.controller.ts:148) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/inbox/sessions/:id/triage` | `InboxController.triage` (inbox.controller.ts:162) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/inbox/conversations` | `InboxController.conversations` (inbox.controller.ts:112) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('inbox:ler')` |
+| GET | `/api/inbox/messages` | `InboxController.messages` (inbox.controller.ts:150) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('inbox:ler')` |
+| POST | `/api/inbox/sessions/:id/triage` | `InboxController.triage` (inbox.controller.ts:165) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | DELETE | `/api/license` | `LicenseController.remove` (license.controller.ts:52) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('OWNER')` |
 | GET | `/api/license` | `LicenseController.status` (license.controller.ts:40) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('OWNER')` |
 | POST | `/api/license` | `LicenseController.install` (license.controller.ts:45) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('OWNER')` |
 | GET | `/api/metrics` | `MetricsController.scrape` (metrics.controller.ts:22) |  |
-| GET | `/api/observability/new-recipients/:sessionId` | `ObservabilityController.newRecipientMetrics` (observability.controller.ts:49) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/observability/reply-rate/:sessionId` | `ObservabilityController.replyRateMetrics` (observability.controller.ts:35) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/observability/summary` | `ObservabilityController.summary` (observability.controller.ts:19) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/observability/timeline/:sessionId` | `ObservabilityController.timeline` (observability.controller.ts:24) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/observability/new-recipients/:sessionId` | `ObservabilityController.newRecipientMetrics` (observability.controller.ts:53) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
+| GET | `/api/observability/reply-rate/:sessionId` | `ObservabilityController.replyRateMetrics` (observability.controller.ts:38) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
+| GET | `/api/observability/summary` | `ObservabilityController.summary` (observability.controller.ts:20) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
+| GET | `/api/observability/timeline/:sessionId` | `ObservabilityController.timeline` (observability.controller.ts:26) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
 | GET | `/api/proxies` | `ProxiesController.list` (proxies.controller.ts:70) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | POST | `/api/proxies` | `ProxiesController.create` (proxies.controller.ts:117) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | DELETE | `/api/proxies/:id` | `ProxiesController.remove` (proxies.controller.ts:193) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
@@ -86,28 +86,28 @@ Inventário determinístico gerado pelo compilador do TypeScript (type-checker).
 | POST | `/api/proxies/webshare/sync` | `ProxiesController.syncWebshare` (proxies.controller.ts:167) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | GET | `/api/public/connect` | `PublicConnectController.state` (public-connect.controller.ts:29) | `@UseGuards(ConnectLinkTokenGuard)` `@RouteConfig({ rateLimit: PUBLIC_CONNECT_READ_RATE_LIMIT })` `@Header('Cache-Control', 'no-store')` |
 | POST | `/api/public/connect/new-qr` | `PublicConnectController.newQr` (public-connect.controller.ts:36) | `@UseGuards(ConnectLinkTokenGuard)` `@HttpCode(200)` `@RouteConfig({ rateLimit: PUBLIC_CONNECT_NEW_QR_RATE_LIMIT })` `@Header('Cache-Control', 'no-store')` |
-| GET | `/api/sessions` | `SessionsController.list` (sessions.controller.ts:173) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions` | `SessionsController.list` (sessions.controller.ts:173) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('sessoes:ler')` |
 | POST | `/api/sessions` | `SessionsController.create` (sessions.controller.ts:104) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| DELETE | `/api/sessions/:id` | `SessionsController.remove` (sessions.controller.ts:406) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| GET | `/api/sessions/:id` | `SessionsController.get` (sessions.controller.ts:193) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| PATCH | `/api/sessions/:id` | `SessionsController.update` (sessions.controller.ts:203) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| POST | `/api/sessions/:id/activate` | `SessionsController.activate` (sessions.controller.ts:359) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| DELETE | `/api/sessions/:id` | `SessionsController.remove` (sessions.controller.ts:411) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| GET | `/api/sessions/:id` | `SessionsController.get` (sessions.controller.ts:194) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('sessoes:ler')` |
+| PATCH | `/api/sessions/:id` | `SessionsController.update` (sessions.controller.ts:205) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
+| POST | `/api/sessions/:id/activate` | `SessionsController.activate` (sessions.controller.ts:364) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/channels` | `ChannelsController.create` (channels.controller.ts:29) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/channels/:jid` | `ChannelsController.info` (channels.controller.ts:42) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/channels/:jid/follow` | `ChannelsController.follow` (channels.controller.ts:47) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/channels/:jid/unfollow` | `ChannelsController.unfollow` (channels.controller.ts:56) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/config` | `SessionsController.getConfig` (sessions.controller.ts:242) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| PATCH | `/api/sessions/:id/config` | `SessionsController.patchConfig` (sessions.controller.ts:249) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/config` | `SessionsController.getConfig` (sessions.controller.ts:245) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('sessoes:ler')` |
+| PATCH | `/api/sessions/:id/config` | `SessionsController.patchConfig` (sessions.controller.ts:253) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | DELETE | `/api/sessions/:id/connect-link` | `ConnectLinksController.revoke` (connect-links.controller.ts:101) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/connect-link` | `ConnectLinksController.current` (connect-links.controller.ts:93) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/connect-link` | `ConnectLinksController.create` (connect-links.controller.ts:52) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/contacts/:jid/profile-picture` | `ContactsController.profilePicture` (contacts.controller.ts:114) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/contacts/block` | `ContactsController.block` (contacts.controller.ts:129) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/contacts/check` | `ContactsController.check` (contacts.controller.ts:96) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/contacts/check-quota` | `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:90) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/contacts/directory` | `ContactsController.listDirectory` (contacts.controller.ts:60) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/contacts/remove` | `ContactsController.remove` (contacts.controller.ts:172) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/contacts/save` | `ContactsController.save` (contacts.controller.ts:148) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/contacts/:jid/profile-picture` | `ContactsController.profilePicture` (contacts.controller.ts:118) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:ler')` |
+| POST | `/api/sessions/:id/contacts/block` | `ContactsController.block` (contacts.controller.ts:134) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/contacts/check` | `ContactsController.check` (contacts.controller.ts:99) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:verificar')` |
+| GET | `/api/sessions/:id/contacts/check-quota` | `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:92) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:verificar')` |
+| GET | `/api/sessions/:id/contacts/directory` | `ContactsController.listDirectory` (contacts.controller.ts:61) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:ler')` |
+| POST | `/api/sessions/:id/contacts/remove` | `ContactsController.remove` (contacts.controller.ts:177) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/contacts/save` | `ContactsController.save` (contacts.controller.ts:153) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/groups` | `GroupsController.list` (groups.controller.ts:53) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/groups` | `GroupsController.create` (groups.controller.ts:58) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/groups/:groupId` | `GroupsController.info` (groups.controller.ts:66) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
@@ -122,37 +122,37 @@ Inventário determinístico gerado pelo compilador do TypeScript (type-checker).
 | POST | `/api/sessions/:id/groups/:groupId/photo` | `GroupsController.photo` (groups.controller.ts:213) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/groups/:groupId/settings` | `GroupsController.settings` (groups.controller.ts:192) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/groups/:groupId/subject` | `GroupsController.subject` (groups.controller.ts:122) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/health` | `SessionsController.health` (sessions.controller.ts:233) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/logout` | `SessionsController.logout` (sessions.controller.ts:398) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/messages` | `MessagesController.list` (messages.controller.ts:276) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/:chatId/flag` | `MessagesController.chatFlag` (messages.controller.ts:410) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/:msgId/forward` | `MessagesController.forward` (messages.controller.ts:529) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/messages/:msgId/media` | `MessagesController.downloadMedia` (messages.controller.ts:442) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/:msgId/reaction` | `MessagesController.reaction` (messages.controller.ts:496) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/:msgId/read` | `MessagesController.markRead` (messages.controller.ts:484) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/messages/conversations` | `MessagesController.conversations` (messages.controller.ts:266) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/location` | `MessagesController.sendLocation` (messages.controller.ts:787) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/media` | `MessagesController.sendMedia` (messages.controller.ts:645) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/media-url` | `MessagesController.sendMediaUrl` (messages.controller.ts:715) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/poll` | `MessagesController.sendPoll` (messages.controller.ts:826) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/messages/search` | `MessagesController.search` (messages.controller.ts:359) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/sync` | `MessagesController.sync` (messages.controller.ts:381) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/messages/text` | `MessagesController.sendText` (messages.controller.ts:616) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/new-qr` | `SessionsController.newQr` (sessions.controller.ts:434) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/pairing-code` | `SessionsController.pairingCode` (sessions.controller.ts:441) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/pause` | `SessionsController.pause` (sessions.controller.ts:364) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/presence` | `SessionsController.presence` (sessions.controller.ts:266) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/profile/name` | `SessionsController.profileName` (sessions.controller.ts:301) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/profile/photo` | `SessionsController.profilePhoto` (sessions.controller.ts:321) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/profile/status` | `SessionsController.profileStatus` (sessions.controller.ts:282) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/health` | `SessionsController.health` (sessions.controller.ts:235) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('saude:ler')` |
+| POST | `/api/sessions/:id/logout` | `SessionsController.logout` (sessions.controller.ts:403) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/messages` | `MessagesController.list` (messages.controller.ts:278) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:ler')` |
+| POST | `/api/sessions/:id/messages/:chatId/flag` | `MessagesController.chatFlag` (messages.controller.ts:414) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/messages/:msgId/forward` | `MessagesController.forward` (messages.controller.ts:535) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/messages/:msgId/media` | `MessagesController.downloadMedia` (messages.controller.ts:446) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:ler')` |
+| POST | `/api/sessions/:id/messages/:msgId/reaction` | `MessagesController.reaction` (messages.controller.ts:502) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/messages/:msgId/read` | `MessagesController.markRead` (messages.controller.ts:489) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:marcar-lida')` |
+| GET | `/api/sessions/:id/messages/conversations` | `MessagesController.conversations` (messages.controller.ts:267) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:ler')` |
+| POST | `/api/sessions/:id/messages/location` | `MessagesController.sendLocation` (messages.controller.ts:796) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/messages/media` | `MessagesController.sendMedia` (messages.controller.ts:652) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:enviar')` |
+| POST | `/api/sessions/:id/messages/media-url` | `MessagesController.sendMediaUrl` (messages.controller.ts:723) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:enviar')` |
+| POST | `/api/sessions/:id/messages/poll` | `MessagesController.sendPoll` (messages.controller.ts:835) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/messages/search` | `MessagesController.search` (messages.controller.ts:362) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:ler')` |
+| POST | `/api/sessions/:id/messages/sync` | `MessagesController.sync` (messages.controller.ts:385) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/messages/text` | `MessagesController.sendText` (messages.controller.ts:622) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('mensagens:enviar')` |
+| POST | `/api/sessions/:id/new-qr` | `SessionsController.newQr` (sessions.controller.ts:439) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/pairing-code` | `SessionsController.pairingCode` (sessions.controller.ts:446) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/pause` | `SessionsController.pause` (sessions.controller.ts:369) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/presence` | `SessionsController.presence` (sessions.controller.ts:270) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('presenca')` |
+| POST | `/api/sessions/:id/profile/name` | `SessionsController.profileName` (sessions.controller.ts:306) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/profile/photo` | `SessionsController.profilePhoto` (sessions.controller.ts:326) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/profile/status` | `SessionsController.profileStatus` (sessions.controller.ts:287) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/proxy` | `ProxiesController.getAssignment` (proxies.controller.ts:200) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
 | PUT | `/api/sessions/:id/proxy` | `ProxiesController.setAssignment` (proxies.controller.ts:216) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@MinRole('ADMIN')` |
-| GET | `/api/sessions/:id/qr` | `SessionsController.qr` (sessions.controller.ts:418) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/quarantine` | `SessionsController.quarantine` (sessions.controller.ts:349) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/restart` | `SessionsController.restart` (sessions.controller.ts:391) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/start` | `SessionsController.start` (sessions.controller.ts:374) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/stop` | `SessionsController.stop` (sessions.controller.ts:381) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/warmup` | `SessionsController.warmup` (sessions.controller.ts:354) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/qr` | `SessionsController.qr` (sessions.controller.ts:423) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/quarantine` | `SessionsController.quarantine` (sessions.controller.ts:354) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/restart` | `SessionsController.restart` (sessions.controller.ts:396) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/start` | `SessionsController.start` (sessions.controller.ts:379) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/stop` | `SessionsController.stop` (sessions.controller.ts:386) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/warmup` | `SessionsController.warmup` (sessions.controller.ts:359) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/account-inventory/snapshot` | `SessionAccountInventoryController.snapshot` (session-account-inventory.controller.ts:12) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/users` | `UsersController.list` (users.controller.ts:79) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('OWNER')` |
 | POST | `/api/users` | `UsersController.create` (users.controller.ts:92) | `@UseGuards(JwtAuthGuard, RolesGuard)` `@MinRole('OWNER')` |

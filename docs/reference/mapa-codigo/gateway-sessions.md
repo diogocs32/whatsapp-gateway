@@ -71,7 +71,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/sessions/interface/session-ref.pipe.ts` | 30 |
 | `modules/sessions/interface/sessions-license.spec.ts` | 110 |
 | `modules/sessions/interface/sessions-rename.spec.ts` | 182 |
-| `modules/sessions/interface/sessions.controller.ts` | 492 |
+| `modules/sessions/interface/sessions.controller.ts` | 497 |
 | `modules/sessions/sessions.module.ts` | 51 |
 
 ## `modules/sessions/application/connect-link.service.spec.ts`
@@ -168,7 +168,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `ConnectLinksController.revoke` (connect-links.controller.ts:101)
 - `revokeOnOperatorStop(sessionId)` · L226 · async
   - chama: `now` L121, `ConnectLinkRepository.revokeActive` (connect-link.repository.ts:30)
-  - chamado por: `SessionsController.logout` (sessions.controller.ts:398), `SessionsController.stop` (sessions.controller.ts:381)
+  - chamado por: `SessionsController.logout` (sessions.controller.ts:403), `SessionsController.stop` (sessions.controller.ts:386)
 - `resolveToken(raw)` · L240 · async
   - chama: `assertUsable` L248, `now` L121, `NOT_FOUND` L78, `ConnectLinkRepository.findByHash` (connect-link.repository.ts:23), `sha512` (crypto.ts:154)
   - chamado por: `ConnectLinkTokenGuard.canActivate` (connect-link-token.guard.ts:23)
@@ -442,14 +442,14 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `constructor(prisma)` · L17
 - `get(sessionId)` · L20 · async
   - chama: `newId` (ulid.ts:4)
-  - chamado por: `SessionsController.getConfig` (sessions.controller.ts:242), `SessionsController.health` (sessions.controller.ts:233)
+  - chamado por: `SessionsController.getConfig` (sessions.controller.ts:245), `SessionsController.health` (sessions.controller.ts:235)
   - banco: `sessionConfig.upsert`
 - `update(sessionId, patch)` · L28 · async
   - chama: `newId` (ulid.ts:4)
-  - chamado por: `SessionsController.patchConfig` (sessions.controller.ts:249)
+  - chamado por: `SessionsController.patchConfig` (sessions.controller.ts:253)
   - banco: `sessionConfig.upsert`
 - `capFor(cfg, state)` · L41
-  - chamado por: `SessionsController.getConfig` (sessions.controller.ts:242), `SessionsController.health` (sessions.controller.ts:233), `SessionsController.patchConfig` (sessions.controller.ts:249)
+  - chamado por: `SessionsController.getConfig` (sessions.controller.ts:245), `SessionsController.health` (sessions.controller.ts:235), `SessionsController.patchConfig` (sessions.controller.ts:253)
 
 **Tipos**
 - type `SessionConfigPatch` L8
@@ -592,7 +592,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `isRehydrated()` · L592
   - chamado por: `ConnectLinkService.checkAndReserve` (connect-link.service.ts:423), `ConnectLinkService.publicState` (connect-link.service.ts:279)
 - `noteRename(sessionId, name)` · L602
-  - chamado por: `SessionsController.update` (sessions.controller.ts:203)
+  - chamado por: `SessionsController.update` (sessions.controller.ts:205)
 - `hasEngine(sessionId)` · L606
   - chamado por: `ConnectLinkService.onSessionWorking` (connect-link.service.ts:494)
 - `liveView(sessionId)` · L611
@@ -608,7 +608,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `START_TIMEOUT_MS` · L745 · private · static · campo
 - `start(sessionId)` · L747
   - chama: `runExclusive` L569, `startUnlocked` L751
-  - chamado por: `SessionsController.create` (sessions.controller.ts:104), `SessionsController.start` (sessions.controller.ts:374)
+  - chamado por: `SessionsController.create` (sessions.controller.ts:104), `SessionsController.start` (sessions.controller.ts:379)
 - `startUnlocked(sessionId, autostartOnly)` · L751 · private · async
   - chama: `IEngine.start` (engine.port.ts:329), `constructor` L61, `ensureLease` L138, `epochOf` L133, `getOrCreateEngine` L392, `releaseLease` L241, `startWithTimeout` L807, `SessionRepository.findById` (session.repository.ts:33), `PostgresSessionLease.fenced` (postgres-session-lease.ts:63)
   - chamado por: `newQrUnlocked` L1141, `restart` L933, `start` L747, `startAutostart` L288
@@ -623,22 +623,22 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `newQrUnlocked` L1141, `removeUnlocked` L1166, `stopUnlocked` L908
 - `stop(sessionId)` · L904
   - chama: `runExclusive` L569, `stopUnlocked` L908
-  - chamado por: `SessionsController.stop` (sessions.controller.ts:381)
+  - chamado por: `SessionsController.stop` (sessions.controller.ts:386)
 - `stopUnlocked(sessionId, keepLease)` · L908 · private · async
   - chama: `constructor` L61, `ensureLease` L138, `isOwner` L128, `releaseLease` L241, `stopEngine` L881, `PostgresSessionLease.updateStatus` (postgres-session-lease.ts:83)
   - chamado por: `restart` L933, `stop` L904
 - `restart(sessionId)` · L933
   - chama: `ensureLease` L138, `runExclusive` L569, `startUnlocked` L751, `stopUnlocked` L908
-  - chamado por: `SessionsController.restart` (sessions.controller.ts:391)
+  - chamado por: `SessionsController.restart` (sessions.controller.ts:396)
 - `logout(sessionId)` · L948
   - chama: `logoutUnlocked` L952, `runExclusive` L569
-  - chamado por: `SessionsController.logout` (sessions.controller.ts:398)
+  - chamado por: `SessionsController.logout` (sessions.controller.ts:403)
 - `logoutUnlocked(sessionId)` · L952 · private · async
   - chama: `IEngine.logout` (engine.port.ts:339), `IEngine.shutdown` (engine.port.ts:338), `IEngine.stop` (engine.port.ts:330), `constructor` L61, `ensureLease` L138, `epochOf` L133, `purgeAuthDir` L1006, `releaseLease` L241, `settledWithin` L856, `PostgresSessionLease.clearAuth` (postgres-session-lease.ts:133), `PostgresSessionLease.updateStatus` (postgres-session-lease.ts:83)
   - chamado por: `logout` L948
 - `newQr(sessionId)` · L1002
   - chama: `newQrUnlocked` L1141, `runExclusive` L569
-  - chamado por: `SessionsController.newQr` (sessions.controller.ts:434)
+  - chamado por: `SessionsController.newQr` (sessions.controller.ts:439)
 - `purgeAuthDir(sessionId, epoch)` · L1006 · private · async
   - chama: `settledWithin` L856, `PostgresSessionLease.fenced` (postgres-session-lease.ts:63), `WWebJSEngine.detachAuthDir` (wwebjs.engine.ts:745), `WWebJSEngine.purgeDetachedAuthDir` (wwebjs.engine.ts:757)
   - chamado por: `logoutUnlocked` L952, `newQrUnlocked` L1141, `rejectConnectedAccount` L1061
@@ -653,20 +653,20 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `newQr` L1002, `newQrForConnectLink` L1025
 - `remove(sessionId)` · L1162
   - chama: `removeUnlocked` L1166, `runExclusive` L569
-  - chamado por: `SessionsController.remove` (sessions.controller.ts:406)
+  - chamado por: `SessionsController.remove` (sessions.controller.ts:411)
 - `removeUnlocked(sessionId)` · L1166 · private · async
   - chama: `constructor` L61, `ensureLease` L138, `epochOf` L133, `releaseLease` L241, `settledWithin` L856, `stopEngine` L881, `PostgresSessionLease.fenced` (postgres-session-lease.ts:63), `WWebJSEngine.detachAuthDir` (wwebjs.engine.ts:745), `WWebJSEngine.purgeDetachedAuthDir` (wwebjs.engine.ts:757)
   - chamado por: `remove` L1162
   - banco: `waSession.delete`
 - `getQr(sessionId)` · L1200
   - chama: `IEngine.getQrBase64` (engine.port.ts:379)
-  - chamado por: `SessionsController.qr` (sessions.controller.ts:418)
+  - chamado por: `SessionsController.qr` (sessions.controller.ts:423)
 - `getPairingCode(sessionId)` · L1204
   - chama: `IEngine.getPairingCode` (engine.port.ts:382)
-  - chamado por: `SessionsController.qr` (sessions.controller.ts:418)
+  - chamado por: `SessionsController.qr` (sessions.controller.ts:423)
 - `requestPairingCode(sessionId, phoneNumber)` · L1208
   - chama: `requestPairingCodeUnlocked` L1214, `runExclusive` L569
-  - chamado por: `SessionsController.pairingCode` (sessions.controller.ts:441)
+  - chamado por: `SessionsController.pairingCode` (sessions.controller.ts:446)
 - `requestPairingCodeUnlocked(sessionId, phoneNumber)` · L1214 · private · async
   - chama: `IEngine.getStatus` (engine.port.ts:383), `IEngine.requestPairingCode` (engine.port.ts:340), `IEngine.start` (engine.port.ts:329), `ensureLease` L138, `getOrCreateEngine` L392, `rejectAfter` L1261, `startWithTimeout` L807, `SessionRepository.findById` (session.repository.ts:33)
   - chamado por: `requestPairingCode` L1208
@@ -676,31 +676,31 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `requestPairingCodeUnlocked` L1214
 - `sendText(sessionId, to, text, opts)` · L1278 · async
   - chama: `IEngine.sendText` (engine.port.ts:341), `sending` L1411
-  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `MessagesController.sendText` (messages.controller.ts:616)
+  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `MessagesController.sendText` (messages.controller.ts:622)
 - `sendMedia(sessionId, to, input)` · L1288 · async
   - chama: `IEngine.sendMedia` (engine.port.ts:346), `sending` L1411
-  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `MessagesController.sendMedia` (messages.controller.ts:645), `MessagesController.sendMediaUrl` (messages.controller.ts:715)
+  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `MessagesController.sendMedia` (messages.controller.ts:652), `MessagesController.sendMediaUrl` (messages.controller.ts:723)
 - `sendLocation(sessionId, to, input)` · L1296 · async
   - chama: `IEngine.sendLocation` (engine.port.ts:351), `sending` L1411
-  - chamado por: `MessagesController.sendLocation` (messages.controller.ts:787)
+  - chamado por: `MessagesController.sendLocation` (messages.controller.ts:796)
 - `sendPoll(sessionId, to, input)` · L1304 · async
   - chama: `IEngine.sendPoll` (engine.port.ts:355), `sending` L1411
-  - chamado por: `MessagesController.sendPoll` (messages.controller.ts:826)
+  - chamado por: `MessagesController.sendPoll` (messages.controller.ts:835)
 - `sendPresence(sessionId, to, state)` · L1312 · async
   - chama: `IEngine.sendPresence` (engine.port.ts:359), `ownedWorking` L1452
-  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `SessionsController.presence` (sessions.controller.ts:266)
+  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `SessionsController.presence` (sessions.controller.ts:270)
 - `setProfileStatus(sessionId, status)` · L1320 · async
   - chama: `IEngine.setProfileStatus` (engine.port.ts:361), `ownedWorking` L1452
-  - chamado por: `SessionsController.profileStatus` (sessions.controller.ts:282)
+  - chamado por: `SessionsController.profileStatus` (sessions.controller.ts:287)
 - `setProfileName(sessionId, name)` · L1323 · async
   - chama: `IEngine.setProfileName` (engine.port.ts:362), `ownedWorking` L1452
-  - chamado por: `SessionsController.profileName` (sessions.controller.ts:301)
+  - chamado por: `SessionsController.profileName` (sessions.controller.ts:306)
 - `setProfilePhoto(sessionId, image, mimetype)` · L1326 · async
   - chama: `IEngine.setProfilePhoto` (engine.port.ts:363), `ownedWorking` L1452
-  - chamado por: `SessionsController.profilePhoto` (sessions.controller.ts:321)
+  - chamado por: `SessionsController.profilePhoto` (sessions.controller.ts:326)
 - `markRead(sessionId, chatJid, msgId)` · L1337 · async
   - chama: `IEngine.markRead` (engine.port.ts:365), `ownedWorking` L1452
-  - chamado por: `MessagesController.markRead` (messages.controller.ts:484)
+  - chamado por: `MessagesController.markRead` (messages.controller.ts:489)
 - `listChats(sessionId, limit)` · L1346 · async
   - chama: `IEngine.listChats` (engine.port.ts:388), `ownedWorking` L1452
   - chamado por: `InboxSyncService.syncAll` (inbox-sync.service.ts:44)
@@ -709,10 +709,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `InboxSyncService.syncChat` (inbox-sync.service.ts:25)
 - `setChatFlag(sessionId, chatJid, flag, enabled)` · L1359 · async
   - chama: `IEngine.setChatFlag` (engine.port.ts:393), `ownedWorking` L1452
-  - chamado por: `MessagesController.chatFlag` (messages.controller.ts:410)
+  - chamado por: `MessagesController.chatFlag` (messages.controller.ts:414)
 - `sendReaction(sessionId, chatJid, msgId, fromMe, emoji)` · L1372 · async
   - chama: `IEngine.sendReaction` (engine.port.ts:369), `sending` L1411
-  - chamado por: `MessagesController.reaction` (messages.controller.ts:496)
+  - chamado por: `MessagesController.reaction` (messages.controller.ts:502)
 - `prepareForward(sessionId, src)` · L1390 · async
   - chama: `IEngine.prepareForward` (engine.port.ts:378), `PreparedForward.send` (engine.port.ts:292), `ownedWorking` L1452, `sending` L1411
   - chamado por: `ForwardService.runReserved` (forward.service.ts:170)
@@ -766,19 +766,19 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `GroupsController.photo` (groups.controller.ts:213)
 - `checkNumbers(sessionId, numbers)` · L1568 · async
   - chama: `IEngine.checkNumbers` (engine.port.ts:427), `ownedWorking` L1452
-  - chamado por: `ContactsController.check` (contacts.controller.ts:96)
+  - chamado por: `ContactsController.check` (contacts.controller.ts:99)
 - `profilePicture(sessionId, jid)` · L1574 · async
   - chama: `IEngine.profilePicture` (engine.port.ts:428), `ownedWorking` L1452
-  - chamado por: `ContactsController.profilePicture` (contacts.controller.ts:114)
+  - chamado por: `ContactsController.profilePicture` (contacts.controller.ts:118)
 - `setBlock(sessionId, jid, action)` · L1577 · async
   - chama: `IEngine.setBlock` (engine.port.ts:429), `ownedWorking` L1452
-  - chamado por: `ContactsController.block` (contacts.controller.ts:129)
+  - chamado por: `ContactsController.block` (contacts.controller.ts:134)
 - `saveContact(sessionId, jid, input)` · L1584 · async
   - chama: `IEngine.saveContact` (engine.port.ts:431), `ownedWorking` L1452
-  - chamado por: `ContactsController.save` (contacts.controller.ts:148)
+  - chamado por: `ContactsController.save` (contacts.controller.ts:153)
 - `removeContact(sessionId, jid)` · L1591 · async
   - chama: `IEngine.removeContact` (engine.port.ts:433), `ownedWorking` L1452
-  - chamado por: `ContactsController.remove` (contacts.controller.ts:172)
+  - chamado por: `ContactsController.remove` (contacts.controller.ts:177)
 - `createChannel(sessionId, name, description)` · L1596 · async
   - chama: `IEngine.createChannel` (engine.port.ts:436), `ownedWorking` L1452
   - chamado por: `ChannelsController.create` (channels.controller.ts:29)
@@ -972,7 +972,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - chamado por: `SessionsController.create` (sessions.controller.ts:104)
   - `SessionRepository.findById(id)` · L33
     - implementado por: `PrismaSessionRepository.findById` (prisma-session.repository.ts:73)
-    - chamado por: `SessionManager.requestPairingCodeUnlocked` (session-manager.service.ts:1214), `SessionManager.startUnlocked` (session-manager.service.ts:751), `SessionRefPipe.transform` (session-ref.pipe.ts:21), `SessionsController.create` (sessions.controller.ts:104), `SessionsController.ensure` (sessions.controller.ts:470), `SessionsController.ensureNameNotShadowed` (sessions.controller.ts:480)
+    - chamado por: `SessionManager.requestPairingCodeUnlocked` (session-manager.service.ts:1214), `SessionManager.startUnlocked` (session-manager.service.ts:751), `SessionRefPipe.transform` (session-ref.pipe.ts:21), `SessionsController.create` (sessions.controller.ts:104), `SessionsController.ensure` (sessions.controller.ts:475), `SessionsController.ensureNameNotShadowed` (sessions.controller.ts:485)
   - `SessionRepository.findByName(name)` · L34
     - implementado por: `PrismaSessionRepository.findByName` (prisma-session.repository.ts:78)
     - chamado por: `SessionRefPipe.transform` (session-ref.pipe.ts:21), `SessionsController.create` (sessions.controller.ts:104)
@@ -988,7 +988,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - chamado por: `SessionsController.create` (sessions.controller.ts:104)
   - `SessionRepository.rename(id, name)` · L52
     - implementado por: `PrismaSessionRepository.rename` (prisma-session.repository.ts:149)
-    - chamado por: `SessionsController.update` (sessions.controller.ts:203)
+    - chamado por: `SessionsController.update` (sessions.controller.ts:205)
   - `SessionRepository.findAutostart()` · L53
     - implementado por: `PrismaSessionRepository.findAutostart` (prisma-session.repository.ts:198)
     - chamado por: `SessionManager.onApplicationBootstrap` (session-manager.service.ts:294)
@@ -2668,74 +2668,74 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/sessions/interface/sessions.controller.ts`
 
-492 linhas · caminho: `apps/gateway/src/modules/sessions/interface/sessions.controller.ts`
+497 linhas · caminho: `apps/gateway/src/modules/sessions/interface/sessions.controller.ts`
 - importa (interno): `shared-kernel/safe-fetch.ts`, `shared-kernel/ulid.ts`, `modules/guardrail/guardrail.service.ts`, `modules/iam/application/license.service.ts`, `modules/proxies/application/proxy.service.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/connect-link.service.ts`, `modules/sessions/application/session-config.service.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `modules/sessions/domain/session-name-taken.error.ts`, `modules/sessions/domain/session.entity.ts`, `modules/sessions/domain/session.repository.ts`, `modules/sessions/interface/dto.ts`
-- importado por: `modules/sessions/interface/sessions-license.spec.ts`, `modules/sessions/interface/sessions-rename.spec.ts`, `modules/sessions/sessions.module.ts`
+- importado por: `modules/iam/interface/roles.guard.spec.ts`, `modules/sessions/interface/sessions-license.spec.ts`, `modules/sessions/interface/sessions-rename.spec.ts`, `modules/sessions/sessions.module.ts`
 
 **class `SessionsController`** L91 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions')
 - injeta (construtor): `repo: @Inject(SESSION_REPOSITORY) SessionRepository` · `manager: SessionManager` · `license: LicenseService` · `guardrail: GuardrailService` · `sessionConfig: SessionConfigService` · `proxies: ProxyService` · `connectLinks: ConnectLinkService`
 - `constructor(repo, manager, license, guardrail, sessionConfig, proxies, …)` · L94
 - `create(body)` · L104 · async · @Post · @MinRole('ADMIN')
-  - chama: `LicenseService.effective` (license.service.ts:35), `MinRole` (roles.decorator.ts:8), `ProxyService.assignSingle` (proxy.service.ts:325), `ProxyService.ensureAvailable` (proxy.service.ts:302), `SessionManager.start` (session-manager.service.ts:747), `SessionRepository.create` (session.repository.ts:32), `SessionRepository.delete` (session.repository.ts:48), `SessionRepository.findById` (session.repository.ts:33), `SessionRepository.findByName` (session.repository.ts:34), `SessionRepository.list` (session.repository.ts:35), `ensureNameNotShadowed` L480, `toDto` L48, `newId` (ulid.ts:4)
-- `list(state)` · L173 · async · @Get
-  - chama: `GuardrailService.statesFor` (guardrail.service.ts:673), `SessionRepository.list` (session.repository.ts:35), `toDto` L48
-- `get(id)` · L193 · async · @Get(':id')
-  - chama: `ensure` L470, `toDto` L48
-- `update(id, body)` · L203 · async · @Patch(':id') · @MinRole('ADMIN')
-  - chama: `MinRole` (roles.decorator.ts:8), `SessionManager.noteRename` (session-manager.service.ts:602), `SessionRepository.rename` (session.repository.ts:52), `ensure` L470, `ensureNameNotShadowed` L480, `toDto` L48
-- `health(id)` · L233 · async · @Get(':id/health')
-  - chama: `GuardrailService.health` (guardrail.service.ts:647), `SessionConfigService.capFor` (session-config.service.ts:41), `SessionConfigService.get` (session-config.service.ts:20)
-- `getConfig(id)` · L242 · async · @Get(':id/config')
-  - chama: `GuardrailService.getState` (guardrail.service.ts:218), `SessionConfigService.capFor` (session-config.service.ts:41), `SessionConfigService.get` (session-config.service.ts:20), `configDto` L67
-- `patchConfig(id, body)` · L249 · async · @Patch(':id/config')
+  - chama: `LicenseService.effective` (license.service.ts:35), `MinRole` (roles.decorator.ts:10), `ProxyService.assignSingle` (proxy.service.ts:325), `ProxyService.ensureAvailable` (proxy.service.ts:302), `SessionManager.start` (session-manager.service.ts:747), `SessionRepository.create` (session.repository.ts:32), `SessionRepository.delete` (session.repository.ts:48), `SessionRepository.findById` (session.repository.ts:33), `SessionRepository.findByName` (session.repository.ts:34), `SessionRepository.list` (session.repository.ts:35), `ensureNameNotShadowed` L485, `toDto` L48, `newId` (ulid.ts:4)
+- `list(state)` · L173 · async · @RequiresScope('sessoes:ler') · @Get
+  - chama: `GuardrailService.statesFor` (guardrail.service.ts:673), `RequiresScope` (roles.decorator.ts:17), `SessionRepository.list` (session.repository.ts:35), `toDto` L48
+- `get(id)` · L194 · async · @RequiresScope('sessoes:ler') · @Get(':id')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `ensure` L475, `toDto` L48
+- `update(id, body)` · L205 · async · @Patch(':id') · @MinRole('ADMIN')
+  - chama: `MinRole` (roles.decorator.ts:10), `SessionManager.noteRename` (session-manager.service.ts:602), `SessionRepository.rename` (session.repository.ts:52), `ensure` L475, `ensureNameNotShadowed` L485, `toDto` L48
+- `health(id)` · L235 · async · @RequiresScope('saude:ler') · @Get(':id/health')
+  - chama: `GuardrailService.health` (guardrail.service.ts:647), `RequiresScope` (roles.decorator.ts:17), `SessionConfigService.capFor` (session-config.service.ts:41), `SessionConfigService.get` (session-config.service.ts:20)
+- `getConfig(id)` · L245 · async · @RequiresScope('sessoes:ler') · @Get(':id/config')
+  - chama: `GuardrailService.getState` (guardrail.service.ts:218), `RequiresScope` (roles.decorator.ts:17), `SessionConfigService.capFor` (session-config.service.ts:41), `SessionConfigService.get` (session-config.service.ts:20), `configDto` L67
+- `patchConfig(id, body)` · L253 · async · @Patch(':id/config')
   - chama: `GuardrailService.getState` (guardrail.service.ts:218), `SessionConfigService.capFor` (session-config.service.ts:41), `SessionConfigService.update` (session-config.service.ts:28), `configDto` L67
-- `presence(id, body)` · L266 · async · @Post(':id/presence')
-  - chama: `SessionManager.sendPresence` (session-manager.service.ts:1312)
-- `profileStatus(id, body)` · L282 · async · @Post(':id/profile/status')
+- `presence(id, body)` · L270 · async · @RequiresScope('presenca') · @Post(':id/presence')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `SessionManager.sendPresence` (session-manager.service.ts:1312)
+- `profileStatus(id, body)` · L287 · async · @Post(':id/profile/status')
   - chama: `SessionManager.setProfileStatus` (session-manager.service.ts:1320)
-- `profileName(id, body)` · L301 · async · @Post(':id/profile/name')
+- `profileName(id, body)` · L306 · async · @Post(':id/profile/name')
   - chama: `SessionManager.setProfileName` (session-manager.service.ts:1323)
-- `profilePhoto(id, body)` · L321 · async · @Post(':id/profile/photo')
+- `profilePhoto(id, body)` · L326 · async · @Post(':id/profile/photo')
   - chama: `SessionManager.setProfilePhoto` (session-manager.service.ts:1326), `fetchImageByUrl` (safe-fetch.ts:204)
-- `quarantine(id)` · L349 · @Post(':id/quarantine')
-  - chama: `override` L369
-- `warmup(id)` · L354 · @Post(':id/warmup')
-  - chama: `override` L369
-- `activate(id)` · L359 · @Post(':id/activate')
-  - chama: `override` L369
-- `pause(id)` · L364 · @Post(':id/pause')
-  - chama: `override` L369
-- `override(id, action)` · L369 · private · async
+- `quarantine(id)` · L354 · @Post(':id/quarantine')
+  - chama: `override` L374
+- `warmup(id)` · L359 · @Post(':id/warmup')
+  - chama: `override` L374
+- `activate(id)` · L364 · @Post(':id/activate')
+  - chama: `override` L374
+- `pause(id)` · L369 · @Post(':id/pause')
+  - chama: `override` L374
+- `override(id, action)` · L374 · private · async
   - chama: `GuardrailService.setManualState` (guardrail.service.ts:631)
-  - chamado por: `activate` L359, `pause` L364, `quarantine` L349, `warmup` L354
-- `start(id)` · L374 · async · @Post(':id/start')
-  - chama: `SessionManager.start` (session-manager.service.ts:747), `ensure` L470
-- `stop(id)` · L381 · async · @Post(':id/stop')
-  - chama: `ConnectLinkService.revokeOnOperatorStop` (connect-link.service.ts:226), `SessionManager.stop` (session-manager.service.ts:904), `ensure` L470
-- `restart(id)` · L391 · async · @Post(':id/restart')
-  - chama: `SessionManager.restart` (session-manager.service.ts:933), `ensure` L470
-- `logout(id)` · L398 · async · @Post(':id/logout')
-  - chama: `ConnectLinkService.revokeOnOperatorStop` (connect-link.service.ts:226), `SessionManager.logout` (session-manager.service.ts:948), `ensure` L470
-- `remove(id)` · L406 · async · @Delete(':id') · @MinRole('ADMIN')
-  - chama: `MinRole` (roles.decorator.ts:8), `ProxyService.markReleased` (proxy.service.ts:374), `SessionManager.remove` (session-manager.service.ts:1162), `ensure` L470
-- `qr(id)` · L418 · async · @Get(':id/qr')
-  - chama: `SessionManager.getPairingCode` (session-manager.service.ts:1204), `SessionManager.getQr` (session-manager.service.ts:1200), `ensure` L470
-- `newQr(id)` · L434 · async · @Post(':id/new-qr')
-  - chama: `SessionManager.newQr` (session-manager.service.ts:1002), `ensure` L470
-- `pairingCode(id, body)` · L441 · async · @Post(':id/pairing-code')
-  - chama: `SessionManager.requestPairingCode` (session-manager.service.ts:1208), `ensure` L470
-- `ensure(id)` · L470 · private · async
+  - chamado por: `activate` L364, `pause` L369, `quarantine` L354, `warmup` L359
+- `start(id)` · L379 · async · @Post(':id/start')
+  - chama: `SessionManager.start` (session-manager.service.ts:747), `ensure` L475
+- `stop(id)` · L386 · async · @Post(':id/stop')
+  - chama: `ConnectLinkService.revokeOnOperatorStop` (connect-link.service.ts:226), `SessionManager.stop` (session-manager.service.ts:904), `ensure` L475
+- `restart(id)` · L396 · async · @Post(':id/restart')
+  - chama: `SessionManager.restart` (session-manager.service.ts:933), `ensure` L475
+- `logout(id)` · L403 · async · @Post(':id/logout')
+  - chama: `ConnectLinkService.revokeOnOperatorStop` (connect-link.service.ts:226), `SessionManager.logout` (session-manager.service.ts:948), `ensure` L475
+- `remove(id)` · L411 · async · @Delete(':id') · @MinRole('ADMIN')
+  - chama: `MinRole` (roles.decorator.ts:10), `ProxyService.markReleased` (proxy.service.ts:374), `SessionManager.remove` (session-manager.service.ts:1162), `ensure` L475
+- `qr(id)` · L423 · async · @Get(':id/qr')
+  - chama: `SessionManager.getPairingCode` (session-manager.service.ts:1204), `SessionManager.getQr` (session-manager.service.ts:1200), `ensure` L475
+- `newQr(id)` · L439 · async · @Post(':id/new-qr')
+  - chama: `SessionManager.newQr` (session-manager.service.ts:1002), `ensure` L475
+- `pairingCode(id, body)` · L446 · async · @Post(':id/pairing-code')
+  - chama: `SessionManager.requestPairingCode` (session-manager.service.ts:1208), `ensure` L475
+- `ensure(id)` · L475 · private · async
   - chama: `SessionRepository.findById` (session.repository.ts:33)
-  - chamado por: `get` L193, `logout` L398, `newQr` L434, `pairingCode` L441, `qr` L418, `remove` L406, `restart` L391, `start` L374, `stop` L381, `update` L203
-- `ensureNameNotShadowed(name, selfId)` · L480 · private · async
+  - chamado por: `get` L194, `logout` L403, `newQr` L439, `pairingCode` L446, `qr` L423, `remove` L411, `restart` L396, `start` L379, `stop` L386, `update` L205
+- `ensureNameNotShadowed(name, selfId)` · L485 · private · async
   - chama: `SessionRepository.findById` (session.repository.ts:33)
-  - chamado por: `create` L104, `update` L203
+  - chamado por: `create` L104, `update` L205
 
 **Funções e constantes de topo**
 - `toDto(s)` · L48
-  - chamado por: `create` L104, `get` L193, `list` L173, `update` L203
+  - chamado por: `create` L104, `get` L194, `list` L173, `update` L205
 - `configDto(c)` · L67
-  - chamado por: `getConfig` L242, `patchConfig` L249
+  - chamado por: `getConfig` L245, `patchConfig` L253
 
 ## `modules/sessions/sessions.module.ts`
 

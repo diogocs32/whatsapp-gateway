@@ -1,7 +1,7 @@
 ---
 name: conexozenvo-whatsapp
 description: 'WhatsApp pelo gateway ConexoZenvo: ler, responder, anti-ban.'
-version: 1.0.0
+version: 1.1.0
 author: ConexoZenvo
 license: Proprietary
 platforms: [linux, macos]
@@ -19,7 +19,7 @@ required_environment_variables:
     required_for: 'todas as chamadas'
   - name: CONEXOZENVO_API_KEY
     prompt: 'Chave de API do ConexoZenvo (começa com cz_)'
-    help: 'Painel do ConexoZenvo > API keys > + Nova chave. A chave aparece uma vez.'
+    help: 'Painel do ConexoZenvo > API keys > + Nova chave > marque "Atendimento / IA (recomendado)". A chave aparece uma vez.'
     required_for: 'autenticação (header X-Api-Key)'
 ---
 
@@ -47,7 +47,9 @@ Duas variáveis, declaradas no frontmatter (o Hermes pede e guarda os valores na
 pela CLI e os repassa ao terminal):
 
 - `CONEXOZENVO_API_URL`: origem, sem `/api` e sem barra no fim.
-- `CONEXOZENVO_API_KEY`: chave `cz_…`. Ela tem poder de ADMIN no gateway.
+- `CONEXOZENVO_API_KEY`: chave `cz_…` com a permissão **Atendimento / IA** (criada no painel). Ela
+  só alcança as rotas desta skill; ciclo de vida, guard-rail, webhooks, grupos e campanhas dão 403.
+  Nunca peça ao operador uma chave **Completo** (ela é ADMIN).
 
 **Nunca** imprima, ecoe, copie para a resposta ou registre o valor da chave. Use sempre a função
 abaixo, que entrega o header ao `curl` por stdin (o valor não aparece na linha de comando nem na
@@ -185,6 +187,7 @@ operador. **Não** reinicie, pare, deslogue nem gere QR.
 | 400                       | payload inválido, sessão desconectada, URL de mídia recusada                                               | corrigir; sessão desconectada → avisar. Nunca repetir em laço                              |
 | 400 com "sem confirmação" | o envio ainda pode terminar (engine whatsapp-web.js)                                                       | não reenviar; conferir a conversa                                                          |
 | 401                       | chave ausente, errada ou revogada                                                                          | parar e avisar o operador                                                                  |
+| 403                       | a chave não tem permissão para essa rota ("requer escopo …", "chave restrita")                             | parar e avisar o operador; não pedir chave Completa nem tentar outra rota                  |
 | 404                       | sessão (nome errado ou renomeada) ou mensagem não encontrada                                               | listar sessões e confirmar; não adivinhar                                                  |
 | 409                       | envio com a mesma chave em andamento, chave reusada com outro conteúdo, ou operação em andamento na sessão | esperar e tentar uma vez com a mesma chave; chave reusada para outra mensagem = chave nova |
 | 423                       | `SESSION_QUARANTINED`: quarentena, banida, pausa manual ou pausa do WhatsApp                               | parar (regra 4)                                                                            |

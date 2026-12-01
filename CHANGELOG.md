@@ -4,6 +4,28 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 Histórico anterior a 10/07/2026 (F1–F9 do blueprint + auditoria 07/2026) está no `git log` e em
 [docs/auditoria-2026-07.md](docs/auditoria-2026-07.md) — este arquivo passa a valer a partir da onda M0.
 
+## 2026-12-01 — E32: chave de API com escopo (pedido do dono, P-121, D-055; sem deploy)
+
+- **Gateway:** a chave de API pode ter permissões. Catálogo de 9 escopos (`sessoes:ler`,
+  `saude:ler`, `mensagens:ler`, `mensagens:enviar`, `mensagens:marcar-lida`, `presenca`,
+  `contatos:ler`, `contatos:verificar`, `inbox:ler`) e presets `atendimento-ia`, `somente-leitura` e
+  `completo`. Chave restrita só alcança as 24 rotas marcadas com `@RequiresScope` do escopo dela;
+  qualquer outra rota (ciclo de vida, webhooks, proxies, guard-rail, grupos, campanhas…) responde 403
+  com o motivo. **Chave sem escopo continua ADMIN**: todas as chaves existentes e o node n8n 0.4.1
+  seguem iguais.
+- **API (aditivo):** `POST /api/api-keys` aceita `preset` ou `scopes` (os dois juntos, `scopes: []`
+  ou valor desconhecido = 400); criação e listagem devolvem `scopes`. `packages/contracts` ganhou
+  `API_KEY_SCOPES`, `API_KEY_PRESETS`, `ApiKeyScope` e `ApiKeyPreset`. Tabela rota → escopo em
+  `docs/INTEGRACAO.md` §1.1.
+- **Painel:** ao criar a chave, escolha "Atendimento / IA" (recomendado, já marcado), "Somente
+  leitura" ou "Completo (acesso total, como hoje)"; a lista mostra a permissão de cada chave (as
+  antigas aparecem como "Completo") e avisa se o gateway não aplicar a escolha.
+- **IA:** `docs/ia` e a skill do Hermes passam a recomendar a chave "Atendimento / IA"; as 11
+  ferramentas cabem nela (provado no e2e) e `ferramentas.json` ganhou `http.escopo`.
+- Sem migration e sem env. Deploy manual dos dois apps, gateway antes do painel. Rollback do gateway
+  para versão anterior trata chave restrita como ADMIN (D-055). Ampliações em P-123.
+  [Checkpoint](docs/sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md).
+
 ## 2026-12-01 — Documentação de IA para agentes (pedido do dono; só docs, sem deploy)
 
 - `docs/ia/`: guia universal para agentes de IA (autenticação, rotas essenciais com `curl`,

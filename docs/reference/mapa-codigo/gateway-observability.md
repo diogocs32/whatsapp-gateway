@@ -10,7 +10,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/observability/metrics.controller.ts` | 41 |
 | `modules/observability/metrics.service.ts` | 165 |
 | `modules/observability/new-recipients.service.ts` | 160 |
-| `modules/observability/observability.controller.ts` | 54 |
+| `modules/observability/observability.controller.ts` | 59 |
 | `modules/observability/observability.module.ts` | 24 |
 | `modules/observability/reply-rate.service.ts` | 252 |
 | `modules/observability/retention.service.spec.ts` | 39 |
@@ -62,9 +62,9 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `MetricsController.scrape` (metrics.controller.ts:22)
 - `summary()` · L80 · async
   - chama: `counters` L128, `memoryStats` (memory.ts:93)
-  - chamado por: `ObservabilityController.summary` (observability.controller.ts:19)
+  - chamado por: `ObservabilityController.summary` (observability.controller.ts:20)
 - `timeline(sessionId, limit)` · L97 · async
-  - chamado por: `ObservabilityController.timeline` (observability.controller.ts:24)
+  - chamado por: `ObservabilityController.timeline` (observability.controller.ts:26)
   - banco: `waSessionEvent.findMany`
 - `refresh()` · L112 · private · async
   - chama: `counters` L128, `disconnectTotals` (disconnect-stats.ts:18), `processErrorTotals` (process-errors.ts:13)
@@ -86,7 +86,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - injeta (construtor): `prisma: PrismaService`
 - `constructor(prisma)` · L16
 - `compute(ref, computedAt)` · L18 · async
-  - chamado por: `ObservabilityController.newRecipientMetrics` (observability.controller.ts:49)
+  - chamado por: `ObservabilityController.newRecipientMetrics` (observability.controller.ts:53)
   - banco: `waSession.findUnique`
 
 **Tipos**
@@ -94,21 +94,21 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/observability/observability.controller.ts`
 
-54 linhas · caminho: `apps/gateway/src/modules/observability/observability.controller.ts`
-- importa (interno): `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.guard.ts`, `modules/observability/metrics.service.ts`, `modules/observability/reply-rate.service.ts`, `modules/observability/new-recipients.service.ts`
+59 linhas · caminho: `apps/gateway/src/modules/observability/observability.controller.ts`
+- importa (interno): `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/observability/metrics.service.ts`, `modules/observability/reply-rate.service.ts`, `modules/observability/new-recipients.service.ts`
 - importado por: `modules/observability/observability.module.ts`
 
-**class `ObservabilityController`** L10 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('observability')
+**class `ObservabilityController`** L11 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('observability')
 - injeta (construtor): `metrics: MetricsService` · `replyRate: ReplyRateService` · `newRecipients: NewRecipientsService`
-- `constructor(metrics, replyRate, newRecipients)` · L13
-- `summary()` · L19 · @Get('summary')
-  - chama: `MetricsService.summary` (metrics.service.ts:80)
-- `timeline(sessionId, limit)` · L24 · @Get('timeline/:sessionId')
-  - chama: `MetricsService.timeline` (metrics.service.ts:97)
-- `replyRateMetrics(sessionId, window)` · L35 · @Get('reply-rate/:sessionId')
-  - chama: `ReplyRateService.compute` (reply-rate.service.ts:69), `ReplyRateService.snapshot` (reply-rate.service.ts:74)
-- `newRecipientMetrics(sessionId)` · L49 · @Get('new-recipients/:sessionId')
-  - chama: `NewRecipientsService.compute` (new-recipients.service.ts:18)
+- `constructor(metrics, replyRate, newRecipients)` · L14
+- `summary()` · L20 · @RequiresScope('saude:ler') · @Get('summary')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `MetricsService.summary` (metrics.service.ts:80)
+- `timeline(sessionId, limit)` · L26 · @RequiresScope('saude:ler') · @Get('timeline/:sessionId')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `MetricsService.timeline` (metrics.service.ts:97)
+- `replyRateMetrics(sessionId, window)` · L38 · @RequiresScope('saude:ler') · @Get('reply-rate/:sessionId')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `ReplyRateService.compute` (reply-rate.service.ts:69), `ReplyRateService.snapshot` (reply-rate.service.ts:74)
+- `newRecipientMetrics(sessionId)` · L53 · @RequiresScope('saude:ler') · @Get('new-recipients/:sessionId')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `NewRecipientsService.compute` (new-recipients.service.ts:18)
 
 ## `modules/observability/observability.module.ts`
 
@@ -142,10 +142,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - banco: `waSession.findFirst`
 - `compute(ref, windowDays)` · L69 · async
   - chama: `computeFor` L82, `resolveSessionId` L60
-  - chamado por: `GuardrailService.evaluate` (guardrail.service.ts:251), `GuardrailService.health` (guardrail.service.ts:647), `ObservabilityController.replyRateMetrics` (observability.controller.ts:35)
+  - chamado por: `GuardrailService.evaluate` (guardrail.service.ts:251), `GuardrailService.health` (guardrail.service.ts:647), `ObservabilityController.replyRateMetrics` (observability.controller.ts:38)
 - `snapshot(ref)` · L74 · async
   - chama: `computeFor` L82, `resolveSessionId` L60
-  - chamado por: `ObservabilityController.replyRateMetrics` (observability.controller.ts:35)
+  - chamado por: `ObservabilityController.replyRateMetrics` (observability.controller.ts:38)
 - `computeFor(sessionId, windowDays)` · L82 · private · async
   - chama: `nmin` L40, `newId` (ulid.ts:4)
   - chamado por: `compute` L69, `snapshot` L74

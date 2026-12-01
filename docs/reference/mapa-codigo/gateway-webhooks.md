@@ -172,7 +172,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 164 linhas · caminho: `apps/gateway/src/modules/webhooks/interface/webhooks.controller.ts`
 - importa (interno): `shared-kernel/safe-fetch.ts`, `shared-kernel/ulid.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/webhooks/application/webhook-dispatcher.service.ts`, `modules/webhooks/domain/webhook.entity.ts`, `modules/webhooks/domain/webhook.repository.ts`, `modules/webhooks/infrastructure/webhook-queue.ts`, `modules/webhooks/interface/dto.ts`
-- importado por: `modules/webhooks/webhooks.module.ts`
+- importado por: `modules/iam/interface/roles.guard.spec.ts`, `modules/webhooks/webhooks.module.ts`
 
 **class `WebhooksController`** L45 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @MinRole('ADMIN') · @Controller('webhooks')
 - injeta (construtor): `repo: @Inject(WEBHOOK_REPOSITORY) WebhookRepository` · `dispatcher: WebhookDispatcher` · `queue: WebhookQueue`

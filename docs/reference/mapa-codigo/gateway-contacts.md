@@ -9,7 +9,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/contacts/application/contact-check-quota.service.spec.ts` | 128 |
 | `modules/contacts/application/contact-check-quota.service.ts` | 141 |
 | `modules/contacts/contacts.module.ts` | 13 |
-| `modules/contacts/interface/contacts.controller.ts` | 191 |
+| `modules/contacts/interface/contacts.controller.ts` | 196 |
 
 ## `modules/contacts/application/contact-check-quota.service.spec.ts`
 
@@ -39,10 +39,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `observe` L61, `snapshot` L77
 - `observe(sessionId, numbers)` · L61 · async
   - chama: `contactCheckCost` L9, `readOrIncrement` L84, `settings` L39
-  - chamado por: `ContactsController.check` (contacts.controller.ts:96)
+  - chamado por: `ContactsController.check` (contacts.controller.ts:99)
 - `snapshot(sessionId)` · L77 · async
   - chama: `readOrIncrement` L84, `settings` L39
-  - chamado por: `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:90)
+  - chamado por: `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:92)
 - `readOrIncrement(sessionId, amount, settings)` · L84 · private · async
   - chamado por: `observe` L61, `snapshot` L77
 
@@ -66,30 +66,30 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/contacts/interface/contacts.controller.ts`
 
-191 linhas · caminho: `apps/gateway/src/modules/contacts/interface/contacts.controller.ts`
-- importa (interno): `infra/directory/contact-directory.service.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `shared-kernel/query-int.ts`, `modules/contacts/application/contact-check-quota.service.ts`
+196 linhas · caminho: `apps/gateway/src/modules/contacts/interface/contacts.controller.ts`
+- importa (interno): `infra/directory/contact-directory.service.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `shared-kernel/query-int.ts`, `modules/contacts/application/contact-check-quota.service.ts`
 - importado por: `modules/contacts/contacts.module.ts`
 
-**class `ContactsController`** L50 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions/:id/contacts')
+**class `ContactsController`** L51 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions/:id/contacts')
 - injeta (construtor): `manager: SessionManager` · `directory: ContactDirectory` · `checkQuota: ContactCheckQuotaService`
-- `constructor(manager, directory, checkQuota)` · L53
-- `listDirectory(id, search, limit, offset)` · L60 · async · @Get('directory')
-  - chama: `ContactDirectory.list` (contact-directory.service.ts:202), `clampInt` (query-int.ts:4)
-- `checkQuotaSnapshot(id)` · L90 · @Get('check-quota')
-  - chama: `ContactCheckQuotaService.snapshot` (contact-check-quota.service.ts:77)
-- `check(id, body)` · L96 · async · @Post('check')
-  - chama: `ContactCheckQuotaService.observe` (contact-check-quota.service.ts:61), `SessionManager.checkNumbers` (session-manager.service.ts:1568)
-- `profilePicture(id, jid)` · L114 · async · @Get(':jid/profile-picture')
-  - chama: `SessionManager.profilePicture` (session-manager.service.ts:1574)
-- `block(id, body)` · L129 · async · @Post('block')
+- `constructor(manager, directory, checkQuota)` · L54
+- `listDirectory(id, search, limit, offset)` · L61 · async · @RequiresScope('contatos:ler') · @Get('directory')
+  - chama: `ContactDirectory.list` (contact-directory.service.ts:202), `RequiresScope` (roles.decorator.ts:17), `clampInt` (query-int.ts:4)
+- `checkQuotaSnapshot(id)` · L92 · @RequiresScope('contatos:verificar') · @Get('check-quota')
+  - chama: `ContactCheckQuotaService.snapshot` (contact-check-quota.service.ts:77), `RequiresScope` (roles.decorator.ts:17)
+- `check(id, body)` · L99 · async · @RequiresScope('contatos:verificar') · @Post('check')
+  - chama: `ContactCheckQuotaService.observe` (contact-check-quota.service.ts:61), `RequiresScope` (roles.decorator.ts:17), `SessionManager.checkNumbers` (session-manager.service.ts:1568)
+- `profilePicture(id, jid)` · L118 · async · @RequiresScope('contatos:ler') · @Get(':jid/profile-picture')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `SessionManager.profilePicture` (session-manager.service.ts:1574)
+- `block(id, body)` · L134 · async · @Post('block')
   - chama: `SessionManager.setBlock` (session-manager.service.ts:1577)
-- `save(id, body)` · L148 · async · @Post('save')
+- `save(id, body)` · L153 · async · @Post('save')
   - chama: `SessionManager.saveContact` (session-manager.service.ts:1584)
-- `remove(id, body)` · L172 · async · @Post('remove')
+- `remove(id, body)` · L177 · async · @Post('remove')
   - chama: `SessionManager.removeContact` (session-manager.service.ts:1591)
 
 **Funções e constantes de topo**
-- `checkSchema` = `z.object({ numbers: z.array(z.string().min(5).max(40)).min(1).max(50)…` · L22
-- `blockSchema` = `z.object({ jid: z.string().min(5), action: z.enum(['block', 'unblock'…` · L25
-- `saveContactSchema` = `z .object({ jid: z.string().min(5).optional(), number: z.string().min…` · L30
-- `removeContactSchema` = `z .object({ jid: z.string().min(5).optional(), number: z.string().min…` · L41
+- `checkSchema` = `z.object({ numbers: z.array(z.string().min(5).max(40)).min(1).max(50)…` · L23
+- `blockSchema` = `z.object({ jid: z.string().min(5), action: z.enum(['block', 'unblock'…` · L26
+- `saveContactSchema` = `z .object({ jid: z.string().min(5).optional(), number: z.string().min…` · L31
+- `removeContactSchema` = `z .object({ jid: z.string().min(5).optional(), number: z.string().min…` · L42

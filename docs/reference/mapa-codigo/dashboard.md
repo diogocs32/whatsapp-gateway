@@ -22,6 +22,8 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `dashboard/components/chat/use-media.ts` | 66 |
 | `dashboard/components/proxies/ProxyPicker.tsx` | 349 |
 | `dashboard/components/sessions/ConnectLinkDialog.tsx` | 505 |
+| `dashboard/lib/api-key-presets.spec.ts` | 113 |
+| `dashboard/lib/api-key-presets.ts` | 107 |
 | `dashboard/lib/api.spec.ts` | 261 |
 | `dashboard/lib/api.ts` | 607 |
 | `dashboard/lib/auth.tsx` | 90 |
@@ -65,7 +67,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `dashboard/lib/time-format.ts` | 40 |
 | `dashboard/lib/use-live-stream.ts` | 73 |
 | `dashboard/main.tsx` | 23 |
-| `dashboard/routes/ApiKeys.tsx` | 247 |
+| `dashboard/routes/ApiKeys.tsx` | 333 |
 | `dashboard/routes/Atendimento.tsx` | 698 |
 | `dashboard/routes/Audit.tsx` | 113 |
 | `dashboard/routes/Branding.tsx` | 130 |
@@ -341,6 +343,49 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `ConnectLinkDialog({ session, onClose, onChanged, })` · L55
   - chama: `useAuth` (auth.tsx:85), `useBranding` (branding.tsx:126), `forgetLinkUrl` (connect-link-memory.ts:38), `recallLinkUrl` (connect-link-memory.ts:24), `rememberLinkUrl` (connect-link-memory.ts:13), `buildConnectUrl` (connect-link.ts:39), `buildShareText` (connect-link.ts:61), `createLinkError` (connect-link.ts:681), `defaultExpectedPhone` (connect-link.ts:579), `describeLink` (connect-link.ts:630), `expectedPhoneError` (connect-link.ts:606), `formatPhone` (jid.ts:42)
 
+## `dashboard/lib/api-key-presets.spec.ts`
+
+113 linhas · caminho: `apps/dashboard/src/lib/api-key-presets.spec.ts`
+- importa (interno): `contracts/index.ts`, `dashboard/lib/api-key-presets.ts`
+
+- describe “api-key-presets (P-121) — seletor de preset da criação” · L12
+  - it “três opções na ordem da tela; "Atendimento / IA" recomendado e pré-selecionado” · L13
+  - it “a criação envia o preset escolhido e o nome sem espaços nas pontas” · L36
+  - it “todo escopo do catálogo tem rótulo em pt-BR” · L47
+- describe “api-key-presets (P-121) — rótulo de cada chave na lista” · L54
+  - it “chave antiga (sem escopo, ou gateway sem o campo) aparece como Completo” · L55
+  - it “reconhece os presets pelo conjunto (ordem não importa)” · L65
+  - it “outra combinação = Personalizada, listando os escopos (desconhecido marcado)” · L79
+- describe “api-key-presets (P-121) — conferência da resposta da criação” · L88
+  - it “aplicado quando os escopos devolvidos batem com o preset” · L89
+  - it “gateway antigo (sem `scopes` na resposta) só "aplica" o Completo” · L98
+  - it “escopos diferentes do pedido = não aplicado” · L104
+
+## `dashboard/lib/api-key-presets.ts`
+
+107 linhas · caminho: `apps/dashboard/src/lib/api-key-presets.ts`
+- importa (interno): `contracts/index.ts`
+- importado por: `dashboard/lib/api-key-presets.spec.ts`, `dashboard/routes/ApiKeys.tsx`
+
+**Funções e constantes de topo**
+- `PRESET_OPTIONS` = `[ { id: 'atendimento-ia', label: 'Atendimento / IA', recommended: tru…` · L19
+- `DEFAULT_PRESET` = `'atendimento-ia'` · L41
+- `SCOPE_LABELS` = `{ 'sessoes:ler': 'ler sessões', 'saude:ler': 'ler saúde e métricas', …` · L43
+- `createKeyRequest(name, preset)` · L55
+  - chamado por: `ApiKeys` (ApiKeys.tsx:28)
+- `sameSet(a, b)` · L62
+  - chamado por: `describeKeyPermissions` L75, `presetApplied` L100
+- `describeKeyPermissions(scopes)` · L75
+  - chama: `sameSet` L62
+  - chamado por: `ApiKeys` (ApiKeys.tsx:28)
+- `presetApplied(preset, created)` · L100
+  - chama: `sameSet` L62
+  - chamado por: `ApiKeys` (ApiKeys.tsx:28)
+
+**Tipos**
+- interface `PresetOption` L11 · 4 propriedade(s)
+- interface `KeyPermissions` L67 · 3 propriedade(s)
+
 ## `dashboard/lib/api.spec.ts`
 
 261 linhas · caminho: `apps/dashboard/src/lib/api.spec.ts`
@@ -417,7 +462,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `AuthProvider({ children })` · L24
   - chama: `setUnauthorizedHandler` (api.ts:88), `clearRememberedLinkUrls` (connect-link-memory.ts:43), `isPublicPath` (connect-path.ts:5), `MediaCache.clear` (media-cache.ts:51)
 - `useAuth()` · L85
-  - chamado por: `Protected` (App.tsx:50), `ConnectLinkDialog` (ConnectLinkDialog.tsx:55), `ApiKeys` (ApiKeys.tsx:13), `Atendimento` (Atendimento.tsx:73), `Audit` (Audit.tsx:15), `Branding` (Branding.tsx:7), `Campaigns` (Campaigns.tsx:15), `Contacts` (Contacts.tsx:12), `Dashboard` (Dashboard.tsx:16), `Groups` (Groups.tsx:7), `Health` (Health.tsx:37), `Inbox` (Inbox.tsx:19), `License` (License.tsx:11), `Login` (Login.tsx:6), `Monitor` (Monitor.tsx:14), `Proxies` (Proxies.tsx:87), `Sessions` (Sessions.tsx:380), `Users` (Users.tsx:16), `Webhooks` (Webhooks.tsx:7)
+  - chamado por: `Protected` (App.tsx:50), `ConnectLinkDialog` (ConnectLinkDialog.tsx:55), `ApiKeys` (ApiKeys.tsx:28), `Atendimento` (Atendimento.tsx:73), `Audit` (Audit.tsx:15), `Branding` (Branding.tsx:7), `Campaigns` (Campaigns.tsx:15), `Contacts` (Contacts.tsx:12), `Dashboard` (Dashboard.tsx:16), `Groups` (Groups.tsx:7), `Health` (Health.tsx:37), `Inbox` (Inbox.tsx:19), `License` (License.tsx:11), `Login` (Login.tsx:6), `Monitor` (Monitor.tsx:14), `Proxies` (Proxies.tsx:87), `Sessions` (Sessions.tsx:380), `Users` (Users.tsx:16), `Webhooks` (Webhooks.tsx:7)
 
 **Tipos**
 - interface `AuthState` L15 · 4 propriedade(s)
@@ -1664,14 +1709,14 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `dashboard/routes/ApiKeys.tsx`
 
-247 linhas · caminho: `apps/dashboard/src/routes/ApiKeys.tsx`
-- importa (interno): `contracts/index.ts`, `dashboard/lib/api.ts`, `dashboard/lib/auth.tsx`
+333 linhas · caminho: `apps/dashboard/src/routes/ApiKeys.tsx`
+- importa (interno): `contracts/index.ts`, `dashboard/lib/api.ts`, `dashboard/lib/api-key-presets.ts`, `dashboard/lib/auth.tsx`
 
 **Funções e constantes de topo**
-- `fmt(s)` · L7
-  - chamado por: `ApiKeys` L13
-- `ApiKeys()` · L13
-  - chama: `useAuth` (auth.tsx:85), `fmt` L7
+- `fmt(s)` · L22
+  - chamado por: `ApiKeys` L28
+- `ApiKeys()` · L28
+  - chama: `createKeyRequest` (api-key-presets.ts:55), `describeKeyPermissions` (api-key-presets.ts:75), `presetApplied` (api-key-presets.ts:100), `useAuth` (auth.tsx:85), `fmt` L22
 
 ## `dashboard/routes/Atendimento.tsx`
 

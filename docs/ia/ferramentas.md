@@ -24,21 +24,29 @@ Cada item de `ferramentas[]` tem:
 (responder ou abrir conversa), nunca a flag. Mescle `body_fixed` **por último** para que nenhum
 argumento do modelo o sobrescreva.
 
-As 11 ferramentas:
+As 11 ferramentas (o campo `http.escopo` diz o escopo de chave de API que libera cada rota —
+P-121; todas cabem no preset **Atendimento / IA**, provado no e2e
+`apps/gateway/test/api-key-scopes.e2e-spec.ts`):
 
-| Ferramenta                           | Rota                                                             |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `conexozenvo_listar_sessoes`         | `GET /api/sessions`                                              |
-| `conexozenvo_saude_sessao`           | `GET /api/sessions/{sessao}/health`                              |
-| `conexozenvo_listar_conversas`       | `GET /api/sessions/{sessao}/messages/conversations`              |
-| `conexozenvo_listar_mensagens`       | `GET /api/sessions/{sessao}/messages`                            |
-| `conexozenvo_verificar_numeros`      | `POST /api/sessions/{sessao}/contacts/check`                     |
-| `conexozenvo_buscar_contato`         | `GET /api/sessions/{sessao}/contacts/directory`                  |
-| `conexozenvo_marcar_lida`            | `POST /api/sessions/{sessao}/messages/{msgId}/read`              |
-| `conexozenvo_digitando`              | `POST /api/sessions/{sessao}/presence`                           |
-| `conexozenvo_responder_texto`        | `POST /api/sessions/{sessao}/messages/text` (`cold: false`)      |
-| `conexozenvo_primeiro_contato_texto` | `POST /api/sessions/{sessao}/messages/text` (`cold: true`)       |
-| `conexozenvo_enviar_midia_url`       | `POST /api/sessions/{sessao}/messages/media-url` (`cold: false`) |
+| Ferramenta                           | Rota                                                             | Escopo                  |
+| ------------------------------------ | ---------------------------------------------------------------- | ----------------------- |
+| `conexozenvo_listar_sessoes`         | `GET /api/sessions`                                              | `sessoes:ler`           |
+| `conexozenvo_saude_sessao`           | `GET /api/sessions/{sessao}/health`                              | `saude:ler`             |
+| `conexozenvo_listar_conversas`       | `GET /api/sessions/{sessao}/messages/conversations`              | `mensagens:ler`         |
+| `conexozenvo_listar_mensagens`       | `GET /api/sessions/{sessao}/messages`                            | `mensagens:ler`         |
+| `conexozenvo_verificar_numeros`      | `POST /api/sessions/{sessao}/contacts/check`                     | `contatos:verificar`    |
+| `conexozenvo_buscar_contato`         | `GET /api/sessions/{sessao}/contacts/directory`                  | `contatos:ler`          |
+| `conexozenvo_marcar_lida`            | `POST /api/sessions/{sessao}/messages/{msgId}/read`              | `mensagens:marcar-lida` |
+| `conexozenvo_digitando`              | `POST /api/sessions/{sessao}/presence`                           | `presenca`              |
+| `conexozenvo_responder_texto`        | `POST /api/sessions/{sessao}/messages/text` (`cold: false`)      | `mensagens:enviar`      |
+| `conexozenvo_primeiro_contato_texto` | `POST /api/sessions/{sessao}/messages/text` (`cold: true`)       | `mensagens:enviar`      |
+| `conexozenvo_enviar_midia_url`       | `POST /api/sessions/{sessao}/messages/media-url` (`cold: false`) | `mensagens:enviar`      |
+
+**Chave do executor:** crie no painel uma chave **Atendimento / IA** (recomendada) só para o agente.
+Ela recebe 403 em ciclo de vida de sessão, webhooks, proxies, guard-rail, grupos e campanhas, então
+uma ferramenta inventada ou um prompt injetado não apaga sessão nem cadastra webhook. Para o
+"Só leitura" abaixo, a chave **Somente leitura** basta (ela não tem `contatos:verificar`: tire
+`conexozenvo_verificar_numeros`). Escopos e regra: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
 
 ### Quais expor a cada agente
 
@@ -195,7 +203,7 @@ onde conferir).
 ## Fontes
 
 - Rotas, limites e campos: ver `source` de cada ferramenta e as [Fontes do guia](README.md#fontes).
-  `cold` e gate: `apps/gateway/src/modules/messaging/interface/messages.controller.ts:253-263`.
+  `cold` e gate: `apps/gateway/src/modules/messaging/interface/messages.controller.ts:254-264`.
 - OpenAI Chat Completions, `tools[].function` (`name` até 64 caracteres, `parameters`, `strict`):
   <https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create>;
   Responses API e regras do `strict`: <https://developers.openai.com/api/docs/guides/function-calling>

@@ -6,7 +6,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 | Arquivo | Linhas |
 | --- | --- |
-| `modules/guardrail/guardrail.controller.ts` | 56 |
+| `modules/guardrail/guardrail.controller.ts` | 57 |
 | `modules/guardrail/guardrail.module.ts` | 18 |
 | `modules/guardrail/guardrail.service.spec.ts` | 776 |
 | `modules/guardrail/guardrail.service.ts` | 683 |
@@ -16,18 +16,18 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/guardrail/guardrail.controller.ts`
 
-56 linhas · caminho: `apps/gateway/src/modules/guardrail/guardrail.controller.ts`
+57 linhas · caminho: `apps/gateway/src/modules/guardrail/guardrail.controller.ts`
 - importa (interno): `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/guardrail/guardrail.service.ts`
 - importado por: `modules/guardrail/guardrail.module.ts`
 
 **class `GuardrailController`** L25 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('guardrail')
 - injeta (construtor): `guardrail: GuardrailService`
 - `constructor(guardrail)` · L28
-- `config()` · L32 · @Get('config')
-  - chama: `GuardrailService.getConfig` (guardrail.service.ts:173)
-- `updateConfig(body)` · L37 · @Patch('config') · @MinRole('ADMIN')
-  - chama: `GuardrailService.updateConfig` (guardrail.service.ts:177), `MinRole` (roles.decorator.ts:8)
-- `evaluate(sessionId)` · L51 · @Get(':sessionId')
+- `config()` · L32 · @RequiresScope('saude:ler') · @Get('config')
+  - chama: `GuardrailService.getConfig` (guardrail.service.ts:173), `RequiresScope` (roles.decorator.ts:17)
+- `updateConfig(body)` · L38 · @Patch('config') · @MinRole('ADMIN')
+  - chama: `GuardrailService.updateConfig` (guardrail.service.ts:177), `MinRole` (roles.decorator.ts:10)
+- `evaluate(sessionId)` · L52 · @Get(':sessionId')
   - chama: `GuardrailService.evaluate` (guardrail.service.ts:251)
 
 **Funções e constantes de topo**
@@ -112,7 +112,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `GuardrailController.config` (guardrail.controller.ts:32), `updateConfig` L177
 - `updateConfig(patch)` · L177 · async
   - chama: `getConfig` L173
-  - chamado por: `GuardrailController.updateConfig` (guardrail.controller.ts:37)
+  - chamado por: `GuardrailController.updateConfig` (guardrail.controller.ts:38)
   - banco: `guardrailConfig.upsert`
 - `emit(sessionId, event, payload)` · L190 · private · async
   - chama: `EventBus.publish` (event-bus.ts:21), `newId` (ulid.ts:4)
@@ -121,7 +121,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - publica evento: `'wa.event'`
 - `getState(sessionId)` · L218 · async
   - chama: `newId` (ulid.ts:4)
-  - chamado por: `canSendCold` L469, `evaluate` L251, `health` L647, `SessionsController.getConfig` (sessions.controller.ts:242), `SessionsController.patchConfig` (sessions.controller.ts:249)
+  - chamado por: `canSendCold` L469, `evaluate` L251, `health` L647, `SessionsController.getConfig` (sessions.controller.ts:245), `SessionsController.patchConfig` (sessions.controller.ts:253)
   - banco: `sessionGuardrail.upsert`
 - `fleetMedianReplyRate()` · L232 · async
   - chama: `cfg` L157
@@ -129,7 +129,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - banco: `sessionMetric.findMany`
 - `evaluate(ref)` · L251 · async
   - chama: `applyTransition` L362, `cfg` L157, `fleetMedianReplyRate` L232, `getState` L218, `ReplyRateService.compute` (reply-rate.service.ts:69)
-  - chamado por: `GuardrailController.evaluate` (guardrail.controller.ts:51)
+  - chamado por: `GuardrailController.evaluate` (guardrail.controller.ts:52)
 - `apply(sessionId, state, reason, eventTs, ctx, attempt)` · L341 · async
   - chama: `applyTransition` L362
   - chamado por: `recordHardSignal` L599, `setManualState` L631
@@ -142,7 +142,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `applyTransition` L362, `canSendCold` L469, `canSendMessage` L488, `recordHardSignal` L599, `recordReachoutRestriction` L506
 - `canSendCold(sessionId)` · L469 · async
   - chama: `canSendMessage` L488, `emit` L190, `emitFailed` L459, `getState` L218
-  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.assertColdAllowed` (messages.controller.ts:257)
+  - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.assertColdAllowed` (messages.controller.ts:258)
 - `canSendMessage(sessionId)` · L488 · async
   - chama: `emit` L190, `emitFailed` L459
   - chamado por: `CampaignQueue.process` (campaign-queue.ts:235), `canSendCold` L469, `ForwardService.runReserved` (forward.service.ts:170), `SessionManager.sending` (session-manager.service.ts:1411)
@@ -157,11 +157,11 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - banco: `sessionGuardrail.upsert`
 - `setManualState(ref, action)` · L631 · async
   - chama: `apply` L341
-  - chamado por: `SessionsController.override` (sessions.controller.ts:369)
+  - chamado por: `SessionsController.override` (sessions.controller.ts:374)
   - banco: `waSession.findFirst`
 - `health(ref)` · L647 · async
   - chama: `getState` L218, `ReplyRateService.compute` (reply-rate.service.ts:69)
-  - chamado por: `SessionsController.health` (sessions.controller.ts:233)
+  - chamado por: `SessionsController.health` (sessions.controller.ts:235)
 - `statesFor(sessionIds)` · L673 · async
   - chamado por: `SessionsController.list` (sessions.controller.ts:173)
   - banco: `sessionGuardrail.findMany`
@@ -188,7 +188,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 **class `SessionQuarantinedException`** L5 · `extends HttpException`
 - injeta (construtor): `state: string (param)` · `reason: string | null (param)`
 - `constructor(state, reason)` · L6
-  - chamado por: `MessagesController.assertColdAllowed` (messages.controller.ts:257), `SessionManager.sending` (session-manager.service.ts:1411)
+  - chamado por: `MessagesController.assertColdAllowed` (messages.controller.ts:258), `SessionManager.sending` (session-manager.service.ts:1411)
 
 ## `modules/guardrail/undelivered-detector.service.spec.ts`
 

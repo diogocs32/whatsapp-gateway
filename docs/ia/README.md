@@ -42,14 +42,19 @@ não são opcionais.
 | sessão                | Nome (`vendas-01`) ou ID da sessão, usado no caminho da URL | `vendas-01`                   |
 
 - **Como obter a chave:** um usuário ADMIN entra no painel, abre o card **API keys** (`/api-keys`),
-  clica **+ Nova chave**, dá um nome e **Criar**. A chave aparece **uma única vez**; o banco guarda
-  só o hash. Crie **uma chave por agente** (ex.: `hermes-diogo`): a lista mostra o último uso e
-  permite revogar uma sem derrubar as outras.
-- **Uma chave tem papel ADMIN.** Ela pode tudo o que a API aceita com chave (só usuários e chaves
-  ficam restritos ao login do painel), inclusive apagar sessões, deslogar números e mudar o
-  guard-rail. O campo de escopos existe no banco mas não é aplicado hoje
-  ([P-121](../PENDENCIAS.md)). O que limita o agente são as regras deste guia e as ferramentas que
-  você expõe a ele.
+  clica **+ Nova chave**, dá um nome, deixa marcado **Atendimento / IA (recomendado)** e clica
+  **Criar**. A chave aparece **uma única vez**; o banco guarda só o hash. Crie **uma chave por
+  agente** (ex.: `hermes-diogo`): a lista mostra as permissões e o último uso e permite revogar uma
+  sem derrubar as outras.
+- **Use a chave "Atendimento / IA" para o agente** (P-121, D-055 — após o deploy do gateway). Ela só
+  alcança as rotas das 11 ferramentas (ler sessões, saúde, conversas e contatos, verificar números,
+  marcar como lida, "digitando…", enviar texto e mídia); criar, parar, deslogar ou apagar sessão,
+  webhooks, proxies, guard-rail, grupos e campanhas respondem **403** para ela. Para um agente que
+  só resume conversas, use **Somente leitura**. A chave **Completo** (e toda chave criada antes de
+  01/12/2026) tem papel ADMIN: pode tudo o que a API aceita com chave, inclusive apagar sessões e
+  mudar o guard-rail — não a entregue a um agente. O escopo não limita a sessão (P-123): o agente
+  alcança todas as sessões, e as regras deste guia continuam valendo. Escopos e tabela rota →
+  escopo: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
 - **Só do lado servidor.** O CORS do gateway não libera o header `X-Api-Key` para navegadores; a
   chave nunca vai para front-end, app móvel, prompt público ou repositório.
 - **Limite:** 600 requisições/min por IP em `/api` (HTTP 429 acima disso, com `retry-after`).
@@ -385,20 +390,21 @@ reentrega em `POST /api/webhooks/dead-letters/redeliver`). Responda 2xx rápido 
 Formato padrão: `{"statusCode": 400, "message": "…", "error": "Bad Request"}`. O 423 tem outro
 formato (abaixo).
 
-| HTTP | Exemplo de `message`                                                       | Causa                                                                                                  | O que a IA faz                                                                                              |
-| ---- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 400  | `Sessão não está conectada`, `URL de mídia recusada: …`, erro de validação | payload inválido, sessão fora de `WORKING`, URL proibida, falha de transporte                          | corrigir o payload; sessão desconectada → avisar o operador. Retry só com a **mesma** chave e nunca em laço |
-| 400  | contém `sem confirmação` (engine whatsapp-web.js)                          | o envio pode ainda terminar                                                                            | **não reenvie**; confira a conversa com `GET …/messages`                                                    |
-| 401  | `API key inválida ou revogada` / `Forneça X-Api-Key ou Bearer token`       | chave errada, ausente ou revogada                                                                      | parar e pedir a chave correta ao operador; nunca tentar outras                                              |
-| 404  | `Sessão não encontrada: vendas-01` / `Mensagem não encontrada`             | nome errado ou renomeado; `keyId` desconhecido; mídia não guardada                                     | listar sessões e confirmar com o operador; não adivinhar                                                    |
-| 409  | `envio com esta idempotencyKey em andamento…`                              | o mesmo envio ainda está saindo                                                                        | esperar alguns segundos e tentar **uma** vez com a mesma chave                                              |
-| 409  | `idempotencyKey já usada nesta sessão com outro destinatário/conteúdo…`    | chave reutilizada para outra mensagem                                                                  | se é mesmo outra mensagem, gerar chave nova; se não, a original já foi                                      |
-| 409  | `Operação em andamento na sessão`                                          | outra operação na mesma sessão ou troca de container                                                   | esperar e consultar o status antes de repetir                                                               |
-| 423  | `{"code":"SESSION_QUARANTINED","state":"quarentena","message":"…"}`        | quarentena, banida, pausa manual ou restrição do WhatsApp                                              | **parar**; relatar `state` e `message`; não insistir (regra 4)                                              |
-| 429  | `Rate limit exceeded, retry in …`                                          | mais de 600 req/min do mesmo IP                                                                        | esperar o `retry-after` e reduzir o ritmo                                                                   |
-| 500  | `Internal server error`                                                    | erro inesperado; hoje também `presence` e `read` com a sessão desconectada ([P-122](../PENDENCIAS.md)) | não repetir; conferir o `status` da sessão                                                                  |
-| 501  | mensagem da engine                                                         | operação que a engine da sessão não tem (ex.: backfill no Baileys)                                     | não usar nessa sessão                                                                                       |
-| 503  | `Armazenamento de mídia indisponível no momento — tente novamente.`        | download de mídia com o armazenamento fora                                                             | tentar mais tarde                                                                                           |
+| HTTP | Exemplo de `message`                                                                                                          | Causa                                                                                                  | O que a IA faz                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 400  | `Sessão não está conectada`, `URL de mídia recusada: …`, erro de validação                                                    | payload inválido, sessão fora de `WORKING`, URL proibida, falha de transporte                          | corrigir o payload; sessão desconectada → avisar o operador. Retry só com a **mesma** chave e nunca em laço |
+| 400  | contém `sem confirmação` (engine whatsapp-web.js)                                                                             | o envio pode ainda terminar                                                                            | **não reenvie**; confira a conversa com `GET …/messages`                                                    |
+| 401  | `API key inválida ou revogada` / `Forneça X-Api-Key ou Bearer token`                                                          | chave errada, ausente ou revogada                                                                      | parar e pedir a chave correta ao operador; nunca tentar outras                                              |
+| 403  | `Chave sem permissão para esta ação: requer escopo …` / `Rota não disponível para chave restrita…` / `Rota de administração…` | a chave "Atendimento / IA" ou "Somente leitura" não alcança essa rota (é o limite funcionando)         | **não** pedir chave Completa nem tentar outra rota; relatar ao operador o que ia fazer                      |
+| 404  | `Sessão não encontrada: vendas-01` / `Mensagem não encontrada`                                                                | nome errado ou renomeado; `keyId` desconhecido; mídia não guardada                                     | listar sessões e confirmar com o operador; não adivinhar                                                    |
+| 409  | `envio com esta idempotencyKey em andamento…`                                                                                 | o mesmo envio ainda está saindo                                                                        | esperar alguns segundos e tentar **uma** vez com a mesma chave                                              |
+| 409  | `idempotencyKey já usada nesta sessão com outro destinatário/conteúdo…`                                                       | chave reutilizada para outra mensagem                                                                  | se é mesmo outra mensagem, gerar chave nova; se não, a original já foi                                      |
+| 409  | `Operação em andamento na sessão`                                                                                             | outra operação na mesma sessão ou troca de container                                                   | esperar e consultar o status antes de repetir                                                               |
+| 423  | `{"code":"SESSION_QUARANTINED","state":"quarentena","message":"…"}`                                                           | quarentena, banida, pausa manual ou restrição do WhatsApp                                              | **parar**; relatar `state` e `message`; não insistir (regra 4)                                              |
+| 429  | `Rate limit exceeded, retry in …`                                                                                             | mais de 600 req/min do mesmo IP                                                                        | esperar o `retry-after` e reduzir o ritmo                                                                   |
+| 500  | `Internal server error`                                                                                                       | erro inesperado; hoje também `presence` e `read` com a sessão desconectada ([P-122](../PENDENCIAS.md)) | não repetir; conferir o `status` da sessão                                                                  |
+| 501  | mensagem da engine                                                                                                            | operação que a engine da sessão não tem (ex.: backfill no Baileys)                                     | não usar nessa sessão                                                                                       |
+| 503  | `Armazenamento de mídia indisponível no momento — tente novamente.`                                                           | download de mídia com o armazenamento fora                                                             | tentar mais tarde                                                                                           |
 
 ## 6. Nunca faça
 
@@ -470,34 +476,37 @@ formato (abaixo).
 
 ## Fontes
 
-Código (`origin/main` `b2f7ebc`, 01/12/2026), caminhos a partir de `apps/gateway/src/`:
+Código (`origin/main` `b2f7ebc`, 01/12/2026; linhas dos controllers e do iam reconferidas na
+`feature/p121-api-keys-escopo`, P-121), caminhos a partir de `apps/gateway/src/`:
 
 - Prefixo `/api`, `/health` e `/metrics` fora dele; CORS sem `X-Api-Key`: `main.ts:71-89`.
-- `X-Api-Key` ou Bearer: `modules/iam/interface/api-key-auth.guard.ts:37-64`. Chave = ADMIN:
-  `modules/iam/interface/roles.guard.ts:23-49`. Chave `cz_` mostrada uma vez, hash SHA-512:
-  `modules/iam/application/api-key.service.ts:24-30`. CRUD só pelo painel (JWT, ADMIN):
-  `modules/iam/interface/api-keys.controller.ts:19-35`. Escopos gravados e não aplicados:
-  `modules/iam/application/api-key.service.ts:25-29` (nenhum leitor de `scopes` fora do repositório).
+- `X-Api-Key` ou Bearer (põe `scopes` em `req.apiKey`): `modules/iam/interface/api-key-auth.guard.ts:44-76`.
+  Escopos (P-121, conferido em 01/12/2026 na `feature/p121-api-keys-escopo`): catálogo e presets
+  `modules/iam/domain/api-key-scope.ts:18-53`, regra `:99-113` (vazio = ADMIN; com escopo =
+  OPERATOR só em rota com `@RequiresScope`), aplicada em `modules/iam/interface/roles.guard.ts:54-67`;
+  tabela rota → escopo executável em `modules/iam/interface/api-key-scope-routes.spec.ts`. Chave
+  `cz_` mostrada uma vez, hash SHA-512: `modules/iam/application/api-key.service.ts:28-44`. CRUD só
+  pelo painel (JWT, ADMIN), com `preset`/`scopes`: `modules/iam/interface/api-keys.controller.ts:26-104`.
 - Limite 600/min: `bootstrap/rate-limit.ts:9`.
 - Sessão por nome ou ID: `modules/sessions/interface/session-ref.pipe.ts:21-27`.
-- Sessões: lista com `?state=` `modules/sessions/interface/sessions.controller.ts:173-191`; uma
-  sessão `:193-196`; health `:233-239`; presença `:266-279` (schema `modules/sessions/interface/dto.ts:55-64`);
+- Sessões: lista com `?state=` `modules/sessions/interface/sessions.controller.ts:174-192`; uma
+  sessão `:195-198`; health `:236-242`; presença `:271-284` (schema `modules/sessions/interface/dto.ts:55-64`);
   ciclo de vida `:374-416`; DTO `:48-64`. Status: `packages/contracts/src/index.ts:68-75`.
 - Health (campos): `modules/guardrail/guardrail.service.ts:85-101` e `:647-670`; `cap_atual`:
   `modules/sessions/application/session-config.service.ts:41-61`.
-- `GET /api/guardrail/{id}` avalia: `modules/guardrail/guardrail.controller.ts:49-54`.
-- Mensagens (`modules/messaging/interface/messages.controller.ts`): schemas `:66-105`; conversas
-  `:266-274`; mensagens `:276-286`; busca `:359-374`; mídia `:442-481`; lida `:484-493`;
-  idempotência e gate cold `:253-263` e `:562-614`; texto `:616-638`; upload `:645-712`; mídia por
-  URL `:715-784`; DTO `:199-232`. Ordem cronológica: `modules/messaging/infrastructure/prisma-message.repository.ts:347-350`.
+- `GET /api/guardrail/{id}` avalia: `modules/guardrail/guardrail.controller.ts:50-55`.
+- Mensagens (`modules/messaging/interface/messages.controller.ts`): schemas `:67-106`; conversas
+  `:268-276`; mensagens `:279-289`; busca `:363-378`; mídia `:447-486`; lida `:490-499`;
+  idempotência e gate cold `:254-264` e `:568-620`; texto `:623-645`; upload `:653-720`; mídia por
+  URL `:724-793`; DTO `:200-233`. Ordem cronológica: `modules/messaging/infrastructure/prisma-message.repository.ts:347-350`.
   `chatId` com e sem 9º dígito: `modules/messaging/application/chat-jids.ts:6-24`.
 - 409 de idempotência: `modules/messaging/application/send-intent.service.ts:52-81`. 423:
   `modules/guardrail/session-quarantined.exception.ts:5-17`; estados que barram cold
   `modules/guardrail/guardrail.service.ts:40-44` e `:469-483`; restrição do WhatsApp `:488-504`.
   Sessão fora de `WORKING`, posse perdida e `Operação em andamento`:
   `modules/sessions/application/session-manager.service.ts:60-74` e `:1411-1468`.
-- Caixa única: `modules/messaging/interface/inbox.controller.ts:102-160`.
-- Contatos: `modules/contacts/interface/contacts.controller.ts:22-24`, `:60-88`, `:96-112`.
+- Caixa única: `modules/messaging/interface/inbox.controller.ts:103-163`.
+- Contatos: `modules/contacts/interface/contacts.controller.ts:23-25`, `:62-90`, `:100-116`.
 - Webhooks: schema `modules/webhooks/interface/dto.ts:3-11`; rotas ADMIN
   `modules/webhooks/interface/webhooks.controller.ts:45-107`; filtro por evento e sessão
   `modules/webhooks/application/webhook-dispatcher.service.ts:56-65`; assinatura, timeout e redirect

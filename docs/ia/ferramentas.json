@@ -1,12 +1,13 @@
 {
   "formato": "conexozenvo-ferramentas/1",
-  "descricao": "Ferramentas de function calling para agentes de IA operarem o gateway ConexoZenvo. Cada item tem name, description e input_schema (JSON Schema) e um bloco http que diz a rota real: method, path (com {parametros} do caminho), path_params, query_params, body_params e body_fixed (campos que o executor SEMPRE envia e o modelo nunca escolhe). O executor monta a URL como CONEXOZENVO_API_URL + path e envia o header X-Api-Key com CONEXOZENVO_API_KEY. Regras e erros: docs/ia/README.md. Como converter para OpenAI, Anthropic e Gemini: docs/ia/ferramentas.md.",
+  "descricao": "Ferramentas de function calling para agentes de IA operarem o gateway ConexoZenvo. Cada item tem name, description e input_schema (JSON Schema) e um bloco http que diz a rota real: method, path (com {parametros} do caminho), path_params, query_params, body_params, body_fixed (campos que o executor SEMPRE envia e o modelo nunca escolhe) e escopo (o escopo de chave de API que libera a rota — P-121). O executor monta a URL como CONEXOZENVO_API_URL + path e envia o header X-Api-Key com CONEXOZENVO_API_KEY. Regras e erros: docs/ia/README.md. Como converter para OpenAI, Anthropic e Gemini: docs/ia/ferramentas.md.",
   "conferido_em": "2026-12-01",
-  "base_codigo": "origin/main b2f7ebc",
+  "base_codigo": "origin/main b2f7ebc; linhas e escopos reconferidos na feature/p121-api-keys-escopo (P-121)",
   "autenticacao": {
     "header": "X-Api-Key",
     "variavel_chave": "CONEXOZENVO_API_KEY",
-    "variavel_url": "CONEXOZENVO_API_URL"
+    "variavel_url": "CONEXOZENVO_API_URL",
+    "chave_recomendada": "preset atendimento-ia (P-121, D-055): libera só as rotas destas 11 ferramentas; ver docs/INTEGRACAO.md §1.1"
   },
   "ferramentas": [
     {
@@ -28,9 +29,10 @@
         "path_params": [],
         "query_params": ["state"],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "sessoes:ler"
       },
-      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:173"
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:174"
     },
     {
       "name": "conexozenvo_saude_sessao",
@@ -53,9 +55,10 @@
         "path_params": ["sessao"],
         "query_params": [],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "saude:ler"
       },
-      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:233"
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:236"
     },
     {
       "name": "conexozenvo_listar_conversas",
@@ -84,9 +87,10 @@
         "path_params": ["sessao"],
         "query_params": ["limit"],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "mensagens:ler"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:266"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:268"
     },
     {
       "name": "conexozenvo_listar_mensagens",
@@ -121,9 +125,10 @@
         "path_params": ["sessao"],
         "query_params": ["chatId", "limit"],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "mensagens:ler"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:276"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:279"
     },
     {
       "name": "conexozenvo_verificar_numeros",
@@ -157,9 +162,10 @@
         "path_params": ["sessao"],
         "query_params": [],
         "body_params": ["numbers"],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "contatos:verificar"
       },
-      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:96"
+      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:100"
     },
     {
       "name": "conexozenvo_buscar_contato",
@@ -197,9 +203,10 @@
         "path_params": ["sessao"],
         "query_params": ["search", "limit", "offset"],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "contatos:ler"
       },
-      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:60"
+      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:62"
     },
     {
       "name": "conexozenvo_marcar_lida",
@@ -228,9 +235,10 @@
         "path_params": ["sessao", "msgId"],
         "query_params": [],
         "body_params": [],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "mensagens:marcar-lida"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:484"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:490"
     },
     {
       "name": "conexozenvo_digitando",
@@ -264,9 +272,10 @@
         "path_params": ["sessao"],
         "query_params": [],
         "body_params": ["to", "type"],
-        "body_fixed": {}
+        "body_fixed": {},
+        "escopo": "presenca"
       },
-      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:266"
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:271"
     },
     {
       "name": "conexozenvo_responder_texto",
@@ -319,9 +328,10 @@
         "body_params": ["to", "text", "idempotencyKey", "mentions"],
         "body_fixed": {
           "cold": false
-        }
+        },
+        "escopo": "mensagens:enviar"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:616"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:623"
     },
     {
       "name": "conexozenvo_primeiro_contato_texto",
@@ -364,9 +374,10 @@
         "body_params": ["to", "text", "idempotencyKey"],
         "body_fixed": {
           "cold": true
-        }
+        },
+        "escopo": "mensagens:enviar"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:616"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:623"
     },
     {
       "name": "conexozenvo_enviar_midia_url",
@@ -436,9 +447,10 @@
         ],
         "body_fixed": {
           "cold": false
-        }
+        },
+        "escopo": "mensagens:enviar"
       },
-      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:715"
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:724"
     }
   ]
 }

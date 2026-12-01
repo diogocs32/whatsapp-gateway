@@ -7,6 +7,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | Arquivo | Linhas |
 | --- | --- |
 | `gateway/test/ack-persistence.e2e-spec.ts` | 713 |
+| `gateway/test/api-key-scopes.e2e-spec.ts` | 341 |
 | `gateway/test/audit.e2e-spec.ts` | 98 |
 | `gateway/test/auth.e2e-spec.ts` | 335 |
 | `gateway/test/baileys-disconnect.e2e-spec.ts` | 166 |
@@ -40,7 +41,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `gateway/test/inbox-triage.e2e-spec.ts` | 375 |
 | `gateway/test/media.e2e-spec.ts` | 554 |
 | `gateway/test/messaging.e2e-spec.ts` | 361 |
-| `gateway/test/nest12-contract.e2e-spec.ts` | 687 |
+| `gateway/test/nest12-contract.e2e-spec.ts` | 690 |
 | `gateway/test/nest12-shutdown.e2e-spec.ts` | 481 |
 | `gateway/test/new-recipients.e2e-spec.ts` | 528 |
 | `gateway/test/proxies-lote-uso.e2e-spec.ts` | 642 |
@@ -85,6 +86,25 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - it “purge concorrente depois da leitura de pending não faz o INSERT/status rollback” · L596
   - it “exclusão da sessão remove somente seus ACKs por FK cascade” · L666
   - it “ACK read durável não transforma reação de alvo ambíguo em resposta confiável D-047” · L677
+
+## `gateway/test/api-key-scopes.e2e-spec.ts`
+
+341 linhas · caminho: `apps/gateway/test/api-key-scopes.e2e-spec.ts`
+- importa (interno): `infra/prisma/prisma.service.ts`, `modules/iam/domain/api-key-scope.ts`, `shared-kernel/ulid.ts`, `gateway/test/setup-app.ts`
+
+- describe “P-121 — chaves de API com escopo (e2e)” · L36
+  - describe “criação e listagem (painel)” · L119
+    - it “preset grava os escopos; só `name` grava [] (Completa); resposta e banco batem” · L120
+    - it “listagem devolve `scopes` de cada chave” · L133
+  - describe “chave restrita "atendimento-ia"” · L173
+    - it “rota permitida: lista sessões (200) e envia texto (201)” · L174
+    - it “nenhum efeito das rotas proibidas: sessão não parou nem foi apagada” · L252
+    - it “rotas do painel (JWT) seguem fora do alcance de qualquer API key: 401” · L257
+    - it “as 11 ferramentas de docs/ia/ferramentas.json passam pela autorização” · L264
+  - describe “chave restrita "somente-leitura"” · L300
+    - it “lê a caixa única (200), mas não envia (403 pelo escopo)” · L301
+  - describe “chave legada (scopes vazio) — R0” · L318
+    - it “continua com acesso total: rotas ADMIN, sem escopo e com escopo” · L319
 
 ## `gateway/test/audit.e2e-spec.ts`
 
@@ -644,21 +664,21 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `gateway/test/nest12-contract.e2e-spec.ts`
 
-687 linhas · caminho: `apps/gateway/test/nest12-contract.e2e-spec.ts`
+690 linhas · caminho: `apps/gateway/test/nest12-contract.e2e-spec.ts`
 - importa (interno): `infra/prisma/prisma.service.ts`, `shared-kernel/crypto.ts`, `shared-kernel/ulid.ts`, `gateway/test/setup-app.ts`
 
 - describe “E18 — contrato /api consumido pelo n8n no runtime Nest 12” · L27
-  - it “teste da credential lista sessões; ID e nome devolvem o mesmo DTO sem auth/lease internos” · L143
-  - it “texto por nome e replay por ID preservam 201, id/to/deduped e UMA intenção durável” · L192
-  - it “parser, schema, auth e resolução recusam 400/401/404 antes do transporte ou da reserva” · L257
-  - it “pausa mantém 423 do n8n e libera a intenção para retry; cold=false continua 201” · L310
-  - it “POST sem corpo JSON do node mantém 201 e resolve nome antes de start” · L401
-  - it “histórico preserva keyId, datas ISO, query e read receipt com chave do WhatsApp” · L412
-  - it “cookie continua sujeito a CSRF; X-Api-Key e Bearer conservam acesso de integração” · L472
-  - it “papéis e rotas exclusivas do painel continuam fechados antes de qualquer efeito” · L503
-  - it “PATCH do node gera efeito e auditoria por API key em sucesso/400 na rota codificada” · L541
-  - it “revogar pelo painel invalida imediatamente a credential n8n no banco e no guard” · L588
-  - it “baldes de API/login são independentes, 429 mantém headers/corpo e não executa start” · L626
+  - it “teste da credential lista sessões; ID e nome devolvem o mesmo DTO sem auth/lease internos” · L146
+  - it “texto por nome e replay por ID preservam 201, id/to/deduped e UMA intenção durável” · L195
+  - it “parser, schema, auth e resolução recusam 400/401/404 antes do transporte ou da reserva” · L260
+  - it “pausa mantém 423 do n8n e libera a intenção para retry; cold=false continua 201” · L313
+  - it “POST sem corpo JSON do node mantém 201 e resolve nome antes de start” · L404
+  - it “histórico preserva keyId, datas ISO, query e read receipt com chave do WhatsApp” · L415
+  - it “cookie continua sujeito a CSRF; X-Api-Key e Bearer conservam acesso de integração” · L475
+  - it “papéis e rotas exclusivas do painel continuam fechados antes de qualquer efeito” · L506
+  - it “PATCH do node gera efeito e auditoria por API key em sucesso/400 na rota codificada” · L544
+  - it “revogar pelo painel invalida imediatamente a credential n8n no banco e no guard” · L591
+  - it “baldes de API/login são independentes, 429 mantém headers/corpo e não executa start” · L629
 
 ## `gateway/test/nest12-shutdown.e2e-spec.ts`
 
@@ -918,7 +938,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 199 linhas · caminho: `apps/gateway/test/setup-app.ts`
 - importa (interno): `app.module.ts`, `bootstrap/fastify-adapter.ts`, `bootstrap/logging-exception.filter.ts`, `bootstrap/rate-limit.ts`, `infra/prisma/prisma.service.ts`, `modules/sessions/application/session-manager.service.ts`
-- importado por: `gateway/test/ack-persistence.e2e-spec.ts`, `gateway/test/audit.e2e-spec.ts`, `gateway/test/auth.e2e-spec.ts`, `gateway/test/baileys-disconnect.e2e-spec.ts`, `gateway/test/baileys-offline.e2e-spec.ts`, `gateway/test/baileys-qr-exhaustion.e2e-spec.ts`, `gateway/test/baileys-restriction.e2e-spec.ts`, `gateway/test/bullmq-redis-compat.e2e-spec.ts`, `gateway/test/bullmq-shutdown-pending.e2e-spec.ts`, `gateway/test/campaign-bullmq6.e2e-spec.ts`, `gateway/test/campaign-recovery.e2e-spec.ts`, `gateway/test/connect-links.e2e-spec.ts`, `gateway/test/contacts-quota.e2e-spec.ts`, `gateway/test/conversas-encaminhar.e2e-spec.ts`, `gateway/test/conversas-grupo.e2e-spec.ts`, `gateway/test/conversas-reacoes.e2e-spec.ts`, `gateway/test/f5.e2e-spec.ts`, `gateway/test/f6.e2e-spec.ts`, `gateway/test/g4.e2e-spec.ts`, `gateway/test/g5.e2e-spec.ts`, `gateway/test/g6.e2e-spec.ts`, `gateway/test/g7.e2e-spec.ts`, `gateway/test/g8.e2e-spec.ts`, `gateway/test/health.e2e-spec.ts`, `gateway/test/inbox-triage.e2e-spec.ts`, `gateway/test/media.e2e-spec.ts`, `gateway/test/messaging.e2e-spec.ts`, `gateway/test/nest12-contract.e2e-spec.ts`, `gateway/test/new-recipients.e2e-spec.ts`, `gateway/test/proxies-lote-uso.e2e-spec.ts`, `gateway/test/proxies.e2e-spec.ts`, `gateway/test/proxy-affinity.e2e-spec.ts`, `gateway/test/proxy-create-session.e2e-spec.ts`, `gateway/test/proxy-suggestion.e2e-spec.ts`, `gateway/test/refresh-token-purge.e2e-spec.ts`, `gateway/test/reply-rate-identity.e2e-spec.ts`, `gateway/test/send-contracts.e2e-spec.ts`, `gateway/test/session-account-inventory.e2e-spec.ts`, `gateway/test/session-lease.e2e-spec.ts`, `gateway/test/sessions.e2e-spec.ts`, `gateway/test/undelivered-observer.e2e-spec.ts`, `gateway/test/webhooks.e2e-spec.ts`
+- importado por: `gateway/test/ack-persistence.e2e-spec.ts`, `gateway/test/api-key-scopes.e2e-spec.ts`, `gateway/test/audit.e2e-spec.ts`, `gateway/test/auth.e2e-spec.ts`, `gateway/test/baileys-disconnect.e2e-spec.ts`, `gateway/test/baileys-offline.e2e-spec.ts`, `gateway/test/baileys-qr-exhaustion.e2e-spec.ts`, `gateway/test/baileys-restriction.e2e-spec.ts`, `gateway/test/bullmq-redis-compat.e2e-spec.ts`, `gateway/test/bullmq-shutdown-pending.e2e-spec.ts`, `gateway/test/campaign-bullmq6.e2e-spec.ts`, `gateway/test/campaign-recovery.e2e-spec.ts`, `gateway/test/connect-links.e2e-spec.ts`, `gateway/test/contacts-quota.e2e-spec.ts`, `gateway/test/conversas-encaminhar.e2e-spec.ts`, `gateway/test/conversas-grupo.e2e-spec.ts`, `gateway/test/conversas-reacoes.e2e-spec.ts`, `gateway/test/f5.e2e-spec.ts`, `gateway/test/f6.e2e-spec.ts`, `gateway/test/g4.e2e-spec.ts`, `gateway/test/g5.e2e-spec.ts`, `gateway/test/g6.e2e-spec.ts`, `gateway/test/g7.e2e-spec.ts`, `gateway/test/g8.e2e-spec.ts`, `gateway/test/health.e2e-spec.ts`, `gateway/test/inbox-triage.e2e-spec.ts`, `gateway/test/media.e2e-spec.ts`, `gateway/test/messaging.e2e-spec.ts`, `gateway/test/nest12-contract.e2e-spec.ts`, `gateway/test/new-recipients.e2e-spec.ts`, `gateway/test/proxies-lote-uso.e2e-spec.ts`, `gateway/test/proxies.e2e-spec.ts`, `gateway/test/proxy-affinity.e2e-spec.ts`, `gateway/test/proxy-create-session.e2e-spec.ts`, `gateway/test/proxy-suggestion.e2e-spec.ts`, `gateway/test/refresh-token-purge.e2e-spec.ts`, `gateway/test/reply-rate-identity.e2e-spec.ts`, `gateway/test/send-contracts.e2e-spec.ts`, `gateway/test/session-account-inventory.e2e-spec.ts`, `gateway/test/session-lease.e2e-spec.ts`, `gateway/test/sessions.e2e-spec.ts`, `gateway/test/undelivered-observer.e2e-spec.ts`, `gateway/test/webhooks.e2e-spec.ts`
 
 **Funções e constantes de topo**
 - `fakeSessionManager` = `{ start: async () => undefined, stop: async () => undefined, restart:…` · L13

@@ -28,8 +28,8 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/messaging/infrastructure/prisma-reaction.repository.ts` | 64 |
 | `modules/messaging/interface/content-disposition.spec.ts` | 187 |
 | `modules/messaging/interface/content-disposition.ts` | 60 |
-| `modules/messaging/interface/inbox.controller.ts` | 203 |
-| `modules/messaging/interface/messages.controller.ts` | 862 |
+| `modules/messaging/interface/inbox.controller.ts` | 206 |
+| `modules/messaging/interface/messages.controller.ts` | 871 |
 | `modules/messaging/interface/send-contracts.spec.ts` | 38 |
 | `modules/messaging/messaging.module.ts` | 37 |
 
@@ -40,7 +40,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 **Funções e constantes de topo**
 - `candidateJids(chatId)` · L6
-  - chamado por: `phone` (forward.decision.ts:102), `MessagesController.list` (messages.controller.ts:276), `MessagesController.search` (messages.controller.ts:359)
+  - chamado por: `phone` (forward.decision.ts:102), `MessagesController.list` (messages.controller.ts:278), `MessagesController.search` (messages.controller.ts:362)
 
 ## `modules/messaging/application/forward.decision.spec.ts`
 
@@ -150,7 +150,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `constructor(repo, intents, guardrail, manager)` · L95
 - `forward(sessionId, ref, input)` · L102 · async
   - chama: `canonicalDestination` (forward.decision.ts:54), `exceedsFrequentLimit` (forward.decision.ts:135), `findDuplicate` (forward.decision.ts:116), `unsupportedTypeLabel` (forward.decision.ts:31), `limitError` L520, `run` L148, `unsupported` L511, `withSessionLock` L494, `MessageRepository.findByRef` (message.repository.ts:108)
-  - chamado por: `MessagesController.forward` (messages.controller.ts:529)
+  - chamado por: `MessagesController.forward` (messages.controller.ts:535)
 - `run(sessionId, orig, dests, input)` · L148 · private · async
   - chama: `runReserved` L170, `SendIntentService.fail` (send-intent.service.ts:105)
   - chamado por: `forward` L102
@@ -204,10 +204,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `constructor(repo, manager)` · L19
 - `syncChat(sessionId, chatJid, limit)` · L25 · async
   - chama: `toInput` L65, `MessageRepository.saveHistorical` (message.repository.ts:78), `SessionManager.fetchChatHistory` (session-manager.service.ts:1349)
-  - chamado por: `syncAll` L44, `MessagesController.sync` (messages.controller.ts:381)
+  - chamado por: `syncAll` L44, `MessagesController.sync` (messages.controller.ts:385)
 - `syncAll(sessionId, opts)` · L44 · async
   - chama: `syncChat` L25, `SessionManager.listChats` (session-manager.service.ts:1346)
-  - chamado por: `MessagesController.sync` (messages.controller.ts:381)
+  - chamado por: `MessagesController.sync` (messages.controller.ts:385)
 - `toInput(sessionId, h)` · L65 · private
   - chamado por: `syncChat` L25
 
@@ -293,7 +293,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `decideOnExistingIntent(row, fingerprint, now, pendingTtlMs)` · L29
   - chamado por: `SendIntentService.reserve` (send-intent.service.ts:26)
 - `sendFingerprint(parts)` · L53
-  - chamado por: `batchFingerprint` (forward.decision.ts:153), `destinationFingerprint` (forward.decision.ts:167), `MessagesController.sendMedia` (messages.controller.ts:645), `MessagesController.sendWithIntent` (messages.controller.ts:562)
+  - chamado por: `batchFingerprint` (forward.decision.ts:153), `destinationFingerprint` (forward.decision.ts:167), `MessagesController.sendMedia` (messages.controller.ts:652), `MessagesController.sendWithIntent` (messages.controller.ts:568)
 
 **Tipos**
 - interface `ExistingIntent` L11 · 5 propriedade(s)
@@ -311,13 +311,13 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `constructor(prisma)` · L24
 - `reserve(sessionId, idempotencyKey, fingerprint)` · L26 · async
   - chama: `decideOnExistingIntent` (send-intent.decision.ts:29), `newId` (ulid.ts:4)
-  - chamado por: `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.sendWithIntent` (messages.controller.ts:562)
+  - chamado por: `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.sendWithIntent` (messages.controller.ts:568)
   - banco: `sendIntent.create`, `sendIntent.findUnique`, `sendIntent.updateMany`
 - `complete(intentId, keyId, chatJid)` · L88 · async
-  - chamado por: `ForwardService.finishBatch` (forward.service.ts:479), `ForwardService.sendOne` (forward.service.ts:402), `MessagesController.sendWithIntent` (messages.controller.ts:562)
+  - chamado por: `ForwardService.finishBatch` (forward.service.ts:479), `ForwardService.sendOne` (forward.service.ts:402), `MessagesController.sendWithIntent` (messages.controller.ts:568)
   - banco: `sendIntent.update`
 - `fail(intentId, error)` · L105 · async
-  - chamado por: `ForwardService.failAll` (forward.service.ts:460), `ForwardService.finishBatch` (forward.service.ts:479), `ForwardService.run` (forward.service.ts:148), `ForwardService.sendOne` (forward.service.ts:402), `MessagesController.sendWithIntent` (messages.controller.ts:562)
+  - chamado por: `ForwardService.failAll` (forward.service.ts:460), `ForwardService.finishBatch` (forward.service.ts:479), `ForwardService.run` (forward.service.ts:148), `ForwardService.sendOne` (forward.service.ts:402), `MessagesController.sendWithIntent` (messages.controller.ts:568)
   - banco: `sendIntent.update`
 - `PENDING_TTL_MS` · L119 · static · campo
 
@@ -348,7 +348,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 **Funções e constantes de topo**
 - `deriveTriageStatus(input)` · L22
   - chama: `isTriageAnchorCurrent` L31
-  - chamado por: `InboxController.conversations` (inbox.controller.ts:111)
+  - chamado por: `InboxController.conversations` (inbox.controller.ts:112)
 - `isTriageAnchorCurrent(input)` · L31
   - chamado por: `deriveTriageStatus` L22
 
@@ -370,19 +370,19 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - interface `InboxRepository` L57
   - `InboxRepository.listConversations(opts)` · L59
     - implementado por: `PrismaInboxRepository.listConversations` (prisma-inbox.repository.ts:44)
-    - chamado por: `InboxController.conversations` (inbox.controller.ts:111)
+    - chamado por: `InboxController.conversations` (inbox.controller.ts:112)
   - `InboxRepository.listFeed(opts)` · L64
     - implementado por: `PrismaInboxRepository.listFeed` (prisma-inbox.repository.ts:125)
-    - chamado por: `InboxController.messages` (inbox.controller.ts:148)
+    - chamado por: `InboxController.messages` (inbox.controller.ts:150)
   - `InboxRepository.findLastInbound(sessionId, chatJid)` · L70
     - implementado por: `PrismaInboxRepository.findLastInbound` (prisma-inbox.repository.ts:161)
-    - chamado por: `InboxController.triage` (inbox.controller.ts:162)
+    - chamado por: `InboxController.triage` (inbox.controller.ts:165)
   - `InboxRepository.markIgnored(input)` · L75
     - implementado por: `PrismaInboxRepository.markIgnored` (prisma-inbox.repository.ts:174)
-    - chamado por: `InboxController.triage` (inbox.controller.ts:162)
+    - chamado por: `InboxController.triage` (inbox.controller.ts:165)
   - `InboxRepository.clearTriage(sessionId, chatJid)` · L82
     - implementado por: `PrismaInboxRepository.clearTriage` (prisma-inbox.repository.ts:201)
-    - chamado por: `InboxController.triage` (inbox.controller.ts:162)
+    - chamado por: `InboxController.triage` (inbox.controller.ts:165)
 
 ## `modules/messaging/domain/message.repository.ts`
 
@@ -406,7 +406,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - chamado por: `InboxSyncService.syncChat` (inbox-sync.service.ts:25)
   - `MessageRepository.findByIdempotencyKey(sessionId, idempotencyKey)` · L80
     - implementado por: `PrismaMessageRepository.findByIdempotencyKey` (prisma-message.repository.ts:151)
-    - chamado por: `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.deduped` (messages.controller.ts:547)
+    - chamado por: `ForwardService.runReserved` (forward.service.ts:170), `MessagesController.deduped` (messages.controller.ts:553)
   - `MessageRepository.updateStatusByKey(sessionId, keyId, status)` · L85
     - implementado por: `PrismaMessageRepository.updateStatusByKey` (prisma-message.repository.ts:199)
     - chamado por: `MessagePersister.onModuleInit` (message-persister.service.ts:24)
@@ -415,19 +415,19 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - chamado por: `ForwardService.runReserved` (forward.service.ts:170)
   - `MessageRepository.findByKeyId(sessionId, keyId)` · L97
     - implementado por: `PrismaMessageRepository.findByKeyId` (prisma-message.repository.ts:178)
-    - chamado por: `MessagesController.markRead` (messages.controller.ts:484), `MessagesController.reaction` (messages.controller.ts:496)
+    - chamado por: `MessagesController.markRead` (messages.controller.ts:489), `MessagesController.reaction` (messages.controller.ts:502)
   - `MessageRepository.listByChat(sessionId, chatJids, limit)` · L101
     - implementado por: `PrismaMessageRepository.listByChat` (prisma-message.repository.ts:337)
-    - chamado por: `MessagesController.list` (messages.controller.ts:276)
+    - chamado por: `MessagesController.list` (messages.controller.ts:278)
   - `MessageRepository.findByRef(sessionId, ref)` · L108
     - implementado por: `PrismaMessageRepository.findByRef` (prisma-message.repository.ts:377)
-    - chamado por: `ForwardService.forward` (forward.service.ts:102), `MessagesController.downloadMedia` (messages.controller.ts:442)
+    - chamado por: `ForwardService.forward` (forward.service.ts:102), `MessagesController.downloadMedia` (messages.controller.ts:446)
   - `MessageRepository.listConversations(sessionId, limit)` · L110
     - implementado por: `PrismaMessageRepository.listConversations` (prisma-message.repository.ts:392)
-    - chamado por: `MessagesController.conversations` (messages.controller.ts:266)
+    - chamado por: `MessagesController.conversations` (messages.controller.ts:267)
   - `MessageRepository.searchMessages(sessionId, query, chatJids, limit)` · L117
     - implementado por: `PrismaMessageRepository.searchMessages` (prisma-message.repository.ts:353)
-    - chamado por: `MessagesController.search` (messages.controller.ts:359)
+    - chamado por: `MessagesController.search` (messages.controller.ts:362)
 
 ## `modules/messaging/domain/reaction.repository.ts`
 
@@ -446,7 +446,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - chamado por: `ReactionPersister.onModuleInit` (reaction-persister.service.ts:27)
   - `ReactionRepository.listForMessages(sessionId, targetKeyIds)` · L28
     - implementado por: `PrismaReactionRepository.listForMessages` (prisma-reaction.repository.ts:42)
-    - chamado por: `MessagesController.toDtos` (messages.controller.ts:291)
+    - chamado por: `MessagesController.toDtos` (messages.controller.ts:294)
 
 ## `modules/messaging/infrastructure/prisma-inbox.repository.ts`
 
@@ -588,116 +588,116 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 **Funções e constantes de topo**
 - `inlineDisposition(fileName)` · L17
   - chama: `rfc5987` L36
-  - chamado por: `MessagesController.downloadMedia` (messages.controller.ts:442)
+  - chamado por: `MessagesController.downloadMedia` (messages.controller.ts:446)
 - `LONE_SURROGATE` = `/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFF…` · L33
 - `rfc5987(value)` · L36
   - chamado por: `inlineDisposition` L17
 - `MIME_RE` = `new RegExp( String.raw`^${TOKEN}/${TOKEN}(?:\s*;\s*${TOKEN}=(?:${TOKE…` · L49
 - `safeContentType(mimetype)` · L54
-  - chamado por: `MessagesController.downloadMedia` (messages.controller.ts:442)
+  - chamado por: `MessagesController.downloadMedia` (messages.controller.ts:446)
 
 ## `modules/messaging/interface/inbox.controller.ts`
 
-203 linhas · caminho: `apps/gateway/src/modules/messaging/interface/inbox.controller.ts`
-- importa (interno): `shared-kernel/query-int.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `modules/messaging/application/triage-status.ts`, `modules/messaging/domain/inbox.repository.ts`
-- importado por: `modules/messaging/messaging.module.ts`
+206 linhas · caminho: `apps/gateway/src/modules/messaging/interface/inbox.controller.ts`
+- importa (interno): `shared-kernel/query-int.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `modules/messaging/application/triage-status.ts`, `modules/messaging/domain/inbox.repository.ts`
+- importado por: `modules/iam/interface/roles.guard.spec.ts`, `modules/messaging/messaging.module.ts`
 
-**class `InboxController`** L102 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('inbox')
+**class `InboxController`** L103 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('inbox')
 - injeta (construtor): `repo: @Inject(INBOX_REPOSITORY) InboxRepository`
-- `constructor(repo)` · L105
-- `conversations(limit, sessions, status)` · L111 · async · @Get('conversations')
-  - chama: `deriveTriageStatus` (triage-status.ts:22), `InboxRepository.listConversations` (inbox.repository.ts:59), `parseSessionFilter` L42, `toConversationDto` L56, `clampInt` (query-int.ts:4)
-- `messages(limit, sessions)` · L148 · async · @Get('messages')
-  - chama: `InboxRepository.listFeed` (inbox.repository.ts:64), `parseSessionFilter` L42, `clampInt` (query-int.ts:4)
-- `triage(sessionId, body)` · L162 · async · @Post('sessions/:id/triage')
-  - chama: `InboxRepository.clearTriage` (inbox.repository.ts:82), `InboxRepository.findLastInbound` (inbox.repository.ts:70), `InboxRepository.markIgnored` (inbox.repository.ts:75), `isExcludedChat` L52
+- `constructor(repo)` · L106
+- `conversations(limit, sessions, status)` · L112 · async · @RequiresScope('inbox:ler') · @Get('conversations')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `deriveTriageStatus` (triage-status.ts:22), `InboxRepository.listConversations` (inbox.repository.ts:59), `parseSessionFilter` L43, `toConversationDto` L57, `clampInt` (query-int.ts:4)
+- `messages(limit, sessions)` · L150 · async · @RequiresScope('inbox:ler') · @Get('messages')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `InboxRepository.listFeed` (inbox.repository.ts:64), `parseSessionFilter` L43, `clampInt` (query-int.ts:4)
+- `triage(sessionId, body)` · L165 · async · @Post('sessions/:id/triage')
+  - chama: `InboxRepository.clearTriage` (inbox.repository.ts:82), `InboxRepository.findLastInbound` (inbox.repository.ts:70), `InboxRepository.markIgnored` (inbox.repository.ts:75), `isExcludedChat` L53
 
 **Funções e constantes de topo**
-- `triageSchema` = `z.object({ chatJid: z.string().min(5).max(80), state: z.enum(['ignore…` · L31
-- `parseSessionFilter(raw)` · L42
-  - chamado por: `conversations` L111, `messages` L148
-- `isExcludedChat(chatJid)` · L52
-  - chamado por: `triage` L162
-- `toConversationDto(row, status)` · L56
-  - chamado por: `conversations` L111
-- `toFeedDto(row)` · L79
+- `triageSchema` = `z.object({ chatJid: z.string().min(5).max(80), state: z.enum(['ignore…` · L32
+- `parseSessionFilter(raw)` · L43
+  - chamado por: `conversations` L112, `messages` L150
+- `isExcludedChat(chatJid)` · L53
+  - chamado por: `triage` L165
+- `toConversationDto(row, status)` · L57
+  - chamado por: `conversations` L112
+- `toFeedDto(row)` · L80
 
 ## `modules/messaging/interface/messages.controller.ts`
 
-862 linhas · caminho: `apps/gateway/src/modules/messaging/interface/messages.controller.ts`
-- importa (interno): `bootstrap/config.ts`, `infra/directory/contact-directory.service.ts`, `infra/storage/media-storage.service.ts`, `shared-kernel/query-int.ts`, `shared-kernel/safe-fetch.ts`, `modules/guardrail/guardrail.service.ts`, `modules/guardrail/session-quarantined.exception.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `modules/messaging/application/chat-jids.ts`, `modules/messaging/application/forward.service.ts`, `modules/messaging/application/inbox-sync.service.ts`, `modules/messaging/application/send-intent.decision.ts`, `modules/messaging/application/send-intent.service.ts`, `modules/messaging/domain/message.repository.ts`, `modules/messaging/domain/reaction.repository.ts`, `modules/messaging/interface/content-disposition.ts`
-- importado por: `modules/messaging/messaging.module.ts`
+871 linhas · caminho: `apps/gateway/src/modules/messaging/interface/messages.controller.ts`
+- importa (interno): `bootstrap/config.ts`, `infra/directory/contact-directory.service.ts`, `infra/storage/media-storage.service.ts`, `shared-kernel/query-int.ts`, `shared-kernel/safe-fetch.ts`, `modules/guardrail/guardrail.service.ts`, `modules/guardrail/session-quarantined.exception.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `modules/messaging/application/chat-jids.ts`, `modules/messaging/application/forward.service.ts`, `modules/messaging/application/inbox-sync.service.ts`, `modules/messaging/application/send-intent.decision.ts`, `modules/messaging/application/send-intent.service.ts`, `modules/messaging/domain/message.repository.ts`, `modules/messaging/domain/reaction.repository.ts`, `modules/messaging/interface/content-disposition.ts`
+- importado por: `modules/iam/interface/roles.guard.spec.ts`, `modules/messaging/messaging.module.ts`
 
-**class `MessagesController`** L234 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions/:id/messages')
+**class `MessagesController`** L235 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions/:id/messages')
 - injeta (construtor): `repo: @Inject(MESSAGE_REPOSITORY) MessageRepository` · `reactions: @Inject(REACTION_REPOSITORY) ReactionRepository` · `manager: SessionManager` · `mediaStorage: MediaStorage` · `guardrail: GuardrailService` · `inboxSync: InboxSyncService` · `intents: SendIntentService` · `config: ConfigService<Env, true>` · `directory: ContactDirectory` · `forwarder: ForwardService`
-- `logger` · L237 · private · campo
-- `constructor(repo, reactions, manager, mediaStorage, guardrail, inboxSyn…)` · L239
-- `assertColdAllowed(id, cold)` · L257 · private · async
+- `logger` · L238 · private · campo
+- `constructor(repo, reactions, manager, mediaStorage, guardrail, inboxSyn…)` · L240
+- `assertColdAllowed(id, cold)` · L258 · private · async
   - chama: `GuardrailService.canSendCold` (guardrail.service.ts:469), `SessionQuarantinedException.constructor` (session-quarantined.exception.ts:6)
-  - chamado por: `sendWithIntent` L562
-- `conversations(id, limit)` · L266 · async · @Get('conversations')
-  - chama: `MessageRepository.listConversations` (message.repository.ts:110), `clampInt` (query-int.ts:4)
-- `list(id, chatId, limit)` · L276 · async · @Get
-  - chama: `candidateJids` (chat-jids.ts:6), `MessageRepository.listByChat` (message.repository.ts:101), `toDtos` L291, `clampInt` (query-int.ts:4)
-- `toDtos(sessionId, msgs)` · L291 · private · async
-  - chama: `MediaStorage.presignedGetUrl` (media-storage.service.ts:144), `ReactionRepository.listForMessages` (reaction.repository.ts:28), `groupSenderOf` L181, `groupSenderNames` L326, `toDto` L199
-  - chamado por: `list` L276, `search` L359
-- `groupSenderNames(sessionId, msgs)` · L326 · private · async
-  - chama: `ContactDirectory.namesFor` (contact-directory.service.ts:150), `senderKeys` L193
-  - chamado por: `toDtos` L291
-- `search(id, q, chatId, limit)` · L359 · async · @Get('search')
-  - chama: `candidateJids` (chat-jids.ts:6), `MessageRepository.searchMessages` (message.repository.ts:117), `toDtos` L291, `clampInt` (query-int.ts:4)
-- `sync(id, body)` · L381 · async · @Post('sync')
+  - chamado por: `sendWithIntent` L568
+- `conversations(id, limit)` · L267 · async · @RequiresScope('mensagens:ler') · @Get('conversations')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `MessageRepository.listConversations` (message.repository.ts:110), `clampInt` (query-int.ts:4)
+- `list(id, chatId, limit)` · L278 · async · @RequiresScope('mensagens:ler') · @Get
+  - chama: `RequiresScope` (roles.decorator.ts:17), `candidateJids` (chat-jids.ts:6), `MessageRepository.listByChat` (message.repository.ts:101), `toDtos` L294, `clampInt` (query-int.ts:4)
+- `toDtos(sessionId, msgs)` · L294 · private · async
+  - chama: `MediaStorage.presignedGetUrl` (media-storage.service.ts:144), `ReactionRepository.listForMessages` (reaction.repository.ts:28), `groupSenderOf` L182, `groupSenderNames` L329, `toDto` L200
+  - chamado por: `list` L278, `search` L362
+- `groupSenderNames(sessionId, msgs)` · L329 · private · async
+  - chama: `ContactDirectory.namesFor` (contact-directory.service.ts:150), `senderKeys` L194
+  - chamado por: `toDtos` L294
+- `search(id, q, chatId, limit)` · L362 · async · @RequiresScope('mensagens:ler') · @Get('search')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `candidateJids` (chat-jids.ts:6), `MessageRepository.searchMessages` (message.repository.ts:117), `toDtos` L294, `clampInt` (query-int.ts:4)
+- `sync(id, body)` · L385 · async · @Post('sync')
   - chama: `InboxSyncService.syncAll` (inbox-sync.service.ts:44), `InboxSyncService.syncChat` (inbox-sync.service.ts:25)
-- `chatFlag(id, chatId, body)` · L410 · async · @Post(':chatId/flag')
+- `chatFlag(id, chatId, body)` · L414 · async · @Post(':chatId/flag')
   - chama: `SessionManager.setChatFlag` (session-manager.service.ts:1359)
-- `downloadMedia(id, msgId)` · L442 · async · @Get(':msgId/media')
-  - chama: `MediaStorage.getObject` (media-storage.service.ts:118), `MessageRepository.findByRef` (message.repository.ts:108), `inlineDisposition` (content-disposition.ts:17), `safeContentType` (content-disposition.ts:54)
-- `markRead(id, msgId)` · L484 · async · @Post(':msgId/read')
-  - chama: `MessageRepository.findByKeyId` (message.repository.ts:97), `SessionManager.markRead` (session-manager.service.ts:1337)
-- `reaction(id, msgId, body)` · L496 · async · @Post(':msgId/reaction')
+- `downloadMedia(id, msgId)` · L446 · async · @RequiresScope('mensagens:ler') · @Get(':msgId/media')
+  - chama: `MediaStorage.getObject` (media-storage.service.ts:118), `RequiresScope` (roles.decorator.ts:17), `MessageRepository.findByRef` (message.repository.ts:108), `inlineDisposition` (content-disposition.ts:17), `safeContentType` (content-disposition.ts:54)
+- `markRead(id, msgId)` · L489 · async · @RequiresScope('mensagens:marcar-lida') · @Post(':msgId/read')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `MessageRepository.findByKeyId` (message.repository.ts:97), `SessionManager.markRead` (session-manager.service.ts:1337)
+- `reaction(id, msgId, body)` · L502 · async · @Post(':msgId/reaction')
   - chama: `MessageRepository.findByKeyId` (message.repository.ts:97), `SessionManager.sendReaction` (session-manager.service.ts:1372)
-- `forward(id, msgId, body)` · L529 · async · @Post(':msgId/forward')
+- `forward(id, msgId, body)` · L535 · async · @Post(':msgId/forward')
   - chama: `ForwardService.forward` (forward.service.ts:102)
-- `deduped(id, idempotencyKey)` · L547 · private · async
+- `deduped(id, idempotencyKey)` · L553 · private · async
   - chama: `MessageRepository.findByIdempotencyKey` (message.repository.ts:80)
-  - chamado por: `sendWithIntent` L562
-- `sendWithIntent(id, input, send)` · L562 · private · async
-  - chama: `sendFingerprint` (send-intent.decision.ts:53), `SendIntentService.complete` (send-intent.service.ts:88), `SendIntentService.fail` (send-intent.service.ts:105), `SendIntentService.reserve` (send-intent.service.ts:26), `assertColdAllowed` L257, `deduped` L547
-  - chamado por: `sendLocation` L787, `sendMedia` L645, `sendMediaUrl` L715, `sendPoll` L826, `sendText` L616
-- `sendText(id, body)` · L616 · async · @Post('text')
-  - chama: `sendWithIntent` L562, `SessionManager.sendText` (session-manager.service.ts:1278)
-- `sendMedia(id, req)` · L645 · async · @Post('media')
-  - chama: `sendFingerprint` (send-intent.decision.ts:53), `inferType` L149, `sendWithIntent` L562, `SessionManager.sendMedia` (session-manager.service.ts:1288)
-- `sendMediaUrl(id, body)` · L715 · async · @Post('media-url')
-  - chama: `inferType` L149, `sendWithIntent` L562, `SessionManager.sendMedia` (session-manager.service.ts:1288), `egressPolicyFromEnv` (safe-fetch.ts:23), `safeFetch` (safe-fetch.ts:235)
-- `sendLocation(id, body)` · L787 · async · @Post('location')
-  - chama: `sendWithIntent` L562, `SessionManager.sendLocation` (session-manager.service.ts:1296)
-- `sendPoll(id, body)` · L826 · async · @Post('poll')
-  - chama: `sendWithIntent` L562, `SessionManager.sendPoll` (session-manager.service.ts:1304)
+  - chamado por: `sendWithIntent` L568
+- `sendWithIntent(id, input, send)` · L568 · private · async
+  - chama: `sendFingerprint` (send-intent.decision.ts:53), `SendIntentService.complete` (send-intent.service.ts:88), `SendIntentService.fail` (send-intent.service.ts:105), `SendIntentService.reserve` (send-intent.service.ts:26), `assertColdAllowed` L258, `deduped` L553
+  - chamado por: `sendLocation` L796, `sendMedia` L652, `sendMediaUrl` L723, `sendPoll` L835, `sendText` L622
+- `sendText(id, body)` · L622 · async · @RequiresScope('mensagens:enviar') · @Post('text')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `sendWithIntent` L568, `SessionManager.sendText` (session-manager.service.ts:1278)
+- `sendMedia(id, req)` · L652 · async · @RequiresScope('mensagens:enviar') · @Post('media')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `sendFingerprint` (send-intent.decision.ts:53), `inferType` L150, `sendWithIntent` L568, `SessionManager.sendMedia` (session-manager.service.ts:1288)
+- `sendMediaUrl(id, body)` · L723 · async · @RequiresScope('mensagens:enviar') · @Post('media-url')
+  - chama: `RequiresScope` (roles.decorator.ts:17), `inferType` L150, `sendWithIntent` L568, `SessionManager.sendMedia` (session-manager.service.ts:1288), `egressPolicyFromEnv` (safe-fetch.ts:23), `safeFetch` (safe-fetch.ts:235)
+- `sendLocation(id, body)` · L796 · async · @Post('location')
+  - chama: `sendWithIntent` L568, `SessionManager.sendLocation` (session-manager.service.ts:1296)
+- `sendPoll(id, body)` · L835 · async · @Post('poll')
+  - chama: `sendWithIntent` L568, `SessionManager.sendPoll` (session-manager.service.ts:1304)
 
 **Funções e constantes de topo**
-- `coldField` = `z.boolean().optional()` · L66
-- `idempotencyKeyField` = `z.string().min(1).max(200).optional()` · L67
-- `mentionsField` = `z.array(z.string().min(5).max(40)).max(50).optional()` · L70
-- `inboxSyncSchema` = `z.object({ chatId: z.string().min(3).max(40).optional(), limit: z.num…` · L73
-- `chatFlagSchema` = `z.object({ flag: z.enum(['archive', 'pin', 'mute', 'unread']), enable…` · L80
-- `sendTextSchema` = `z.object({ to: z.string().min(5).max(40), text: z.string().min(1).max…` · L85
-- `sendMediaUrlSchema` = `z.object({ to: z.string().min(5).max(40), url: z.string().url(), type…` · L95
-- `reactionSchema` = `z.object({ emoji: z.string().max(20) })` · L108
-- `forwardSchema` = `z.object({ to: z .array(z.string().min(5).max(80), { invalid_type_err…` · L112
-- `sendLocationSchema` = `z.object({ to: z.string().min(5).max(40), latitude: z.number().min(-9…` · L128
-- `sendPollSchema` = `z.object({ to: z.string().min(5).max(40), name: z.string().min(1).max…` · L139
-- `inferType(mimetype)` · L149
-  - chamado por: `sendMedia` L645, `sendMediaUrl` L715
-- `toConversationDto(c)` · L156
-- `toReactionDto(r)` · L170
-- `groupSenderOf(m)` · L181
-  - chamado por: `toDtos` L291
-- `senderKeys(jid)` · L193
-  - chamado por: `groupSenderNames` L326
-- `toDto(m, mediaUrl, reactions, senderName)` · L199
-  - chamado por: `toDtos` L291
+- `coldField` = `z.boolean().optional()` · L67
+- `idempotencyKeyField` = `z.string().min(1).max(200).optional()` · L68
+- `mentionsField` = `z.array(z.string().min(5).max(40)).max(50).optional()` · L71
+- `inboxSyncSchema` = `z.object({ chatId: z.string().min(3).max(40).optional(), limit: z.num…` · L74
+- `chatFlagSchema` = `z.object({ flag: z.enum(['archive', 'pin', 'mute', 'unread']), enable…` · L81
+- `sendTextSchema` = `z.object({ to: z.string().min(5).max(40), text: z.string().min(1).max…` · L86
+- `sendMediaUrlSchema` = `z.object({ to: z.string().min(5).max(40), url: z.string().url(), type…` · L96
+- `reactionSchema` = `z.object({ emoji: z.string().max(20) })` · L109
+- `forwardSchema` = `z.object({ to: z .array(z.string().min(5).max(80), { invalid_type_err…` · L113
+- `sendLocationSchema` = `z.object({ to: z.string().min(5).max(40), latitude: z.number().min(-9…` · L129
+- `sendPollSchema` = `z.object({ to: z.string().min(5).max(40), name: z.string().min(1).max…` · L140
+- `inferType(mimetype)` · L150
+  - chamado por: `sendMedia` L652, `sendMediaUrl` L723
+- `toConversationDto(c)` · L157
+- `toReactionDto(r)` · L171
+- `groupSenderOf(m)` · L182
+  - chamado por: `toDtos` L294
+- `senderKeys(jid)` · L194
+  - chamado por: `groupSenderNames` L329
+- `toDto(m, mediaUrl, reactions, senderName)` · L200
+  - chamado por: `toDtos` L294
 
 ## `modules/messaging/interface/send-contracts.spec.ts`
 
