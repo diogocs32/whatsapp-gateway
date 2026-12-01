@@ -24,6 +24,12 @@ Histórico anterior a 10/07/2026 (F1–F9 do blueprint + auditoria 07/2026) est�
   ferramentas cabem nela (provado no e2e) e `ferramentas.json` ganhou `http.escopo`.
 - Sem migration e sem env. Deploy manual dos dois apps, gateway antes do painel. Rollback do gateway
   para versão anterior trata chave restrita como ADMIN (D-055). Ampliações em P-123.
+- **Revisão do PR #51** (revisão de código + verificação de segurança): `scopes` NULL no banco é
+  tratado explicitamente como chave Completa (unit + e2e); a foto de perfil passou para
+  `contatos:verificar` (consulta ao vivo no WhatsApp; "Somente leitura" não consulta mais o
+  WhatsApp); o rótulo de `presenca` avisa que `available`/`unavailable` mudam a presença global da
+  conta; "+ Nova chave" volta ao preset recomendado; a skill do Hermes (1.1.1) deixa o ciclo de vida
+  da sessão com o painel. Achados anteriores ao PR em P-124 a P-127.
   [Checkpoint](docs/sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md).
 
 ## 2026-12-01 — Documentação de IA para agentes (pedido do dono; só docs, sem deploy)

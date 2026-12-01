@@ -1302,3 +1302,19 @@ forward.service.ts` (o `sendWithIntent` é do controller e `sessions` não pode 
   `/colinhacks/zod` (`packages/docs/content/packages/v3.mdx`: `z.enum` com tupla `as const`,
   `superRefine`/`addIssue`) e `apps/gateway/node_modules/zod/v3/types.d.ts:26-32,760-761`
   (`RawCreateParams.message`). Provas no [DONE](sessions/DONE-2026-12-01-0310-p121-api-keys-escopo.md).
+- **Nota (01/12, revisão de código e verificação de segurança independentes do PR #51):** o núcleo
+  foi aprovado (180 rotas varridas, sem desvio da regra). Ajustes aplicados no mesmo PR:
+  1. `wa_api_keys.scopes` aceita NULL (a migration `20260622021044_add_api_keys` não tem NOT NULL).
+     O Prisma já entregava `[]`, e agora o repositório normaliza `scopes ?? []` explicitamente
+     (NULL = Completa, como `[]`), com unit e e2e sobre uma linha NULL real. Não criamos
+     `SET NOT NULL`: geraria drift com o DDL que o Prisma espera para `String[]`. O marcador
+     explícito de acesso total ficou na P-124.
+  2. `GET …/contacts/:jid/profile-picture` saiu de `contatos:ler` para `contatos:verificar`: é
+     consulta ao vivo no WhatsApp e serve para enumerar números. O preset `somente-leitura` deixa de
+     consultar o WhatsApp; o `atendimento-ia` segue com acesso. Nenhuma das 11 ferramentas usa a rota.
+  3. O rótulo de `presenca` passou a dizer que `available`/`unavailable` mudam a presença GLOBAL da
+     conta (`baileys.engine.ts:1854`). Restringir isso para chave restrita ficou como opção na P-123.
+  4. Painel: o "+ Nova chave" volta ao preset recomendado ao abrir e ao fechar.
+  5. A skill do Hermes tirou o ciclo de vida da sessão do alcance do agente (é do painel).
+  - Achados anteriores ao PR, registrados sem implementar: `cold` declarado pelo cliente escapa do G5
+    (P-125), destino com `@` alcança grupo/canal/status (P-126) e higiene do e2e (P-127).

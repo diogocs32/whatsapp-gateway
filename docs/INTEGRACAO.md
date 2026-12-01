@@ -20,7 +20,7 @@ Ao criar a chave, o painel oferece três presets (o recomendado já vem marcado)
 | Preset no painel                       | `preset` na API      | Escopos gravados                                                                                                                    | Para quê                                                                                           |
 | -------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | **Atendimento / IA** (recomendado)     | `atendimento-ia`     | `sessoes:ler` `saude:ler` `mensagens:ler` `mensagens:enviar` `mensagens:marcar-lida` `presenca` `contatos:ler` `contatos:verificar` | agente de IA ou atendimento; cobre as 11 ferramentas de [ia/ferramentas.json](ia/ferramentas.json) |
-| **Somente leitura**                    | `somente-leitura`    | `sessoes:ler` `saude:ler` `mensagens:ler` `contatos:ler` `inbox:ler`                                                                | painéis e relatórios; não envia nem altera nada                                                    |
+| **Somente leitura**                    | `somente-leitura`    | `sessoes:ler` `saude:ler` `mensagens:ler` `contatos:ler` `inbox:ler`                                                                | painéis e relatórios; não envia, não altera e não consulta o WhatsApp                              |
 | **Completo (acesso total, como hoje)** | `completo` ou omitir | nenhum (`[]`)                                                                                                                       | integração de confiança, como o n8n em produção                                                    |
 
 **Regra.** Chave **sem escopo** = ADMIN em toda rota que aceita `X-Api-Key` (nada muda para o node
@@ -46,17 +46,17 @@ antiga. `mensagens:enviar` inclui o primeiro contato (`cold: true`); o guard-rai
 `apps/gateway/src/modules/iam/interface/api-key-scope-routes.spec.ts` — rota que ganha ou perde
 escopo quebra esse teste até a tabela ser atualizada):
 
-| Escopo                  | Rotas (`{s}` = sessão por nome ou ID)                                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessoes:ler`           | `GET /api/sessions` · `GET /api/sessions/{s}` · `GET /api/sessions/{s}/config`                                                                                      |
-| `saude:ler`             | `GET /api/sessions/{s}/health` · `GET /api/guardrail/config` · `GET /api/observability/summary` · `GET /api/observability/{timeline,reply-rate,new-recipients}/{s}` |
-| `mensagens:ler`         | `GET /api/sessions/{s}/messages` · `GET …/messages/conversations` · `GET …/messages/search` · `GET …/messages/{msgId}/media`                                        |
-| `mensagens:enviar`      | `POST /api/sessions/{s}/messages/text` · `POST …/messages/media` · `POST …/messages/media-url`                                                                      |
-| `mensagens:marcar-lida` | `POST /api/sessions/{s}/messages/{msgId}/read`                                                                                                                      |
-| `presenca`              | `POST /api/sessions/{s}/presence`                                                                                                                                   |
-| `contatos:ler`          | `GET /api/sessions/{s}/contacts/directory` · `GET …/contacts/{jid}/profile-picture`                                                                                 |
-| `contatos:verificar`    | `POST /api/sessions/{s}/contacts/check` · `GET …/contacts/check-quota`                                                                                              |
-| `inbox:ler`             | `GET /api/inbox/conversations` · `GET /api/inbox/messages`                                                                                                          |
+| Escopo                  | Rotas (`{s}` = sessão por nome ou ID)                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sessoes:ler`           | `GET /api/sessions` · `GET /api/sessions/{s}` · `GET /api/sessions/{s}/config`                                                                                                             |
+| `saude:ler`             | `GET /api/sessions/{s}/health` · `GET /api/guardrail/config` · `GET /api/observability/summary` · `GET /api/observability/{timeline,reply-rate,new-recipients}/{s}`                        |
+| `mensagens:ler`         | `GET /api/sessions/{s}/messages` · `GET …/messages/conversations` · `GET …/messages/search` · `GET …/messages/{msgId}/media`                                                               |
+| `mensagens:enviar`      | `POST /api/sessions/{s}/messages/text` · `POST …/messages/media` · `POST …/messages/media-url`                                                                                             |
+| `mensagens:marcar-lida` | `POST /api/sessions/{s}/messages/{msgId}/read`                                                                                                                                             |
+| `presenca`              | `POST /api/sessions/{s}/presence` — `composing`/`recording`/`paused` valem para o chat; **`available`/`unavailable` mudam a presença GLOBAL da conta** (online/offline)                    |
+| `contatos:ler`          | `GET /api/sessions/{s}/contacts/directory` (agenda salva no banco)                                                                                                                         |
+| `contatos:verificar`    | `POST /api/sessions/{s}/contacts/check` · `GET …/contacts/check-quota` · `GET …/contacts/{jid}/profile-picture` (as duas consultas vão ao WhatsApp ao vivo e servem para enumerar números) |
+| `inbox:ler`             | `GET /api/inbox/conversations` · `GET /api/inbox/messages`                                                                                                                                 |
 
 Webhook não tem escopo de propósito: quem cadastra webhook recebe o conteúdo de todas as mensagens
 numa URL qualquer — fica com a chave Completa ou o painel.

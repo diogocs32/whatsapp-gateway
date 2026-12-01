@@ -7,7 +7,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | Arquivo | Linhas |
 | --- | --- |
 | `gateway/test/ack-persistence.e2e-spec.ts` | 713 |
-| `gateway/test/api-key-scopes.e2e-spec.ts` | 341 |
+| `gateway/test/api-key-scopes.e2e-spec.ts` | 363 |
 | `gateway/test/audit.e2e-spec.ts` | 98 |
 | `gateway/test/auth.e2e-spec.ts` | 335 |
 | `gateway/test/baileys-disconnect.e2e-spec.ts` | 166 |
@@ -89,22 +89,23 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `gateway/test/api-key-scopes.e2e-spec.ts`
 
-341 linhas · caminho: `apps/gateway/test/api-key-scopes.e2e-spec.ts`
-- importa (interno): `infra/prisma/prisma.service.ts`, `modules/iam/domain/api-key-scope.ts`, `shared-kernel/ulid.ts`, `gateway/test/setup-app.ts`
+363 linhas · caminho: `apps/gateway/test/api-key-scopes.e2e-spec.ts`
+- importa (interno): `infra/prisma/prisma.service.ts`, `modules/iam/domain/api-key-scope.ts`, `shared-kernel/crypto.ts`, `shared-kernel/ulid.ts`, `gateway/test/setup-app.ts`
 
-- describe “P-121 — chaves de API com escopo (e2e)” · L36
-  - describe “criação e listagem (painel)” · L119
-    - it “preset grava os escopos; só `name` grava [] (Completa); resposta e banco batem” · L120
-    - it “listagem devolve `scopes` de cada chave” · L133
-  - describe “chave restrita "atendimento-ia"” · L173
-    - it “rota permitida: lista sessões (200) e envia texto (201)” · L174
-    - it “nenhum efeito das rotas proibidas: sessão não parou nem foi apagada” · L252
-    - it “rotas do painel (JWT) seguem fora do alcance de qualquer API key: 401” · L257
-    - it “as 11 ferramentas de docs/ia/ferramentas.json passam pela autorização” · L264
-  - describe “chave restrita "somente-leitura"” · L300
-    - it “lê a caixa única (200), mas não envia (403 pelo escopo)” · L301
-  - describe “chave legada (scopes vazio) — R0” · L318
-    - it “continua com acesso total: rotas ADMIN, sem escopo e com escopo” · L319
+- describe “P-121 — chaves de API com escopo (e2e)” · L37
+  - describe “criação e listagem (painel)” · L120
+    - it “preset grava os escopos; só `name` grava [] (Completa); resposta e banco batem” · L121
+    - it “listagem devolve `scopes` de cada chave” · L134
+  - describe “chave restrita "atendimento-ia"” · L174
+    - it “rota permitida: lista sessões (200) e envia texto (201)” · L175
+    - it “nenhum efeito das rotas proibidas: sessão não parou nem foi apagada” · L253
+    - it “rotas do painel (JWT) seguem fora do alcance de qualquer API key: 401” · L258
+    - it “as 11 ferramentas de docs/ia/ferramentas.json passam pela autorização” · L265
+  - describe “chave restrita "somente-leitura"” · L301
+    - it “lê a caixa única (200), mas não envia (403 pelo escopo)” · L302
+  - describe “chave legada (scopes vazio) — R0” · L319
+    - it “continua com acesso total: rotas ADMIN, sem escopo e com escopo” · L320
+    - it “scopes NULL no banco = chave Completa (ADMIN) e lista com []” · L343
 
 ## `gateway/test/audit.e2e-spec.ts`
 

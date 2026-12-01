@@ -5,24 +5,24 @@
 Inventário determinístico gerado pelo compilador do TypeScript (type-checker). Relações de alto nível, fluxos e “onde mexer” por pendência: [MAPA-CODIGO.md](../../MAPA-CODIGO.md).
 
 - Regenerar: `node scripts/mapa-codigo.mjs` · conferir se está em dia: `node scripts/mapa-codigo.mjs --check`
-- 395 arquivos · 1920 símbolos (métodos/funções/assinaturas/constantes) · 2039 chamadas resolvidas · 1572 testes (it/test)
+- 396 arquivos · 1921 símbolos (métodos/funções/assinaturas/constantes) · 2040 chamadas resolvidas · 1577 testes (it/test)
 
 ## Áreas
 
 | Área | Arquivos | Linhas | Mapa |
 | --- | --- | --- | --- |
 | packages/contracts | 1 | 992 | [contracts.md](contracts.md) |
-| Dashboard (React) | 79 | 21075 | [dashboard.md](dashboard.md) |
+| Dashboard (React) | 79 | 21100 | [dashboard.md](dashboard.md) |
 | Gateway — bootstrap (config, logs, adapter) | 15 | 1916 | [gateway-bootstrap.md](gateway-bootstrap.md) |
 | módulo `campaigns` | 7 | 1845 | [gateway-campaigns.md](gateway-campaigns.md) |
 | módulo `channels` | 2 | 87 | [gateway-channels.md](gateway-channels.md) |
-| módulo `contacts` | 4 | 478 | [gateway-contacts.md](gateway-contacts.md) |
-| Gateway — testes e2e (apps/gateway/test) | 55 | 20436 | [gateway-e2e.md](gateway-e2e.md) |
+| módulo `contacts` | 4 | 480 | [gateway-contacts.md](gateway-contacts.md) |
+| Gateway — testes e2e (apps/gateway/test) | 55 | 20458 | [gateway-e2e.md](gateway-e2e.md) |
 | módulo `events` | 3 | 92 | [gateway-events.md](gateway-events.md) |
 | módulo `groups` | 2 | 268 | [gateway-groups.md](gateway-groups.md) |
 | módulo `guardrail` | 7 | 1754 | [gateway-guardrail.md](gateway-guardrail.md) |
 | módulo `health` | 6 | 837 | [gateway-health.md](gateway-health.md) |
-| módulo `iam` | 50 | 4423 | [gateway-iam.md](gateway-iam.md) |
+| módulo `iam` | 51 | 4501 | [gateway-iam.md](gateway-iam.md) |
 | Gateway — infra (prisma, redis, storage, directory) | 10 | 684 | [gateway-infra.md](gateway-infra.md) |
 | módulo `messaging` | 26 | 4347 | [gateway-messaging.md](gateway-messaging.md) |
 | módulo `observability` | 10 | 1094 | [gateway-observability.md](gateway-observability.md) |
@@ -101,13 +101,13 @@ Inventário determinístico gerado pelo compilador do TypeScript (type-checker).
 | DELETE | `/api/sessions/:id/connect-link` | `ConnectLinksController.revoke` (connect-links.controller.ts:101) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/connect-link` | `ConnectLinksController.current` (connect-links.controller.ts:93) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/connect-link` | `ConnectLinksController.create` (connect-links.controller.ts:52) | `@UseGuards(JwtAuthGuard, RolesGuard)` |
-| GET | `/api/sessions/:id/contacts/:jid/profile-picture` | `ContactsController.profilePicture` (contacts.controller.ts:118) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:ler')` |
-| POST | `/api/sessions/:id/contacts/block` | `ContactsController.block` (contacts.controller.ts:134) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| GET | `/api/sessions/:id/contacts/:jid/profile-picture` | `ContactsController.profilePicture` (contacts.controller.ts:120) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:verificar')` |
+| POST | `/api/sessions/:id/contacts/block` | `ContactsController.block` (contacts.controller.ts:136) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/contacts/check` | `ContactsController.check` (contacts.controller.ts:99) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:verificar')` |
 | GET | `/api/sessions/:id/contacts/check-quota` | `ContactsController.checkQuotaSnapshot` (contacts.controller.ts:92) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:verificar')` |
 | GET | `/api/sessions/:id/contacts/directory` | `ContactsController.listDirectory` (contacts.controller.ts:61) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` `@RequiresScope('contatos:ler')` |
-| POST | `/api/sessions/:id/contacts/remove` | `ContactsController.remove` (contacts.controller.ts:177) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
-| POST | `/api/sessions/:id/contacts/save` | `ContactsController.save` (contacts.controller.ts:153) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/contacts/remove` | `ContactsController.remove` (contacts.controller.ts:179) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
+| POST | `/api/sessions/:id/contacts/save` | `ContactsController.save` (contacts.controller.ts:155) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/groups` | `GroupsController.list` (groups.controller.ts:53) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | POST | `/api/sessions/:id/groups` | `GroupsController.create` (groups.controller.ts:58) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |
 | GET | `/api/sessions/:id/groups/:groupId` | `GroupsController.info` (groups.controller.ts:66) | `@UseGuards(ApiKeyAuthGuard, RolesGuard)` |

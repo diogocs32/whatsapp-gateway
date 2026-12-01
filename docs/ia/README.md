@@ -48,13 +48,16 @@ não são opcionais.
   sem derrubar as outras.
 - **Use a chave "Atendimento / IA" para o agente** (P-121, D-055 — após o deploy do gateway). Ela só
   alcança as rotas das 11 ferramentas (ler sessões, saúde, conversas e contatos, verificar números,
-  marcar como lida, "digitando…", enviar texto e mídia); criar, parar, deslogar ou apagar sessão,
-  webhooks, proxies, guard-rail, grupos e campanhas respondem **403** para ela. Para um agente que
-  só resume conversas, use **Somente leitura**. A chave **Completo** (e toda chave criada antes de
-  01/12/2026) tem papel ADMIN: pode tudo o que a API aceita com chave, inclusive apagar sessões e
-  mudar o guard-rail — não a entregue a um agente. O escopo não limita a sessão (P-123): o agente
-  alcança todas as sessões, e as regras deste guia continuam valendo. Escopos e tabela rota →
-  escopo: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
+  marcar como lida, "digitando…", enviar texto e mídia) e poucas leituras vizinhas; criar, parar,
+  deslogar ou apagar sessão, webhooks, proxies, guard-rail, grupos e campanhas respondem **403**
+  para ela. O escopo `presenca` também aceita `available`/`unavailable`, que mudam a presença
+  **global** da conta (online/offline), não só a do chat; a ferramenta `conexozenvo_digitando` expõe
+  só `composing`/`recording`/`paused`. Para um agente que só resume conversas, use **Somente
+  leitura** (não consulta o WhatsApp). A chave **Completo** (e toda chave criada antes de 01/12/2026)
+  tem papel ADMIN: pode tudo o que a API aceita com chave, inclusive apagar sessões e mudar o
+  guard-rail — não a entregue a um agente. O escopo não limita a sessão (P-123): o agente alcança
+  todas as sessões, e as regras deste guia continuam valendo. Escopos e tabela rota → escopo:
+  [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
 - **Só do lado servidor.** O CORS do gateway não libera o header `X-Api-Key` para navegadores; a
   chave nunca vai para front-end, app móvel, prompt público ou repositório.
 - **Limite:** 600 requisições/min por IP em `/api` (HTTP 429 acima disso, com `retry-after`).
@@ -409,8 +412,10 @@ formato (abaixo).
 ## 6. Nunca faça
 
 - **Reiniciar, parar, deslogar, gerar QR ou apagar sessão** (`/start`, `/stop`, `/restart`,
-  `/logout`, `/new-qr`, `/pairing-code`, `DELETE`) sem ordem explícita do operador, e nunca em
-  rajada: com o número real conectado, o WhatsApp derruba ou desloga a sessão.
+  `/logout`, `/new-qr`, `/pairing-code`, `DELETE`): com a chave "Atendimento / IA" essas rotas dão
+  403 e ficam com o operador, no painel. Agente com chave Completo também não as chama sem ordem
+  explícita do operador, e nunca em rajada: com o número real conectado, o WhatsApp derruba ou
+  desloga a sessão.
 - **Spam:** mensagem repetida, lista de números, laço de primeiro contato, conversa com quem pediu
   para parar.
 - **Ignorar o 423** ou contorná-lo (trocar `cold`, trocar de sessão, repetir).
@@ -482,7 +487,7 @@ Código (`origin/main` `b2f7ebc`, 01/12/2026; linhas dos controllers e do iam re
 - Prefixo `/api`, `/health` e `/metrics` fora dele; CORS sem `X-Api-Key`: `main.ts:71-89`.
 - `X-Api-Key` ou Bearer (põe `scopes` em `req.apiKey`): `modules/iam/interface/api-key-auth.guard.ts:44-76`.
   Escopos (P-121, conferido em 01/12/2026 na `feature/p121-api-keys-escopo`): catálogo e presets
-  `modules/iam/domain/api-key-scope.ts:18-53`, regra `:99-113` (vazio = ADMIN; com escopo =
+  `modules/iam/domain/api-key-scope.ts:18-54`, regra `:100-114` (vazio = ADMIN; com escopo =
   OPERATOR só em rota com `@RequiresScope`), aplicada em `modules/iam/interface/roles.guard.ts:54-67`;
   tabela rota → escopo executável em `modules/iam/interface/api-key-scope-routes.spec.ts`. Chave
   `cz_` mostrada uma vez, hash SHA-512: `modules/iam/application/api-key.service.ts:28-44`. CRUD só

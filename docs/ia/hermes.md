@@ -73,8 +73,8 @@ com ambiente limpo: só passam as variáveis declaradas pela skill ou listadas e
 
 1. **Crie uma chave só para o Hermes** no painel do ConexoZenvo: **API keys** → **+ Nova chave** →
    nome `hermes-<seu-nome>` → deixe marcado **Atendimento / IA (recomendado)** → **Criar**. Copie
-   na hora; ela não aparece de novo. Essa chave só alcança as rotas das 11 ferramentas da skill;
-   nunca use a **Completo** no Hermes (ela é ADMIN). Escopos: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
+   na hora; ela não aparece de novo. Essa chave alcança as rotas das 11 ferramentas da skill e
+   poucas leituras vizinhas, e mais nada; nunca use a **Completo** no Hermes (ela é ADMIN). Escopos: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
 2. **Forma recomendada:** abra o Hermes na CLI local e carregue a skill (`/conexozenvo-whatsapp`).
    Ele pede `CONEXOZENVO_API_URL` (ex.: `https://api.conexozenvo.com`, sem `/api`) e
    `CONEXOZENVO_API_KEY`. Sessões por mensageria (Telegram, Discord…) não coletam segredo na
@@ -167,6 +167,6 @@ Hermes v0.23.2 (`~/.hermes/hermes-agent`):
 
 ConexoZenvo: assinatura do webhook em
 `apps/gateway/src/modules/webhooks/infrastructure/webhook-queue.ts:166-177`; escopos da chave em
-`apps/gateway/src/modules/iam/domain/api-key-scope.ts:18-113`, aplicados em
+`apps/gateway/src/modules/iam/domain/api-key-scope.ts:18-114`, aplicados em
 `apps/gateway/src/modules/iam/interface/roles.guard.ts:54-67` (P-121, D-055). A função `cz` da skill foi testada
 em bash e zsh contra um servidor HTTP local de eco (chave falsa, sem tocar produção) em 01/12/2026.

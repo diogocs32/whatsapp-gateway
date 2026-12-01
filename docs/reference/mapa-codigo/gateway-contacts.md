@@ -9,7 +9,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/contacts/application/contact-check-quota.service.spec.ts` | 128 |
 | `modules/contacts/application/contact-check-quota.service.ts` | 141 |
 | `modules/contacts/contacts.module.ts` | 13 |
-| `modules/contacts/interface/contacts.controller.ts` | 196 |
+| `modules/contacts/interface/contacts.controller.ts` | 198 |
 
 ## `modules/contacts/application/contact-check-quota.service.spec.ts`
 
@@ -66,9 +66,9 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/contacts/interface/contacts.controller.ts`
 
-196 linhas · caminho: `apps/gateway/src/modules/contacts/interface/contacts.controller.ts`
+198 linhas · caminho: `apps/gateway/src/modules/contacts/interface/contacts.controller.ts`
 - importa (interno): `infra/directory/contact-directory.service.ts`, `modules/iam/interface/api-key-auth.guard.ts`, `modules/iam/interface/roles.decorator.ts`, `modules/iam/interface/roles.guard.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/interface/session-ref.pipe.ts`, `shared-kernel/query-int.ts`, `modules/contacts/application/contact-check-quota.service.ts`
-- importado por: `modules/contacts/contacts.module.ts`
+- importado por: `modules/contacts/contacts.module.ts`, `modules/iam/interface/roles.guard.spec.ts`
 
 **class `ContactsController`** L51 · @UseGuards(ApiKeyAuthGuard, RolesGuard) · @Controller('sessions/:id/contacts')
 - injeta (construtor): `manager: SessionManager` · `directory: ContactDirectory` · `checkQuota: ContactCheckQuotaService`
@@ -79,13 +79,13 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chama: `ContactCheckQuotaService.snapshot` (contact-check-quota.service.ts:77), `RequiresScope` (roles.decorator.ts:17)
 - `check(id, body)` · L99 · async · @RequiresScope('contatos:verificar') · @Post('check')
   - chama: `ContactCheckQuotaService.observe` (contact-check-quota.service.ts:61), `RequiresScope` (roles.decorator.ts:17), `SessionManager.checkNumbers` (session-manager.service.ts:1568)
-- `profilePicture(id, jid)` · L118 · async · @RequiresScope('contatos:ler') · @Get(':jid/profile-picture')
+- `profilePicture(id, jid)` · L120 · async · @RequiresScope('contatos:verificar') · @Get(':jid/profile-picture')
   - chama: `RequiresScope` (roles.decorator.ts:17), `SessionManager.profilePicture` (session-manager.service.ts:1574)
-- `block(id, body)` · L134 · async · @Post('block')
+- `block(id, body)` · L136 · async · @Post('block')
   - chama: `SessionManager.setBlock` (session-manager.service.ts:1577)
-- `save(id, body)` · L153 · async · @Post('save')
+- `save(id, body)` · L155 · async · @Post('save')
   - chama: `SessionManager.saveContact` (session-manager.service.ts:1584)
-- `remove(id, body)` · L177 · async · @Post('remove')
+- `remove(id, body)` · L179 · async · @Post('remove')
   - chama: `SessionManager.removeContact` (session-manager.service.ts:1591)
 
 **Funções e constantes de topo**

@@ -1,6 +1,6 @@
 # Sessão: p121-api-keys-escopo
 
-- **Status:** ✅ DONE — E32/P-121 em código (gateway + contracts + painel + testes + docs, D-055); sem push/PR/deploy (o dono revisa e publica).
+- **Status:** ✅ DONE — E32/P-121 em código (gateway + contracts + painel + testes + docs, D-055); PR #51 com a rodada de revisão aplicada; sem merge/deploy (merge e deploy são do dono).
 - **Início:** 01/12/2026 03:10 BRT.
 - **Pedido literal do dono (01/12):** "pode começar a etapa das chaves de API com permissão".
 - **Objetivo:** P-121 — chave de API com escopo. Hoje toda `X-Api-Key` vale ADMIN
@@ -140,17 +140,17 @@ prova isso lendo o JSON. Sem migration e sem env.
 
 ### Tabela rota → escopo
 
-| Escopo                  | Rotas                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessoes:ler`           | `GET /api/sessions`, `GET /api/sessions/:id`, `GET /api/sessions/:id/config`                                                                |
-| `saude:ler`             | `GET /api/sessions/:id/health`, `GET /api/guardrail/config`, `GET /api/observability/{summary,timeline/:s,reply-rate/:s,new-recipients/:s}` |
-| `mensagens:ler`         | `GET /api/sessions/:id/messages`, `…/messages/conversations`, `…/messages/search`, `…/messages/:msgId/media`                                |
-| `mensagens:enviar`      | `POST /api/sessions/:id/messages/text`, `…/messages/media`, `…/messages/media-url`                                                          |
-| `mensagens:marcar-lida` | `POST /api/sessions/:id/messages/:msgId/read`                                                                                               |
-| `presenca`              | `POST /api/sessions/:id/presence`                                                                                                           |
-| `contatos:ler`          | `GET /api/sessions/:id/contacts/directory`, `…/contacts/:jid/profile-picture`                                                               |
-| `contatos:verificar`    | `POST /api/sessions/:id/contacts/check`, `GET …/contacts/check-quota`                                                                       |
-| `inbox:ler`             | `GET /api/inbox/conversations`, `GET /api/inbox/messages`                                                                                   |
+| Escopo                  | Rotas                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessoes:ler`           | `GET /api/sessions`, `GET /api/sessions/:id`, `GET /api/sessions/:id/config`                                                                    |
+| `saude:ler`             | `GET /api/sessions/:id/health`, `GET /api/guardrail/config`, `GET /api/observability/{summary,timeline/:s,reply-rate/:s,new-recipients/:s}`     |
+| `mensagens:ler`         | `GET /api/sessions/:id/messages`, `…/messages/conversations`, `…/messages/search`, `…/messages/:msgId/media`                                    |
+| `mensagens:enviar`      | `POST /api/sessions/:id/messages/text`, `…/messages/media`, `…/messages/media-url`                                                              |
+| `mensagens:marcar-lida` | `POST /api/sessions/:id/messages/:msgId/read`                                                                                                   |
+| `presenca`              | `POST /api/sessions/:id/presence`                                                                                                               |
+| `contatos:ler`          | `GET /api/sessions/:id/contacts/directory`                                                                                                      |
+| `contatos:verificar`    | `POST /api/sessions/:id/contacts/check`, `GET …/contacts/check-quota`, `GET …/contacts/:jid/profile-picture` (foto movida na revisão do PR #51) |
+| `inbox:ler`             | `GET /api/inbox/conversations`, `GET /api/inbox/messages`                                                                                       |
 
 Presets: `atendimento-ia` = os 8 primeiros, sem `inbox:ler`. `somente-leitura` = `sessoes:ler`,
 `saude:ler`, `mensagens:ler`, `contatos:ler` e `inbox:ler`. `completo` = `[]`.
@@ -196,6 +196,27 @@ ADMIN" em INTEGRACAO §1, `docs/ia` (README, hermes, ferramentas, outros-agentes
 do Hermes e MAPA-CODIGO (5 trechos). Linhas `source` de `ferramentas.json` e as citações de
 `docs/ia/README.md` foram recalculadas pelo diff dos decorators. Sem migration, sem env, sem script
 novo.
+
+## Rodada de revisão do PR #51 (01/12)
+
+O coordenador abriu o PR #51 e rodou duas checagens independentes: uma revisão de código e uma
+verificação de segurança. Resultado: núcleo aprovado, 180 rotas varridas, sem desvio da regra. Cada
+achado e o que foi feito:
+
+| Achado                                                                                                                        | Tratamento                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wa_api_keys.scopes` aceita NULL (migration `20260622021044_add_api_keys` sem NOT NULL); o Prisma entrega `[]`                | `PrismaApiKeyRepository.toDomain` normaliza `scopes ?? []` (NULL = Completa). Unit novo `prisma-api-key.repository.spec.ts` (2). Caso e2e insere uma linha NULL real no Postgres: `GET /api/webhooks` dá 200 e a lista mostra `[]`. Mutação sem o `?? []`: 2 vermelhos. **Sem** migration `SET NOT NULL` (drift com o DDL do Prisma). Marcador explícito de acesso total → **P-124**. |
+| "+ Nova chave" mantinha o preset anterior (ex.: "Completo") escondido                                                         | `toggleCreateForm` em `lib/api-key-presets.ts`: abrir e fechar voltam a "Atendimento / IA". Spec +1; harness visual confere no Chrome.                                                                                                                                                                                                                                                |
+| A skill do Hermes deixava o agente fazer ciclo de vida com ordem do operador                                                  | Seção "Nunca" (`SKILL.md`, 1.1.1): start/stop/restart/logout/new-qr/pairing-code/DELETE ficam fora do alcance da chave "Atendimento / IA" (403) e são do painel. `docs/ia/README.md` §6 alinhado.                                                                                                                                                                                     |
+| `presenca` aceita `available`/`unavailable`, que mudam a presença GLOBAL (`baileys.engine.ts:1854`)                           | Rótulo do painel, descrição do preset, INTEGRACAO §1.1 e `docs/ia/README.md` dizem isso. A ferramenta `conexozenvo_digitando` já expõe só `composing`/`recording`/`paused`. Restringir para chave restrita → opção (5) da **P-123**.                                                                                                                                                  |
+| `GET …/contacts/:jid/profile-picture` em `contatos:ler` faz consulta ao vivo (`baileys.engine.ts:2433`) e serve para enumerar | Movida para `contatos:verificar` (decorator, `api-key-scope-routes.spec.ts`, unit do guard: leitura 403 e atendimento-ia passa; INTEGRACAO §1.1, `docs/ia`, rótulos do painel). Nenhuma das 11 ferramentas usa a rota. "Somente leitura" deixou de consultar o WhatsApp.                                                                                                              |
+| `cold` declarado pelo cliente escapa do G5 (`messages.controller.ts:67`), anterior ao PR                                      | Registrado em **P-125**, sem implementar: derivar o cold no servidor para chave restrita, como o forward (`forward.service.ts:202`).                                                                                                                                                                                                                                                  |
+| `to` com `@` aceita grupo, `@newsletter` e `status@broadcast` (`baileys.engine.ts:2637`), anterior ao PR                      | Registrado em **P-126**, sem implementar: só destino 1:1 para chave restrita.                                                                                                                                                                                                                                                                                                         |
+| O e2e deixa cerca de 13 linhas em `wa_audit_logs` e 1 em `refresh_tokens` por execução                                        | Registrado em **P-127**, sem implementar (é o mesmo padrão dos outros e2e com login e mutação).                                                                                                                                                                                                                                                                                       |
+
+Docs da rodada: D-055 (nota), PENDENCIAS (P-121, P-123, P-124 a P-127), CHANGELOG, INTEGRACAO §1.1,
+`docs/ia/{README,hermes}.md`, skill do Hermes, ESTADO/SESSOES/ROTEIRO (PR #51) e este DONE.
+Gates e SHAs desta rodada estão no fim do arquivo.
 
 ## ✅ CHECKPOINT — E32 (onda 9, produto) · SESSÃO 2026-12-01-0310-p121-api-keys-escopo
 
@@ -261,3 +282,23 @@ api-key-auth.guard,api-keys.controller}.ts` (+ specs `roles.guard`, `api-keys.co
 - **PARA CONTINUAR EM NOVA CONVERSA:** "Leia docs/ESTADO.md e docs/SESSOES.md; a E32/P-121 está na
   `feature/p121-api-keys-escopo` esperando revisão, push e PR do dono; depois do merge, deploy manual
   do gateway e do painel. Próximo: E21/P-022 baseline, ou a P-123 se o dono decidir."
+
+## Gates e commits da rodada de revisão do PR #51 (01/12)
+
+- `npm run gateway:generate` → Prisma Client 7.10.1, exit 0.
+- `npx tsc --noEmit -p` gateway, dashboard e contracts → 0 erros nos três.
+- `npm run lint` → exit 0. `npm run format:check` → "All matched files use Prettier code style!".
+- `npm run depcruise` → 314 módulos, 1209 dependências, 0 violações.
+- `npm run test:unit` → gateway 1353/1353 (75 arquivos; +3) + painel 373/373 (19; +1).
+- `npm run test -w apps/gateway` → **2054/2054 (128 arquivos)**: +2 unit do repositório, +1 unit
+  do guard, +1 e2e com linha NULL. Verde na primeira rodada.
+- `npm run test -w apps/dashboard` → 373/373.
+- `npm run gateway:build` → ok; `guardas-build.sh dist` OK. `npm run dashboard:build` → ok.
+- `node scripts/mapa-codigo.mjs --check` → em dia (regenerado).
+- Mutação: sem o `?? []` no repositório → 2 vermelhos.
+- Harness visual (gateway real do `dist` com `NODE_ENV=test`, Vite, Chrome headless) → **21/21**,
+  com 2 verificações novas: reabrir o formulário volta a "Atendimento / IA" e a descrição cita a
+  presença online/offline.
+- Resíduo no dev: 0 webhooks, 0 chaves/sessões `p121-*`, `guardrail_config` vazio, nada pendente no
+  Redis DB 10. As chaves do harness foram apagadas e os servidores parados.
+- Commits: `ae52d80` (fix: código e testes da rodada) e o commit de docs que traz este bloco.

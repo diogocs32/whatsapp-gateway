@@ -17,8 +17,8 @@
 > Decisão/mudança que afeta outras sessões entra AQUI na hora: data, sessão, o quê,
 > quem precisa saber. A sessão que absorveu o aviso o remove no próprio encerramento.
 
-- **01/12 · p121-api-keys-escopo (E32/P-121, D-055; branch `feature/p121-api-keys-escopo`, sem
-  push/PR/deploy):** (1) chave de API com `scopes` vazio continua ADMIN; com escopo só passa em rota
+- **01/12 · p121-api-keys-escopo (E32/P-121, D-055; PR #51, `feature/p121-api-keys-escopo`, sem
+  merge/deploy):** (1) chave de API com `scopes` vazio continua ADMIN; com escopo só passa em rota
   com `@RequiresScope('<escopo>')` no MÉTODO (de `iam/interface/roles.decorator.ts`) e papel ≤
   OPERATOR — **rota nova sem o decorator nasce negada para chave restrita**. Quem criar rota que um
   agente de IA ou leitura deva alcançar põe o decorator E atualiza a tabela de
@@ -28,7 +28,8 @@
   `{id, name, scopes}` (`ApiKeyPrincipal`). (4) `docs/ia/ferramentas.json` ganhou `http.escopo`; o
   e2e `api-key-scopes.e2e-spec.ts` lê o JSON e exige que as ferramentas caibam no preset
   `atendimento-ia`. (5) Rollback do gateway para SHA anterior trata chave restrita como ADMIN.
-  IDs usados: E32, D-055, P-123.
+  IDs usados: E32, D-055, P-123 a P-127. Foto de perfil (`GET …/contacts/:jid/profile-picture`)
+  é `contatos:verificar` (consulta ao vivo no WhatsApp).
 
 - **01/12 · docs-ia-agentes (só docs, sem deploy; branch `feature/docs-ia-agentes`):** guia de IA
   em `docs/ia/` e skill do Hermes em `integracoes/hermes/`. `docs/ia/ferramentas.json` espelha 11
@@ -374,7 +375,7 @@ true }`; quem criar leitura nova de `wa_messages` não traga o `raw` à toa; (3)
 
 | ID                                            | Período     | Entregue                                                                                                                                                                                                                                                                                                                                                                                | Branch/PR                                                                             |
 | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 2026-12-01-0310-p121-api-keys-escopo          | 01/12       | **E32/P-121 (D-055), pedido do dono, sem deploy:** chave de API com escopo — catálogo de 9 escopos no iam, `@RequiresScope` em 24 rotas (rota sem escopo = negada para chave restrita), presets Atendimento / IA (recomendado), Somente leitura e Completo; chave sem escopo segue ADMIN (n8n intacto). Gateway 2050, painel 372, harness 19/19. Pendência P-123.                       | feature/p121-api-keys-escopo (sem push/PR; aguarda o dono)                            |
+| 2026-12-01-0310-p121-api-keys-escopo          | 01/12       | **E32/P-121 (D-055), pedido do dono, sem deploy:** chave de API com escopo — catálogo de 9 escopos no iam, `@RequiresScope` em 24 rotas (rota sem escopo = negada para chave restrita), presets Atendimento / IA (recomendado), Somente leitura e Completo; chave sem escopo segue ADMIN (n8n intacto). Gateway 2050, painel 372, harness 19/19. Pendência P-123.                       | feature/p121-api-keys-escopo (PR #51; merge pelo dono)                                |
 | 2026-12-01-0221-docs-ia-agentes               | 01/12       | **Docs de IA para agentes (pedido do dono), sem deploy:** guia universal, `llms.txt`, 11 ferramentas de function calling (OpenAI/Anthropic/Gemini), skill do Hermes, Claude Code/ChatGPT/n8n/MCP; omissões do INTEGRACAO corrigidas contra o código. Pendências P-118 a P-122.                                                                                                          | feature/docs-ia-agentes (sem push/PR; aguarda o dono)                                 |
 | 2026-11-30-2136-atualizacao-geral             | 30/11–01/12 | **E31 — atualização geral de versões (pedido do dono, D-054), sem deploy:** engines no último publicado (Baileys rc14 + backport #2900; wwebjs 1.34.8 do registry com patch reduzido); Nest 12.6.3/Fastify 5.12.8/middie 9.3.10 (P-112), Prisma 7.10.1, BullMQ 6.7.10, RR8, Node 26.13.1. Advisories lockfile/runtime 52 → 0; adiados em P-112 a P-117; skill `atualizar-dependencias`. | feature/atualizacao-geral-2026-11 (sem push/PR; aguarda o dono)                       |
 | 2026-11-07-0741-e30b-ordenar-sessoes          | 07/11       | **E30b/P-111, pedido do dono, sem deploy:** ordenar a tabela de Sessões clicando no cabeçalho (Nome/Status/Número/Engine; ↑ → ↓ → original; pt-BR numérico; "—" no fim; na URL junto do filtro). Só painel, nenhuma rota nova.                                                                                                                                                          | feature/onda9-e30b-ordenar-sessoes (PR #48; merge pelo dono)                          |

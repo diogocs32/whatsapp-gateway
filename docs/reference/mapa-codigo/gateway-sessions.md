@@ -769,16 +769,16 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `ContactsController.check` (contacts.controller.ts:99)
 - `profilePicture(sessionId, jid)` · L1574 · async
   - chama: `IEngine.profilePicture` (engine.port.ts:428), `ownedWorking` L1452
-  - chamado por: `ContactsController.profilePicture` (contacts.controller.ts:118)
+  - chamado por: `ContactsController.profilePicture` (contacts.controller.ts:120)
 - `setBlock(sessionId, jid, action)` · L1577 · async
   - chama: `IEngine.setBlock` (engine.port.ts:429), `ownedWorking` L1452
-  - chamado por: `ContactsController.block` (contacts.controller.ts:134)
+  - chamado por: `ContactsController.block` (contacts.controller.ts:136)
 - `saveContact(sessionId, jid, input)` · L1584 · async
   - chama: `IEngine.saveContact` (engine.port.ts:431), `ownedWorking` L1452
-  - chamado por: `ContactsController.save` (contacts.controller.ts:153)
+  - chamado por: `ContactsController.save` (contacts.controller.ts:155)
 - `removeContact(sessionId, jid)` · L1591 · async
   - chama: `IEngine.removeContact` (engine.port.ts:433), `ownedWorking` L1452
-  - chamado por: `ContactsController.remove` (contacts.controller.ts:177)
+  - chamado por: `ContactsController.remove` (contacts.controller.ts:179)
 - `createChannel(sessionId, name, description)` · L1596 · async
   - chama: `IEngine.createChannel` (engine.port.ts:436), `ownedWorking` L1452
   - chamado por: `ChannelsController.create` (channels.controller.ts:29)

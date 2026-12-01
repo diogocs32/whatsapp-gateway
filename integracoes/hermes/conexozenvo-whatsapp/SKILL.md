@@ -1,7 +1,7 @@
 ---
 name: conexozenvo-whatsapp
 description: 'WhatsApp pelo gateway ConexoZenvo: ler, responder, anti-ban.'
-version: 1.1.0
+version: 1.1.1
 author: ConexoZenvo
 license: Proprietary
 platforms: [linux, macos]
@@ -48,7 +48,8 @@ pela CLI e os repassa ao terminal):
 
 - `CONEXOZENVO_API_URL`: origem, sem `/api` e sem barra no fim.
 - `CONEXOZENVO_API_KEY`: chave `cz_…` com a permissão **Atendimento / IA** (criada no painel). Ela
-  só alcança as rotas desta skill; ciclo de vida, guard-rail, webhooks, grupos e campanhas dão 403.
+  alcança as rotas desta skill e poucas leituras vizinhas; ciclo de vida, guard-rail, webhooks,
+  grupos e campanhas dão 403.
   Nunca peça ao operador uma chave **Completo** (ela é ADMIN).
 
 **Nunca** imprima, ecoe, copie para a resposta ou registre o valor da chave. Use sempre a função
@@ -197,8 +198,9 @@ operador. **Não** reinicie, pare, deslogue nem gere QR.
 
 ## Nunca
 
-- Chamar `/start`, `/stop`, `/restart`, `/logout`, `/new-qr`, `/pairing-code` ou `DELETE` de sessão
-  sem ordem explícita do operador, e nunca mais de uma vez seguida.
+- Ciclo de vida da sessão (`/start`, `/stop`, `/restart`, `/logout`, `/new-qr`, `/pairing-code` e
+  `DELETE` de sessão): fica fora do alcance da chave "Atendimento / IA" (403) e é feito pelo
+  operador, no painel. Não tente, nem a pedido do operador: diga a ele qual botão usar no painel.
 - Chamar `/quarantine`, `/warmup`, `/activate`, `/pause`, `PATCH /api/guardrail/config`,
   `PATCH …/config` ou `GET /api/guardrail/{sessao}` (este último avalia e pode mudar o estado; para
   ler saúde use `/health`).
