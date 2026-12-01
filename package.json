@@ -31,7 +31,7 @@
     "postinstall": "patch-package --error-on-fail"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "5.0.2",
+    "@vitest/coverage-v8": "5.1.2",
     "concurrently": "^9.1.0",
     "dependency-cruiser": "^18.4.0",
     "eslint": "^10.11.0",
@@ -54,7 +54,7 @@
     "protobufjs@7.6.6": true,
     "@prisma/engines@7.10.1": true,
     "@whiskeysockets/baileys@7.0.0-rc14": true,
-    "@swc/core@1.16.2": true,
+    "@swc/core@1.16.22": true,
     "fsevents@2.3.3": true,
     "puppeteer@24.38.0": false
   }
