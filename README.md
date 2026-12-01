@@ -35,16 +35,16 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 
 ## Stack (versões confirmadas)
 
-| Camada     | Versão                                                                           |
-| ---------- | -------------------------------------------------------------------------------- |
-| Runtime    | Node **26.3.1**                                                                  |
-| Backend    | NestJS **11** (adapter Fastify **5**)                                            |
-| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc13**                                           |
-| Config/JWT | `@nestjs/config` **4** · `@nestjs/jwt` **11**                                    |
-| ORM        | **Prisma 7.8** (generator `prisma-client` + driver adapter `@prisma/adapter-pg`) |
-| DB / Cache | PostgreSQL **18** · Redis **7** (`ioredis` 5) · filas **BullMQ**                 |
-| Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                                |
-| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **8**                  |
+| Camada     | Versão                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Runtime    | Node **26.13.1** (imagens e CI; mínimo 22.22)                                                                     |
+| Backend    | NestJS **12.6** (adapter Fastify **5.12**; CLI 11, TypeScript 5.9.3)                                              |
+| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc14** (principal) · **whatsapp-web.js 1.34.8** — as duas com patch em `patches/` |
+| Config/JWT | `@nestjs/config` **12** · `@nestjs/jwt` **12**                                                                    |
+| ORM        | **Prisma 7.10** (generator `prisma-client` + driver adapter `@prisma/adapter-pg`)                                 |
+| DB / Cache | PostgreSQL **18** · Redis **7** (`ioredis` 5) · filas **BullMQ 6**                                                |
+| Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                                                                 |
+| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **8**                                                   |
 
 ---
 
