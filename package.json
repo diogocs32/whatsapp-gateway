@@ -49,7 +49,7 @@
     }
   },
   "allowScripts": {
-    "msgpackr-extract@3.0.4": true,
+    "msgpackr-extract@3.0.7": true,
     "prisma@7.10.1": true,
     "protobufjs@7.6.6": true,
     "@prisma/engines@7.10.1": true,
