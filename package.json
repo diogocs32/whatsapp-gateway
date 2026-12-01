@@ -43,7 +43,10 @@
     "typescript-eslint": "^8.71.0"
   },
   "overrides": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@prisma/dev": {
+      "find-my-way": "9.10.2"
+    }
   },
   "allowScripts": {
     "msgpackr-extract@3.0.4": true,

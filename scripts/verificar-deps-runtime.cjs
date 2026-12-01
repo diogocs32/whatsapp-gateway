@@ -104,9 +104,10 @@ try {
     const { version } = JSON.parse(
       fs.readFileSync(path.join(folder, 'package.json'), 'utf8'),
     );
-    // A linha autorizada é 12.1.x; ela já está acima do piso 12.0.4.
-    if (!/^12\.1\.\d+$/.test(version)) {
-      throw new Error(`${name}@${version}: esperado 12.1.x (piso 12.0.4)`);
+    // A linha autorizada é 12.6.x; ela já está acima do piso 12.5.0 (GHSA-h94v-c5rc-3pxm e
+    // GHSA-jgpx-8x6j-fcpf só foram corrigidos na 12.5.0).
+    if (!/^12\.6\.\d+$/.test(version)) {
+      throw new Error(`${name}@${version}: esperado 12.6.x (piso 12.5.0)`);
     }
   }
   for (const name of [
@@ -124,7 +125,7 @@ try {
       throw new Error(`${name} resolve outra cópia de @nestjs/core`);
     }
   }
-  console.log('[verificar-deps-runtime] Nest 12.1.x e identidade do DI OK');
+  console.log('[verificar-deps-runtime] Nest 12.6.x e identidade do DI OK');
 } catch (e) {
   falhas.push(`Nest runtime: ${String(e && e.message).split('\n')[0]}`);
 }
