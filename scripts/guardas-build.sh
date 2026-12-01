@@ -21,14 +21,21 @@ falha() {
 case "${1:-}" in
   patches)
     ww=node_modules/whatsapp-web.js/src/util
-    # Um marcador por arquivo de patches/whatsapp-web.js+1.34.7.patch — linhas ADICIONADAS pelo
-    # patch que não existem na lib original (provado em 25/09 reconstruindo o original com
-    # `git apply -R`: 0 ocorrências nos dois). Ao mudar o patch, manter um marcador por arquivo.
-    # Sem o patch, o fix `$1` (B-002/D-013) e o fix do exposeFunction concorrente somem em silêncio.
-    grep -q 'window.WWebJS.getMsgKeyId' "$ww/Injected/Utils.js" ||
-      falha "patch do whatsapp-web.js NÃO aplicado em $ww/Injected/Utils.js (patches/ ausente ou patch-package falhou)"
+    # Um marcador por correção de patches/whatsapp-web.js+1.34.8.patch — linhas ADICIONADAS pelo
+    # patch que não existem na lib original (conferido em 30/11 contra o tarball npm 1.34.8:
+    # 0 ocorrências de cada). Ao mudar o patch, manter um marcador por correção.
+    # Sem o patch, getChats tolerante, o try/catch do groupMetadata, o fix do exposeFunction
+    # concorrente, a validação de path do cache e o single-flight do ready somem em silêncio.
+    grep -q 'getChats ignorou chats' "$ww/Injected/Utils.js" ||
+      falha "patch getChats tolerante do whatsapp-web.js NÃO aplicado em $ww/Injected/Utils.js (patches/ ausente ou patch-package falhou)"
+    grep -q 'skip group metadata' "$ww/Injected/Utils.js" ||
+      falha "patch groupMetadata.update do whatsapp-web.js NÃO aplicado em $ww/Injected/Utils.js"
+    # Fixes que eram do patch 1.34.7 e entraram upstream na 1.34.8 (PRs #201923 e #201832): não há
+    # o que aplicar, mas o gateway depende deles (B-002/D-013) — falha se a lib regredir.
     grep -q 'delete message.__x_id' "$ww/Injected/Utils.js" ||
-      falha "patch de mídia __x_id do whatsapp-web.js NÃO aplicado"
+      falha "fix upstream de mídia __x_id ausente no whatsapp-web.js instalado (versão < 1.34.8?)"
+    grep -qF '_serialized: msg.id.$1' "$ww/Injected/Utils.js" ||
+      falha "fix upstream \$1 em msg.id ausente no whatsapp-web.js instalado (versão < 1.34.8?)"
     grep -q 'already exists' "$ww/Puppeteer.js" ||
       falha "patch do whatsapp-web.js NÃO aplicado em $ww/Puppeteer.js (patches/ ausente ou patch-package falhou)"
     grep -q 'versionFilePath(version)' "node_modules/whatsapp-web.js/src/webCache/LocalWebCache.js" ||
@@ -36,13 +43,16 @@ case "${1:-}" in
     grep -q '_appStateSyncFlight' "node_modules/whatsapp-web.js/src/Client.js" ||
       falha "patch single-flight do whatsapp-web.js NÃO aplicado"
     baileys=node_modules/@whiskeysockets/baileys/lib/Utils
-    # Um marcador por correção do patch da rc14; os três são ausentes no tarball original.
+    # Um marcador por correção do patch da rc14; os quatro são ausentes no tarball original
+    # (PLACEHOLDER_MEDIA_HOST = backport do PR #2900 da master, conferido em 30/11 no tarball do npm).
     grep -q 'return curve.verifySignature(generateSignalPubKey' "$baileys/crypto.js" ||
       falha "patch Curve.verify do Baileys NÃO aplicado"
     grep -q 'let domainType = userDomainType' "$baileys/signal.js" ||
       falha "patch hosted device do Baileys NÃO aplicado"
     grep -q 'pipeline(fetched, output' "$baileys/messages-media.js" ||
       falha "patch do stream de mídia do Baileys NÃO aplicado"
+    grep -q 'host === PLACEHOLDER_MEDIA_HOST' "$baileys/messages-media.js" ||
+      falha "patch do host placeholder de mídia (a.whatsapp.net) do Baileys NÃO aplicado"
     echo "[guardas-build] patches OK (whatsapp-web.js e Baileys rc14)"
     ;;
   dist)

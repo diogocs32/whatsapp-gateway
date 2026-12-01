@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.22.0"
   },
   "scripts": {
     "infra:up": "docker compose up -d",
@@ -31,27 +31,33 @@
     "postinstall": "patch-package --error-on-fail"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "5.0.2",
-    "concurrently": "^9.1.0",
-    "dependency-cruiser": "^18.4.0",
-    "eslint": "^10.11.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "concurrently": "^10.0.7",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.6.0",
+    "globals": "^17.14.0",
     "patch-package": "^8.0.1",
-    "prettier": "^3.9.9",
-    "typescript-eslint": "^8.71.0"
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.74.0"
   },
   "overrides": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@nestjs/platform-fastify": {
+      "@fastify/middie": "9.3.10"
+    },
+    "@prisma/dev": {
+      "find-my-way": "9.10.2"
+    }
   },
   "allowScripts": {
-    "msgpackr-extract@3.0.4": true,
-    "prisma@7.10.0": true,
+    "msgpackr-extract@3.0.7": true,
+    "prisma@7.10.1": true,
     "protobufjs@7.6.6": true,
-    "@prisma/engines@7.10.0": true,
+    "@prisma/engines@7.10.1": true,
     "@whiskeysockets/baileys@7.0.0-rc14": true,
-    "@swc/core@1.16.2": true,
+    "@swc/core@1.16.22": true,
     "fsevents@2.3.3": true,
     "puppeteer@24.38.0": false
   }

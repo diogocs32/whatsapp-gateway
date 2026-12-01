@@ -17,7 +17,7 @@
  * de IDs válidos no Node/node_modules final, depois do prune (não só no transform do Vitest).
  *
  * Vale para dist CommonJS (module: node20 e package sem type: module, E19). O Prisma gerado
- * preserva import() nativo dos dois arquivos de query compiler; em 7.10.0, esses subpaths usam
+ * preserva import() nativo dos dois arquivos de query compiler; em 7.10.1 (conferido), esses subpaths usam
  * o mesmo export wildcard em import/require. O smoke SQL da imagem prova esse carregamento.
  * Se surgirem imports com condições distintas ou dist ESM, rever a guarda; ela falha quando
  * não encontra nenhum pacote.
@@ -104,9 +104,10 @@ try {
     const { version } = JSON.parse(
       fs.readFileSync(path.join(folder, 'package.json'), 'utf8'),
     );
-    // A linha autorizada é 12.1.x; ela já está acima do piso 12.0.4.
-    if (!/^12\.1\.\d+$/.test(version)) {
-      throw new Error(`${name}@${version}: esperado 12.1.x (piso 12.0.4)`);
+    // A linha autorizada é 12.6.x; ela já está acima do piso 12.5.0 (GHSA-h94v-c5rc-3pxm e
+    // GHSA-jgpx-8x6j-fcpf só foram corrigidos na 12.5.0).
+    if (!/^12\.6\.\d+$/.test(version)) {
+      throw new Error(`${name}@${version}: esperado 12.6.x (piso 12.5.0)`);
     }
   }
   for (const name of [
@@ -124,7 +125,27 @@ try {
       throw new Error(`${name} resolve outra cópia de @nestjs/core`);
     }
   }
-  console.log('[verificar-deps-runtime] Nest 12.1.x e identidade do DI OK');
+  // GHSA-4c7f-6888-3vrh (high; corrigido em @fastify/middie 9.3.10): o platform-fastify 12.6.3
+  // pina 9.3.9 exato e o npm 11 não aplica o override da raiz em dependência de workspace com lock
+  // existente — o lock foi editado à mão (P-112). Piso conferido no node_modules FINAL.
+  let middieDir = path.dirname(
+    createRequire(fromGateway.resolve('@nestjs/platform-fastify')).resolve(
+      '@fastify/middie',
+    ),
+  );
+  while (!fs.existsSync(path.join(middieDir, 'package.json'))) {
+    middieDir = path.dirname(middieDir);
+  }
+  const middie = JSON.parse(
+    fs.readFileSync(path.join(middieDir, 'package.json'), 'utf8'),
+  ).version;
+  const [maj, min, pat] = middie.split('.').map(Number);
+  if (maj !== 9 || min < 3 || (min === 3 && pat < 10)) {
+    throw new Error(`@fastify/middie@${middie}: esperado 9.x >= 9.3.10`);
+  }
+  console.log(
+    `[verificar-deps-runtime] Nest 12.6.x, identidade do DI e @fastify/middie ${middie} OK`,
+  );
 } catch (e) {
   falhas.push(`Nest runtime: ${String(e && e.message).split('\n')[0]}`);
 }

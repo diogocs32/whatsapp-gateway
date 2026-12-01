@@ -69,6 +69,7 @@ Legenda: ⬜ a fazer · 🟡 em andamento · ✅ feita · ⏸️ bloqueada (ver 
 | E27   | 9    | Link público temporário para conectar uma sessão por QR de outro local — expira ao conectar, prazo máximo, revogação, token opaco (P-086) + filtro de sessões por nome/status/número (P-089), pedidos do dono em 26–27/09                                                             | `feature/onda9-link-conexao-qr`                            | merge ao fim; **deploy manual dos 2 apps** (gateway antes do painel; migration aditiva) + aceite com chip ([how-to/link-conexao-qr.md](how-to/link-conexao-qr.md)) | ✅ 27/09 · 27a7dee                                                                                                                                                                                                                           |
 | E28   | 9    | Proxies: excluir vários de uma vez (marcar + 1 confirmação) e seletor verde (livre)/vermelho (em uso) com o nº de sessões por proxy, na sessão existente e na criação, sem bloquear compartilhar (P-107, pedido do dono 11/10)                                                        | `feature/onda9-e28-proxies-lote-uso`                       | merge ao fim; **deploy manual dos 2 apps** (gateway antes do painel; sem migration)                                                                                | ✅ 11/10 (D-051; PR desta feature)                                                                                                                                                                                                           |
 | E30   | 9    | Renomear sessão sem excluir e recriar: `PATCH /api/sessions/{sessao}` `{name}` (ADMIN, aditivo, sem reiniciar) + ✎/editor inline na coluna Nome da tela de Sessões; o filtro pedido junto já existia (E27/P-089) e só espera deploy (P-110, pedido do dono 07/11; E29 = A5 no PR #46) | `feature/onda9-e30-renomear-sessao`                        | merge ao fim; **deploy manual dos 2 apps** (gateway antes do painel; sem migration)                                                                                | ✅ 07/11 (D-053; PR #47) · **E30b/P-111 ordenação pelo cabeçalho ✅ 07/11 (PR #48, merge pelo dono)**                                                                                                                                        |
+| E31   | 5    | Atualização geral de versões, pedido do dono 30/11 (D-054): engines no mais novo publicado (Baileys rc14 + backport #2900; wwebjs 1.34.8 do registry), Nest 12.6.3, Prisma 7.10.1, BullMQ 6.7.10, React Router 8, Node 26.13.1; adiados em P-112 a P-117                              | `feature/atualizacao-geral-2026-11`                        | PR e **deploy manual dos 2 apps** pelo dono (gateway antes do painel; B-004 antes; sem migration)                                                                  | ✅ código 01/12 (sem PR; skill `atualizar-dependencias`)                                                                                                                                                                                     |
 
 **Ordem e porquê:** a Onda 1 vem antes de tudo porque o stop-first (B-004) só é seguro depois das
 guardas de build (P-055) e porque o Nest de produção tem advisory high (P-054). A Onda 6 (wwebjs)
@@ -632,6 +633,14 @@ Recorte P-022: licença/cgroup/withDeadline/probes/agendamento/C10/P-104 já tê
 Preserve patches/allowScripts/instalação estrita, brace-expansion runtime2.1.7/dev1.1.21/5.0.12, ip-address10.7.1/sharp0.35.5/librsvg2.63.2 e três smokes finais; TS5.9.3/CLI11/Vitest5/SWC/CJS/buildinfo, P-104/C10/CAS/P2002, D-047/D-048/D-049/D-050, W5/E20/épocas/lease/8s e arquivos locais. ATIVA WWEBJS intacta. P-100/P-101/P-102 abertas/P-099 sem drenar. Nenhuma conta/QR/contact-check/envio real/produção/Dokploy/deploy/canário; publicação/canários C/D/E/F/B-004/B-005/B-007, stop-first D-049/D-050 e snapshots E21 7dias/24h manuais preservados. Reconcilie docs/mapa/checkpoint R9 e entregue próxima mensagem conforme evidência.
 ```
 
+### E31 — atualização geral de versões (D-054) — onda 5 (manutenção) — ✅ código 01/12
+
+Pedido do dono no próprio chat (30/11), sem mensagem prévia: "atualize para versão mais atual do
+engine de whatzapp e também tudo do projeto para o mais atual possivel compativel, faça isso
+utilizando varios agentes de forma organizada, e crie uma skill para as atualizações". Ver
+[DONE](sessions/DONE-2026-11-30-2136-atualizacao-geral.md) e D-054. A próxima rodada de versões
+segue a skill `.claude/skills/atualizar-dependencias/SKILL.md`.
+
 ### E30 — renomear sessão sem excluir e recriar (P-110) — onda 9 (produto) — ✅ 07/11
 
 Pedido do dono no próprio chat (07/11), sem mensagem prévia. Ver [DONE](sessions/DONE-2026-11-07-0640-e30-renomear-sessao.md) e D-053.
@@ -673,6 +682,7 @@ próxima aqui antes de entregá-la, já com o que aprendeu.
 | Depois do deploy C (E15)    | Ligar `WA_REQUIRE_PROXY=true` (se ainda não) e Redeploy                                                                                                                                                                                     | B-001                                        |
 | Depois do merge E16         | Deploy D manual dos dois apps, conferência Node/nginx/Chromium, smoke e navegação; cumprir primeiro pré-requisitos C se pendentes                                                                                                           | [checklist D](how-to/deploy-d-manutencao.md) |
 | Depois do merge E18         | Deploy F manual do gateway após aceites C/D/E; observar shutdown/P-100 e canário n8n, mantendo stop-first                                                                                                                                   | [checklist F](how-to/deploy-f-nest12.md)     |
+| Agora (E31)                 | Abrir o PR da atualização geral (o CI prova as actions v7); com B-004 `stop-first` e B-005 feitos, deploy manual dos 2 apps, gateway antes do painel; conferir `Runtime: Node v26.13.1` e nginx 1.30.8; decidir o aceite da P-114           | E31 · B-004 · P-114                          |
 | Quando puder (Onda 4)       | Traefik → v3.7.13 (se 3.6.x) · Redis com AOF (Custom Command completo com `--requirepass`, depois do deploy A — bullmq 5.81.5; nota E3 na análise §8) · Postgres pinado na minor                                                            | B-007 · análise §8                           |
 | Antes da E22 (Onda 8)       | Responder: reação fora do evento `message` do webhook + contando no reply-rate (recomendado) — confira se algum fluxo n8n usa o tipo `other`                                                                                                | P-066                                        |
 | Quando puder (Onda 8)       | Checagens do diagnóstico §3: SQL só leitura dos tipos em `wa_messages` (7 dias), logs de mídia, `canPlayType` do áudio no seu navegador (Safari × Chrome)                                                                                   | P-066/P-067                                  |
@@ -1159,3 +1169,24 @@ Revisão/CI/merge finais canônicos no PR único; nenhuma ação produtiva.
 - Provas: spec puro 8, painel 363/363, tsc/lint/format, mapa; harness Chrome headless com gateway
   local 18/18. Sem migration/env/rota. Deploy manual do painel (o gateway não mudou neste PR).
   [DONE](sessions/DONE-2026-11-07-0741-e30b-ordenar-sessoes.md).
+
+### 30/11–01/12 — E31 atualização geral de versões (D-054, sem deploy)
+
+- Pedido do dono (30/11): engine de WhatsApp e todo o projeto no mais atual compatível, com vários
+  agentes, e uma skill para as próximas atualizações.
+- Organização: 3 pesquisas em paralelo (gateway, engines, painel+tooling+infra) → 3 trilhas de
+  aplicação em sequência na mesma branch (o `package-lock.json` é único) → verificação independente
+  → correções → segunda verificação → R9.
+- Engines: Baileys 7.0.0-rc14 continua a `latest` e o patch ganhou o backport do #2900.
+  whatsapp-web.js 1.34.8 do registry, com o patch reduzido de 238 para 134 linhas. A main do wwebjs
+  e o #2741 do Baileys ficaram fora (P-115).
+- Resto: Nest 12.6.3, Fastify 5.12.8, middie 9.3.10 e find-my-way 9.10.2 por override (P-112),
+  undici 8.12.4, Prisma 7.10.1, BullMQ 6.7.10, proxy-chain 3.0.3, React 19.3.1, React Router 8.5.3,
+  Vite 8.4.0, Node 26.13.1, nginx 1.30.8, actions v7 e Postgres 18.7/Redis 7.4.12 por digest no
+  dev/CI. TypeScript 5.9.3 e CLI 11 mantidos.
+- Provas: gateway 1993 testes (unit+e2e; base 1990 + 3 do #2900), painel 363, builds, docker build
+  das 2 imagens e boot da imagem com 401/201/429. Advisories de lockfile/runtime 52 → 0 (sobram 75
+  de infra, B-007); npm audit 44 → 20 (P-113/P-114).
+- Adiados: P-113 (zod 4), P-114 (aceite proposto), P-115 (build do WA Web), P-116 (majors e infra)
+  e P-117 (menores). Deploy manual dos dois apps, gateway antes do painel e B-004 antes; sem
+  migration/env. [DONE](sessions/DONE-2026-11-30-2136-atualizacao-geral.md).

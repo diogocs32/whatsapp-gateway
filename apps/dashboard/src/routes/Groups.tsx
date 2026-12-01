@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { GroupDto, GroupParticipantAction, SessionDto } from '@contracts';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';

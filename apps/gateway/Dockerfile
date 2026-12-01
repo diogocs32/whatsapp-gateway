@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
-# Gateway (NestJS + Fastify) — Node 26.10.0 FIXADO nos 2 estágios (undici embutido 8.10.2; P-054), multi-stage.
+# Gateway (NestJS + Fastify) — Node 26.13.1 FIXADO nos 2 estágios (undici embutido 8.12.4; P-054), multi-stage.
 # E16: digest do índice multiarch nos 2 estágios; atualização deliberada em PR com smoke.
 # Inclui Chromium para WWEBJS (D-021: as duas engines permanecem disponíveis).
 #
 # Dokploy:  Dockerfile Path = apps/gateway/Dockerfile  |  Context = . (raiz do monorepo)
 
 # ============================ Stage 1: build =================================
-FROM node:26.10.0-bookworm-slim@sha256:662933cf47f013bc8e4beb31a6116448427a82057ba7c42c97e4c5ba766504c2 AS build
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
 WORKDIR /app
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 # DATABASE_URL dummy: o prisma.config.ts exige a var, mas `prisma generate` NÃO conecta ao banco.
@@ -46,7 +46,7 @@ RUN npm run gateway:generate && npm run gateway:build && sh scripts/guardas-buil
 RUN npm prune --omit=dev && mkdir -p apps/gateway/node_modules
 
 # ============================ Stage 2: runtime ==============================
-FROM node:26.10.0-bookworm-slim@sha256:662933cf47f013bc8e4beb31a6116448427a82057ba7c42c97e4c5ba766504c2 AS production
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS production
 ENV NODE_ENV=production
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 

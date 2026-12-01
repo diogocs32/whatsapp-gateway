@@ -127,7 +127,8 @@ origem: E7/P-047, E8/P-048, E9/P-049, E10/P-050/P-075
 ## Verificação da E11 na janela
 
 1. Antes de qualquer pareamento, conferir no SHA da imagem que `npm ci` aplicou
-   `@whiskeysockets+baileys+7.0.0-rc14.patch` e `whatsapp-web.js+1.34.7.patch` sem erro e que
+   `@whiskeysockets+baileys+7.0.0-rc14.patch` e o patch do wwebjs (`whatsapp-web.js+1.34.8.patch`
+   desde a D-054; antes `+1.34.7`) sem erro e que
    `sh scripts/guardas-build.sh patches` passou no build e na imagem final. O CI deve ter
    `baileys.patch.spec.ts` verde: assinatura válida/inválida na biblioteca real, domínio hosted
    por device e stream cifrado sintético íntegro/com falha/cancelamento. Esses testes não provam

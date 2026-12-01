@@ -80,7 +80,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `dashboard/routes/Login.tsx` | 81 |
 | `dashboard/routes/Monitor.tsx` | 137 |
 | `dashboard/routes/Proxies.tsx` | 942 |
-| `dashboard/routes/Sessions.tsx` | 1272 |
+| `dashboard/routes/Sessions.tsx` | 1273 |
 | `dashboard/routes/Users.tsx` | 259 |
 | `dashboard/routes/Webhooks.tsx` | 257 |
 
@@ -1841,7 +1841,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `dashboard/routes/Sessions.tsx`
 
-1272 linhas · caminho: `apps/dashboard/src/routes/Sessions.tsx`
+1273 linhas · caminho: `apps/dashboard/src/routes/Sessions.tsx`
 - importa (interno): `contracts/index.ts`, `dashboard/components/proxies/ProxyPicker.tsx`, `dashboard/components/sessions/ConnectLinkDialog.tsx`, `dashboard/lib/api.ts`, `dashboard/lib/auth.tsx`, `dashboard/lib/jid.ts`, `dashboard/lib/proxy-usage.ts`, `dashboard/lib/proxy-suggestion.ts`, `dashboard/lib/session-filter.ts`, `dashboard/lib/session-rename.ts`, `dashboard/lib/session-sort.ts`
 
 **Funções e constantes de topo**

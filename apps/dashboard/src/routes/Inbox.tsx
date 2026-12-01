@@ -5,7 +5,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { ConversationDto, MessageDto, SessionDto } from '@contracts';
 import { ChatThread } from '../components/chat/ChatThread';
 import { api } from '../lib/api';

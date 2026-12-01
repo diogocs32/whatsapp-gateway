@@ -1,7 +1,7 @@
 ---
 tipo: runbook
 dono: Diogo
-revisado_em: 2026-10-02
+revisado_em: 2026-12-01
 validade: 2026-12-25
 status: ativo
 origem: P-054 (etapa E3 — patches de segurança sem major)
@@ -18,6 +18,12 @@ origem: P-054 (etapa E3 — patches de segurança sem major)
 > todo dia às 07:23 BRT no workflow `.github/workflows/advisories.yml` **depois que ele estiver na
 > `main`** (antes disso só roda em PR), também em PR que mexe no lockfile, em `apps/gateway/package.json`,
 > no `apps/gateway/Dockerfile` ou no script, e manual via **Actions → Advisories → Run workflow**.
+>
+> **O inverso também acontece:** advisory publicado só na base GLOBAL não aparece aqui. Exemplo:
+> GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6, 01/10/2026). Esse caso aparece no passo `npm audit` informativo
+> do CI (`ci.yml`, `--audit-level=high --omit=dev`). Numa rodada de atualização, rode os dois. O
+> residual global sem correção dentro das regras fica triado em P-113 (zod) e P-114 (transitivos). O
+> roteiro completo da rodada está na skill `.claude/skills/atualizar-dependencias/SKILL.md`.
 
 ## 1. O que é checado
 
@@ -48,8 +54,8 @@ são 63 repos = 63 requisições por rodada em 25/09, nenhum com mais de 100 adv
 `gh auth login` antes. **Exit:** `0` nada pendente · `1`
 pendência · `2` falha de consulta/config (API fora, rede, repo renomeado sem config atualizado).
 
-**O Node local NÃO conta:** o runtime avaliado é o do `FROM node:26.10.0-bookworm-slim` do estágio
-final de `apps/gateway/Dockerfile` (undici 8.10.2); `ARG` e espelho de registry são resolvidos. Se o
+**O Node local NÃO conta:** o runtime avaliado é o do `FROM node:26.13.1-bookworm-slim` do estágio
+final de `apps/gateway/Dockerfile` (undici 8.12.4); `ARG` e espelho de registry são resolvidos. Se o
 estágio final voltar a uma tag móvel (ou digest puro), a rodada sai com **exit 2** — a versão de
 produção ficaria ao acaso do cache do build. Advisory novo do undici ou release de segurança do Node
 (`security: true` em `nodejs.org/dist/index.json`) mais nova que a fixada → **subir o `FROM` nos DOIS
@@ -125,6 +131,13 @@ em `aceitos` do config:
   foram removidos na E18 (D-044): Fastify 5.12.5 cobre as versões corrigidas conferidas
   nos advisories oficiais. O JSON acima é apenas exemplo, não aceite vigente.
 - Aceite sem achado correspondente aparece em **Avisos** → remova do config.
+- **Antes de propor aceite**, veja se existe correção patch/minor do transitivo que o pai pina: um
+  override escopado no `package.json` raiz resolve sem esperar o mantenedor. Armadilha (P-112,
+  01/12/2026): o npm 11.12.1 **não aplica** override novo a dependência de workspace quando o lock já
+  existe, e apagar a entrada do lock re-resolve a versão velha. Confira sempre com `npm ls <pacote>`.
+  Se não pegou, edite a entrada do lock (`version`/`resolved`/`integrity` do registry, só com deps
+  iguais), prove com `npm ci` + `npm install` (não pode voltar) e ponha um piso na guarda
+  `scripts/verificar-deps-runtime.cjs`. O `npm ls` passa a acusar `invalid` nessa entrada.
 
 ## 5. Infra: reconhecer e, depois da B-007, preencher `producao`
 
@@ -154,7 +167,8 @@ releases de segurança do próprio Node são lidas de `nodejs.org/dist/index.jso
 **Troca assumida com o pin (D-023):** o Node de produção não sobe mais sozinho com o cache do build —
 o gatilho para subir o `FROM` é esse alerta. Tabela útil (conferida em 25/09 em
 `deps/undici/src/package.json` de cada tag): Node 26.8.0/26.8.1 → undici 8.10.0; 26.8.2, 26.9.0 e
-26.10.0 → 8.10.2.
+26.10.0 → 8.10.2; 26.13.1 → 8.12.4 (conferido em 30/11 nas notas da
+[v26.13.1](https://github.com/nodejs/node/releases/tag/v26.13.1), release de segurança).
 
 ## 7. Quando revisar a lista de repos
 

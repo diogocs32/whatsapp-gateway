@@ -199,6 +199,9 @@
   precedente de produção por terceiro — menos variáveis); bisect de build "estável" do
   wa-version (rejeitado: premissa furada — não há curadoria de estabilidade, ver pesquisa §0.4).
 - **Nota 25/09/2026:** foco de engine substituído pela D-021 (Baileys = frota atual; wwebjs mantido e pronto para uso sob demanda); o pin do tarball `1780711` segue válido enquanto não houver pin melhor (P-059).
+- **Nota 30/11/2026:** a parte da dependência foi superada pela **D-054**. O pin do tarball `1780711`
+  deixou de existir: o gateway usa `whatsapp-web.js@1.34.8` exato do registry, que contém o commit
+  preso (compare `1780711a...v1.34.8`: 4 à frente, 0 atrás).
 
 ## D-013 — 2026-08-14 — Patch `$1` via patch-package + política de build do WA Web pinada
 
@@ -214,6 +217,10 @@
   pesquisa). Patch + build nova é o único caminho com evidência enquanto a lib não mergear fix.
 - **Alternativas:** bisect de build "estável" (rejeitado — wa-version não tem curadoria);
   migração wa-js/wppconnect (fora de escopo por D-012; segue como opção futura).
+- **Nota 30/11/2026:** o patch foi superado pela **D-054**. O arquivo agora é
+  `patches/whatsapp-web.js+1.34.8.patch`, e o tratamento de `$1`/`__x_id` vem do upstream 1.34.8
+  (#201832, #201923); o helper `getMsgKeyId` não existe mais. A política de build pinada continua,
+  mas a `2.3000.1045101284-alpha` saiu do catálogo (P-115).
 
 ## D-014 — 2026-08-14 — Operação wwebjs: volume + stop-first + 4GB + regra "deploy pode custar re-scan"
 
@@ -840,6 +847,8 @@ forward.service.ts` (o `sendWithIntent` é do controller e `sessions` não pode 
 - **Decisão:** manter o default validado `2.3000.1045101284-alpha` até o canário real; a candidata é configurável em `session_config.wwebjsWebVersion` (PATCH/GET `/api/sessions/:id/config`) só na sessão, no próximo start. `WWEBJS_WEB_VERSION` continua prevalecendo globalmente quando não há override. O campo nullable permite canário e retorno ao modo global sem reiniciar outra conta. Logs após `ready` registram versão pedida e efetiva e versão/caminho do Chromium; divergência é WARN. Promover a candidata exige decisão após o teste com chip, antes da expiração estimada de 13/10.
 - **Falha terminal:** LOGOUT, UNPAIRED, UNPAIRED_IDLE e CONFLICT param em STOPPED; TOS_BLOCK e SMB_TOS_BLOCK param em FAILED, sempre com código bruto. A reconexão automática só vale para quedas transitórias. Código de pareamento e heal têm teto; start manual zera contadores. Isso evita QR/reload em loop numa conta que exige intervenção.
 - **Patch:** manter tarball pinado `1780711` e estender o patch versionado com `__x_id`, WID `$1`, fallback de MsgKey e validação do cache. `patch-package --error-on-fail` e o guard do Docker/CI exigem o patch no build.
+- **Nota 30/11/2026:** o item "Patch" foi superado pela **D-054** (1.34.8 do registry). A validação do
+  cache segue no patch; `__x_id` e `$1` vêm do upstream; o fallback `toString()` do MsgKey saiu.
 - **Efeito de deploy:** uma migration aditiva cria a coluna nullable; gateway muda no deploy W (junto da E6), que o dono fará em janela própria. O pedido do dono nesta sessão é **não fazer deploy agora**, pois isso derruba contas conectadas. Canário, promoção da env e B-001 ficam para a operação posterior do dono, descrita em `how-to/canario-wwebjs-onda6.md`.
 
 ## D-033 — 2026-09-26 — wwebjs: mídia de grupo por opt-in e limite de 24 MB no envio (P-060)
@@ -1151,3 +1160,75 @@ forward.service.ts` (o `sendWithIntent` é do controller e `sessions` não pode 
   (gateway 1310 unit + 680 e2e, painel 355), harness no Chrome headless (puppeteer-core 24.38.0) com
   login real no gateway LOCAL (banco de dev, sem conta/QR) 15/16 — a restante são os 401 das sondas
   `/auth/me`/`/auth/refresh` antes do login, pré-existentes.
+
+## D-054 — 2026-11-30 — Atualização geral de versões: wwebjs 1.34.8 do registry com patch reduzido, backport #2900 no Baileys rc14 e middie 9.3.10 por override + lock
+
+- **Contexto:** pedido do dono em 30/11: "atualize para a versão mais atual do engine de WhatsApp e
+  também tudo do projeto para o mais atual possível compatível". O workflow de advisories falhava
+  todo dia desde 07/10, com 127 pendências, 52 delas no lockfile/runtime (2 críticas no
+  `@fastify/middie` 9.3.4). O Baileys não tem versão nova: a 7.0.0-rc14 continua sendo a `latest` do
+  npm (29/07).
+- **Decisão:**
+  1. **Baileys** fica na 7.0.0-rc14. O patch rc14 ganha o backport do
+     [PR #2900](https://github.com/WhiskeySockets/Baileys/pull/2900) (merge em 13/11, sem release): o
+     `extractHost` ignora o host placeholder `a.whatsapp.net`, que dava ENOTFOUND no download de mídia
+     sem reupload. O patch tem guarda nova e 3 testes portados do upstream. O #2741 (WIN_HYBRID) fica
+     fora porque não afeta a config de browser do gateway.
+  2. **whatsapp-web.js** sai do tarball do commit `1780711a` (D-012) e passa para a `1.34.8` exata do
+     registry ([release de 12/11](https://github.com/wwebjs/whatsapp-web.js/releases/tag/v1.34.8)). O
+     compare `1780711a...v1.34.8` dá 4 à frente e 0 atrás, e o src do tarball npm é idêntico ao da tag.
+     O patch vira `whatsapp-web.js+1.34.8.patch`:
+     - saem os hunks que o upstream incorporou (`__x_id` #201923, `_serialized || $1` #201832) e o
+       helper `getMsgKeyId`;
+     - ficam o single-flight do `ready` (Client.js), o getChats tolerante com try/catch no
+       `groupMetadata.update` (Utils.js), o exposeFunction tolerante (Puppeteer.js) e a validação de
+       versão/path do LocalWebCache (#201930 segue aberto);
+     - a guarda de build procura `getChats ignorou chats` e `skip group metadata`, e `__x_id`/`$1`
+       viraram checagem de "fix upstream presente".
+       A main `38eb45b` (#201990) fica fora: não tem release, troca `WAWebSocketModel` por
+       `WAWebBackendEventBus` sem condição e a issue #202000 relata QR pendurado mesmo com ela.
+  3. **proxy-chain** 2.7.1 → 3.0.3 (4 GHSA). A 3.x é ESM-only e o Node 26 a carrega via
+     `require(esm)` no dist CommonJS, sem mudança de código.
+  4. Linhas estáveis mais novas dentro das regras: Nest 12.6.3, Fastify 5.12.8, undici 8.12.4,
+     Prisma 7.10.1, BullMQ 6.7.10, AWS SDK 3.1181.0, dotenv 18, Vitest 5.1.2, React 19.3.1, React
+     Router 8.5.3 (`react-router-dom` foi removido na v8, então `engines.node` >= 22.22), Vite 8.4.0,
+     Tailwind 4.3.5, ESLint 10.16. Node das imagens e do CI vai para 26.13.1 (release de segurança de
+     11/11, undici embutido 8.12.4, o mesmo do undici direto). nginx 1.30.8 no painel. Postgres 18.7 e
+     Redis 7.4.12 por digest no dev/CI.
+  5. **`@fastify/middie` 9.3.10** fecha o GHSA-4c7f-6888-3vrh (high, 26/11). O
+     `@nestjs/platform-fastify` 12.6.3, que é a latest, pina 9.3.9 exato. A correção usa um override
+     escopado na raiz e a entrada do lock editada para a 9.3.10 (deps idênticas às da 9.3.9). O npm
+     11.12.1 não aplica um override novo a dependência de workspace quando o lock já existe; isso foi
+     reproduzido num repo mínimo, onde o mesmo override funciona sem workspace. A guarda
+     `verificar-deps-runtime.cjs` passa a exigir middie >= 9.3.10 no node_modules final. Pendência:
+     P-112.
+  6. **`find-my-way` 9.10.2** em cópia única, com um segundo override escopado
+     (`{"@prisma/dev": {"find-my-way": "9.10.2"}}`). O `@prisma/dev` pina 9.7.0 exato, afetado pelo
+     GHSA-fcj7-c534-vj7f (`>= 6.0.0, <= 9.10.0`). Ele só roda no `prisma dev`, mas fechar o advisory
+     custa uma linha. A remoção fica na P-112: sai quando o Prisma trouxer um `@prisma/dev` com
+     find-my-way >= 9.10.1.
+- **Mantido pelas regras:** TypeScript 5.9.3, `@nestjs/cli`/schematics 11, ioredis 5, zod 3, Prisma 7,
+  Redis 7, bookworm. Nenhuma pré-release nova, fora a exceção do Baileys. Os adiados com motivo e
+  gatilho estão em P-113 a P-116.
+- **Alternativas rejeitadas:**
+  - wwebjs main: sem release e arrisca as builds fixadas mais antigas.
+  - Manter o pin `1780711`: perde 3 correções upstream e mantém uma dependência fora do registry.
+  - Aceitar o GHSA-4c7f com `revisarAte`: havia correção patch-level, e aceite é decisão do dono.
+  - Regenerar o lock inteiro para o override pegar: centenas de entradas mudariam fora do recorte.
+- **Consequências:**
+  - A D-012 perde a parte do pin do tarball. A D-013 e a D-032 perdem a parte do patch 1.34.7.
+  - A build fixa do WA Web `2.3000.1045101284-alpha` continua sendo o default, mas saiu do catálogo
+    (P-115).
+  - Qualquer `npm install` que re-resolva o `@nestjs/platform-fastify` pode trazer a 9.3.9 de volta. A
+    guarda do build acusa isso, e a remoção do override fica para quando sair Nest com middie >= 9.3.10.
+  - Deploy manual dos dois apps (D-027), sem migration nem env. No boot, conferir
+    `Runtime: Node v26.13.1` e, no painel, nginx 1.30.8.
+- **Fontes conferidas (30/11–01/12):** release notes e compares no GitHub de cada pacote (citados nos
+  commits da branch `feature/atualizacao-geral-2026-11`).
+  - Middie: [v9.3.10](https://github.com/fastify/middie/releases/tag/v9.3.10) e o advisory
+    [GHSA-4c7f-6888-3vrh](https://github.com/fastify/middie/security/advisories/GHSA-4c7f-6888-3vrh)
+    (`>= 9.3.6, < 9.3.10`).
+  - Nest: `npm view @nestjs/platform-fastify@12.6.3 dependencies` (`"@fastify/middie": "9.3.9"`).
+  - React Router: CHANGELOG da `react-router@8.5.3` (v8.0.0, "Remove react-router-dom package").
+  - Node: [v26.13.1](https://github.com/nodejs/node/releases/tag/v26.13.1).
+  - Provas no [DONE](sessions/DONE-2026-11-30-2136-atualizacao-geral.md).

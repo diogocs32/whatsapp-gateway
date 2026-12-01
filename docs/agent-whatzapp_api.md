@@ -44,7 +44,7 @@ e compara com o **Evolution API** (referência open-source que usa Baileys) quan
 | Camada     | Tecnologia                                                                    |
 | ---------- | ----------------------------------------------------------------------------- |
 | Backend    | NestJS 12 no runtime + Fastify 5; CLI 11 e TS 5.9.3 (E18/D-044)               |
-| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc13** (era 6.7.23 — ver §7)                  |
+| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc14** · wwebjs 1.34.8 (D-054; ver §7)        |
 | DB         | PostgreSQL 18 + **Prisma 7** (client gerado em `apps/gateway/src/generated/`) |
 | Cache/Fila | Redis 7 + BullMQ                                                              |
 | Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                             |
@@ -56,8 +56,8 @@ e compara com o **Evolution API** (referência open-source que usa Baileys) quan
 
 - Gateway: `http://localhost:3000` (API em `/api`, health em `/health`).
 - Dashboard: `http://localhost:5173`.
-- Infra via `docker compose`: **postgres:18** (volume em `/var/lib/postgresql`, NÃO `/data`),
-  redis:7, minio (`:9000`/`:9001`).
+- Infra via `docker compose`: **postgres 18.7** (volume em `/var/lib/postgresql`, NÃO `/data`),
+  redis 7.4.12 (os dois por digest desde a D-054), minio (`:9000`/`:9001`).
 - `DATABASE_URL=postgresql://gateway:gateway@localhost:5432/gateway`.
 - Admin dev do dashboard: `admin` / `admin123`.
 

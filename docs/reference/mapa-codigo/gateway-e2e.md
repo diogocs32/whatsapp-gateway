@@ -59,7 +59,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `gateway/test/undelivered-observer.e2e-spec.ts` | 95 |
 | `gateway/test/webhook-bullmq6.e2e-spec.ts` | 526 |
 | `gateway/test/webhooks.e2e-spec.ts` | 170 |
-| `gateway/test/wwebjs-engine.e2e-spec.ts` | 1044 |
+| `gateway/test/wwebjs-engine.e2e-spec.ts` | 1045 |
 
 ## `gateway/test/ack-persistence.e2e-spec.ts`
 
@@ -973,7 +973,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `gateway/test/wwebjs-engine.e2e-spec.ts`
 
-1044 linhas · caminho: `apps/gateway/test/wwebjs-engine.e2e-spec.ts`
+1045 linhas · caminho: `apps/gateway/test/wwebjs-engine.e2e-spec.ts`
 - importa (interno): `modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts`, `modules/sessions/infrastructure/baileys/baileys.engine.ts`
 
 - describe “WWebJSEngine — guard WA_REQUIRE_PROXY (P0-2)” · L59
@@ -1032,18 +1032,18 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - it “destroy limpo grava o marcador no perfil; o start seguinte o consome SEM warn de sujo” · L628
   - it “shutdown() sem client aberto NÃO grava o marcador (não mascara um fechamento sujo anterior)” · L659
   - it “logout remoto pendente segura o fechamento até a promise terminar” · L675
-- describe “patch `$1` do WhatsApp Web aplicado na lib (B-002)” · L706
-  - it “Utils.js instalado contém o helper getMsgKeyId e Puppeteer.js o guard de exposeFunction” · L711
-- describe “P-016/P-017 — probe no envio, teto de mídia e heal em crash (14/08)” · L731
-  - it “sendText numa página travada falha em segundos com erro acionável e dispara o heal (P-016)” · L757
-  - it “mídia acima do teto NÃO baixa: emite metadados com fileSize e não toca downloadMedia (P-017)” · L787
-  - it “mídia dentro do teto segue o fluxo normal de download (regressão)” · L816
-  - it “crash do renderer no download dispara o heal imediato (P-017b)” · L847
-- describe “P-017c — página CRASHADA (rejeita rápido) também dispara o heal” · L877
-  - it “isPageCrashError reconhece as assinaturas de crash e ignora o resto” · L890
-  - it “probe: getState rejeitando com Target crashed → erro + heal (antes o catch mascarava)” · L903
-  - it “operação que morre com Target crashed dispara o heal (probe passou antes do crash)” · L937
-- describe “P-019 — watchdog de sync: fim do WORKING falso” · L967
-  - it “3 falhas seguidas do probe rebaixam WORKING → DEGRADED com instrução de re-scan + heal” · L980
-  - it “página volta a responder → status retorna a WORKING sozinho” · L1012
-  - it “watchdog liga no WORKING e desliga no STOPPED (ciclo pelo setStatus)” · L1035
+- describe “fix `$1` do WhatsApp Web e patch 1.34.8 presentes na lib (B-002)” · L706
+  - it “Utils.js instalado normaliza `$1` e isola chats; Puppeteer.js tem o guard de exposeFunction” · L712
+- describe “P-016/P-017 — probe no envio, teto de mídia e heal em crash (14/08)” · L732
+  - it “sendText numa página travada falha em segundos com erro acionável e dispara o heal (P-016)” · L758
+  - it “mídia acima do teto NÃO baixa: emite metadados com fileSize e não toca downloadMedia (P-017)” · L788
+  - it “mídia dentro do teto segue o fluxo normal de download (regressão)” · L817
+  - it “crash do renderer no download dispara o heal imediato (P-017b)” · L848
+- describe “P-017c — página CRASHADA (rejeita rápido) também dispara o heal” · L878
+  - it “isPageCrashError reconhece as assinaturas de crash e ignora o resto” · L891
+  - it “probe: getState rejeitando com Target crashed → erro + heal (antes o catch mascarava)” · L904
+  - it “operação que morre com Target crashed dispara o heal (probe passou antes do crash)” · L938
+- describe “P-019 — watchdog de sync: fim do WORKING falso” · L968
+  - it “3 falhas seguidas do probe rebaixam WORKING → DEGRADED com instrução de re-scan + heal” · L981
+  - it “página volta a responder → status retorna a WORKING sozinho” · L1013
+  - it “watchdog liga no WORKING e desliga no STOPPED (ciclo pelo setStatus)” · L1036

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type {
   BulkDeleteProxiesResult,
   ProxyAssignmentDto,

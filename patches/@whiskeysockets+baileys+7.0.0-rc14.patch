@@ -1,5 +1,5 @@
 diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/crypto.js b/node_modules/@whiskeysockets/baileys/lib/Utils/crypto.js
-index 5534efc..f98d7d3 100644
+index 5534efc..89e56fd 100644
 --- a/node_modules/@whiskeysockets/baileys/lib/Utils/crypto.js
 +++ b/node_modules/@whiskeysockets/baileys/lib/Utils/crypto.js
 @@ -22,8 +22,7 @@ export const Curve = {
@@ -13,7 +13,7 @@ index 5534efc..f98d7d3 100644
          catch (error) {
              return false;
 diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/messages-media.js b/node_modules/@whiskeysockets/baileys/lib/Utils/messages-media.js
-index a3d2fa6..27c76cd 100644
+index a3d2fa6..7815257 100644
 --- a/node_modules/@whiskeysockets/baileys/lib/Utils/messages-media.js
 +++ b/node_modules/@whiskeysockets/baileys/lib/Utils/messages-media.js
 @@ -5,7 +5,7 @@ import { once } from 'events';
@@ -25,7 +25,24 @@ index a3d2fa6..27c76cd 100644
  import { URL } from 'url';
  import { proto } from '../../WAProto/index.js';
  import { DEFAULT_ORIGIN, MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP } from '../Defaults/index.js';
-@@ -512,7 +512,12 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
+@@ -403,11 +403,15 @@ const toSmallestChunkSize = (num) => {
+     return Math.floor(num / AES_CHUNK_SIZE) * AES_CHUNK_SIZE;
+ };
+ export const getUrlFromDirectPath = (directPath, host = DEF_MEDIA_HOST) => `https://${host}${directPath}`;
++// Some media messages (stickers, voice notes, images) carry a `url` on `a.whatsapp.net`,
++// which doesn't resolve. Their `directPath` is valid, so it must go to the default host.
++const PLACEHOLDER_MEDIA_HOST = 'a.whatsapp.net';
+ const extractHost = (url) => {
+     if (!url)
+         return undefined;
+     try {
+-        return new URL(url).host;
++        const host = new URL(url).host;
++        return host === PLACEHOLDER_MEDIA_HOST ? undefined : host;
+     }
+     catch {
+         return undefined;
+@@ -512,7 +516,12 @@ export const downloadEncryptedContent = async (downloadUrl, { cipherKey, iv }, {
              }
          }
      });
@@ -40,7 +57,7 @@ index a3d2fa6..27c76cd 100644
  export function extensionForMediaMessage(message) {
      const getExtension = (mimetype) => mimetype.split(';')[0]?.split('/')[1];
 diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/signal.js b/node_modules/@whiskeysockets/baileys/lib/Utils/signal.js
-index 3cb615c..6e10a58 100644
+index 3cb615c..d7bc170 100644
 --- a/node_modules/@whiskeysockets/baileys/lib/Utils/signal.js
 +++ b/node_modules/@whiskeysockets/baileys/lib/Utils/signal.js
 @@ -141,7 +141,7 @@ export const extractDeviceJids = (result, myJid, myLid, excludeZeroDevices) => {

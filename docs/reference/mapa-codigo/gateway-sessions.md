@@ -37,7 +37,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/sessions/infrastructure/baileys/baileys.inbound.spec.ts` | 812 |
 | `modules/sessions/infrastructure/baileys/baileys.media.spec.ts` | 335 |
 | `modules/sessions/infrastructure/baileys/baileys.pairing-roster.spec.ts` | 201 |
-| `modules/sessions/infrastructure/baileys/baileys.patch.spec.ts` | 129 |
+| `modules/sessions/infrastructure/baileys/baileys.patch.spec.ts` | 183 |
 | `modules/sessions/infrastructure/baileys/baileys.proxy.spec.ts` | 201 |
 | `modules/sessions/infrastructure/baileys/baileys.restriction.spec.ts` | 228 |
 | `modules/sessions/infrastructure/baileys/baileys.shutdown.spec.ts` | 92 |
@@ -53,10 +53,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 | `modules/sessions/infrastructure/prisma-connect-link.repository.ts` | 174 |
 | `modules/sessions/infrastructure/prisma-session.repository.ts` | 216 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs-content.spec.ts` | 278 |
-| `modules/sessions/infrastructure/wwebjs/wwebjs-content.ts` | 308 |
+| `modules/sessions/infrastructure/wwebjs/wwebjs-content.ts` | 309 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs-media.spec.ts` | 63 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs-media.ts` | 75 |
-| `modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts` | 3365 |
+| `modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts` | 3367 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs.forward-echo.ts` | 136 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs.forward.spec.ts` | 906 |
 | `modules/sessions/infrastructure/wwebjs/wwebjs.inbound.spec.ts` | 398 |
@@ -332,79 +332,79 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
     - implementado por: `BaileysEngine.getStatus` (baileys.engine.ts:580), `WWebJSEngine.getStatus` (wwebjs.engine.ts:480)
     - chamado por: `SessionManager.liveView` (session-manager.service.ts:611), `SessionManager.newQrForConnectLink` (session-manager.service.ts:1025), `SessionManager.requestPairingCodeUnlocked` (session-manager.service.ts:1214), `SessionManager.working` (session-manager.service.ts:1439)
   - `IEngine.listChats(limit)` · L388
-    - implementado por: `BaileysEngine.listChats` (baileys.engine.ts:2104), `WWebJSEngine.listChats` (wwebjs.engine.ts:2908)
+    - implementado por: `BaileysEngine.listChats` (baileys.engine.ts:2104), `WWebJSEngine.listChats` (wwebjs.engine.ts:2910)
     - chamado por: `SessionManager.listChats` (session-manager.service.ts:1346)
   - `IEngine.fetchChatHistory(chatJid, limit)` · L389
-    - implementado por: `BaileysEngine.fetchChatHistory` (baileys.engine.ts:2109), `WWebJSEngine.fetchChatHistory` (wwebjs.engine.ts:2928)
+    - implementado por: `BaileysEngine.fetchChatHistory` (baileys.engine.ts:2109), `WWebJSEngine.fetchChatHistory` (wwebjs.engine.ts:2930)
     - chamado por: `SessionManager.fetchChatHistory` (session-manager.service.ts:1349)
   - `IEngine.setChatFlag(chatJid, flag, enabled)` · L393
-    - implementado por: `BaileysEngine.setChatFlag` (baileys.engine.ts:2120), `WWebJSEngine.setChatFlag` (wwebjs.engine.ts:2983)
+    - implementado por: `BaileysEngine.setChatFlag` (baileys.engine.ts:2120), `WWebJSEngine.setChatFlag` (wwebjs.engine.ts:2985)
     - chamado por: `SessionManager.setChatFlag` (session-manager.service.ts:1359)
   - `IEngine.listGroups()` · L396
-    - implementado por: `BaileysEngine.listGroups` (baileys.engine.ts:2295), `WWebJSEngine.listGroups` (wwebjs.engine.ts:3011)
+    - implementado por: `BaileysEngine.listGroups` (baileys.engine.ts:2295), `WWebJSEngine.listGroups` (wwebjs.engine.ts:3013)
     - chamado por: `SessionManager.listGroups` (session-manager.service.ts:1470)
   - `IEngine.groupInfo(jid)` · L397
-    - implementado por: `BaileysEngine.groupInfo` (baileys.engine.ts:2303), `WWebJSEngine.groupInfo` (wwebjs.engine.ts:3039)
+    - implementado por: `BaileysEngine.groupInfo` (baileys.engine.ts:2303), `WWebJSEngine.groupInfo` (wwebjs.engine.ts:3041)
     - chamado por: `SessionManager.groupInfo` (session-manager.service.ts:1473)
   - `IEngine.createGroup(subject, participants)` · L398
-    - implementado por: `BaileysEngine.createGroup` (baileys.engine.ts:2311), `WWebJSEngine.createGroup` (wwebjs.engine.ts:3173)
+    - implementado por: `BaileysEngine.createGroup` (baileys.engine.ts:2311), `WWebJSEngine.createGroup` (wwebjs.engine.ts:3175)
     - chamado por: `SessionManager.createGroup` (session-manager.service.ts:1476)
   - `IEngine.updateParticipants(jid, action, participants)` · L399
-    - implementado por: `BaileysEngine.updateParticipants` (baileys.engine.ts:2321), `WWebJSEngine.updateParticipants` (wwebjs.engine.ts:3188)
+    - implementado por: `BaileysEngine.updateParticipants` (baileys.engine.ts:2321), `WWebJSEngine.updateParticipants` (wwebjs.engine.ts:3190)
     - chamado por: `SessionManager.updateParticipants` (session-manager.service.ts:1486)
   - `IEngine.leaveGroup(jid)` · L404
-    - implementado por: `BaileysEngine.leaveGroup` (baileys.engine.ts:2329), `WWebJSEngine.leaveGroup` (wwebjs.engine.ts:3201)
+    - implementado por: `BaileysEngine.leaveGroup` (baileys.engine.ts:2329), `WWebJSEngine.leaveGroup` (wwebjs.engine.ts:3203)
     - chamado por: `SessionManager.leaveGroup` (session-manager.service.ts:1498)
   - `IEngine.setGroupSubject(jid, subject)` · L405
-    - implementado por: `BaileysEngine.setGroupSubject` (baileys.engine.ts:2332), `WWebJSEngine.setGroupSubject` (wwebjs.engine.ts:3205)
+    - implementado por: `BaileysEngine.setGroupSubject` (baileys.engine.ts:2332), `WWebJSEngine.setGroupSubject` (wwebjs.engine.ts:3207)
     - chamado por: `SessionManager.setGroupSubject` (session-manager.service.ts:1501)
   - `IEngine.setGroupDescription(jid, description)` · L406
-    - implementado por: `BaileysEngine.setGroupDescription` (baileys.engine.ts:2335), `WWebJSEngine.setGroupDescription` (wwebjs.engine.ts:3209)
+    - implementado por: `BaileysEngine.setGroupDescription` (baileys.engine.ts:2335), `WWebJSEngine.setGroupDescription` (wwebjs.engine.ts:3211)
     - chamado por: `SessionManager.setGroupDescription` (session-manager.service.ts:1508)
   - `IEngine.groupInviteCode(jid)` · L407
-    - implementado por: `BaileysEngine.groupInviteCode` (baileys.engine.ts:2338), `WWebJSEngine.groupInviteCode` (wwebjs.engine.ts:3213)
+    - implementado por: `BaileysEngine.groupInviteCode` (baileys.engine.ts:2338), `WWebJSEngine.groupInviteCode` (wwebjs.engine.ts:3215)
     - chamado por: `SessionManager.groupInviteCode` (session-manager.service.ts:1518)
   - `IEngine.groupRevokeInvite(jid)` · L408
-    - implementado por: `BaileysEngine.groupRevokeInvite` (baileys.engine.ts:2341), `WWebJSEngine.groupRevokeInvite` (wwebjs.engine.ts:3217)
+    - implementado por: `BaileysEngine.groupRevokeInvite` (baileys.engine.ts:2341), `WWebJSEngine.groupRevokeInvite` (wwebjs.engine.ts:3219)
     - chamado por: `SessionManager.groupRevokeInvite` (session-manager.service.ts:1521)
   - `IEngine.groupMembershipRequests(jid)` · L411
-    - implementado por: `BaileysEngine.groupMembershipRequests` (baileys.engine.ts:2347), `WWebJSEngine.groupMembershipRequests` (wwebjs.engine.ts:3225)
+    - implementado por: `BaileysEngine.groupMembershipRequests` (baileys.engine.ts:2347), `WWebJSEngine.groupMembershipRequests` (wwebjs.engine.ts:3227)
     - chamado por: `SessionManager.groupMembershipRequests` (session-manager.service.ts:1524)
   - `IEngine.groupMembershipAction(jid, action, participants)` · L412
-    - implementado por: `BaileysEngine.groupMembershipAction` (baileys.engine.ts:2359), `WWebJSEngine.groupMembershipAction` (wwebjs.engine.ts:3243)
+    - implementado por: `BaileysEngine.groupMembershipAction` (baileys.engine.ts:2359), `WWebJSEngine.groupMembershipAction` (wwebjs.engine.ts:3245)
     - chamado por: `SessionManager.groupMembershipAction` (session-manager.service.ts:1530)
   - `IEngine.setGroupSetting(jid, setting, enabled)` · L418
-    - implementado por: `BaileysEngine.setGroupSetting` (baileys.engine.ts:2381), `WWebJSEngine.setGroupSetting` (wwebjs.engine.ts:3258)
+    - implementado por: `BaileysEngine.setGroupSetting` (baileys.engine.ts:2381), `WWebJSEngine.setGroupSetting` (wwebjs.engine.ts:3260)
     - chamado por: `SessionManager.setGroupSetting` (session-manager.service.ts:1542)
   - `IEngine.setGroupPhoto(jid, image, mimetype)` · L424
-    - implementado por: `BaileysEngine.setGroupPhoto` (baileys.engine.ts:2398), `WWebJSEngine.setGroupPhoto` (wwebjs.engine.ts:3269)
+    - implementado por: `BaileysEngine.setGroupPhoto` (baileys.engine.ts:2398), `WWebJSEngine.setGroupPhoto` (wwebjs.engine.ts:3271)
     - chamado por: `SessionManager.setGroupPhoto` (session-manager.service.ts:1554)
   - `IEngine.checkNumbers(numbers)` · L427
-    - implementado por: `BaileysEngine.checkNumbers` (baileys.engine.ts:2407), `WWebJSEngine.checkNumbers` (wwebjs.engine.ts:3280)
+    - implementado por: `BaileysEngine.checkNumbers` (baileys.engine.ts:2407), `WWebJSEngine.checkNumbers` (wwebjs.engine.ts:3282)
     - chamado por: `SessionManager.checkNumbers` (session-manager.service.ts:1568)
   - `IEngine.profilePicture(jid)` · L428
-    - implementado por: `BaileysEngine.profilePicture` (baileys.engine.ts:2430), `WWebJSEngine.profilePicture` (wwebjs.engine.ts:3291)
+    - implementado por: `BaileysEngine.profilePicture` (baileys.engine.ts:2430), `WWebJSEngine.profilePicture` (wwebjs.engine.ts:3293)
     - chamado por: `SessionManager.profilePicture` (session-manager.service.ts:1574)
   - `IEngine.setBlock(jid, action)` · L429
-    - implementado por: `BaileysEngine.setBlock` (baileys.engine.ts:2439), `WWebJSEngine.setBlock` (wwebjs.engine.ts:3302)
+    - implementado por: `BaileysEngine.setBlock` (baileys.engine.ts:2439), `WWebJSEngine.setBlock` (wwebjs.engine.ts:3304)
     - chamado por: `SessionManager.setBlock` (session-manager.service.ts:1577)
   - `IEngine.saveContact(jid, input)` · L431
-    - implementado por: `BaileysEngine.saveContact` (baileys.engine.ts:2442), `WWebJSEngine.saveContact` (wwebjs.engine.ts:3310)
+    - implementado por: `BaileysEngine.saveContact` (baileys.engine.ts:2442), `WWebJSEngine.saveContact` (wwebjs.engine.ts:3312)
     - chamado por: `SessionManager.saveContact` (session-manager.service.ts:1584)
   - `IEngine.removeContact(jid)` · L433
-    - implementado por: `BaileysEngine.removeContact` (baileys.engine.ts:2455), `WWebJSEngine.removeContact` (wwebjs.engine.ts:3321)
+    - implementado por: `BaileysEngine.removeContact` (baileys.engine.ts:2455), `WWebJSEngine.removeContact` (wwebjs.engine.ts:3323)
     - chamado por: `SessionManager.removeContact` (session-manager.service.ts:1591)
   - `IEngine.createChannel(name, description)` · L436
-    - implementado por: `BaileysEngine.createChannel` (baileys.engine.ts:2460), `WWebJSEngine.createChannel` (wwebjs.engine.ts:3326)
+    - implementado por: `BaileysEngine.createChannel` (baileys.engine.ts:2460), `WWebJSEngine.createChannel` (wwebjs.engine.ts:3328)
     - chamado por: `SessionManager.createChannel` (session-manager.service.ts:1596)
   - `IEngine.channelInfo(jid)` · L437
-    - implementado por: `BaileysEngine.channelInfo` (baileys.engine.ts:2467), `WWebJSEngine.channelInfo` (wwebjs.engine.ts:3344)
+    - implementado por: `BaileysEngine.channelInfo` (baileys.engine.ts:2467), `WWebJSEngine.channelInfo` (wwebjs.engine.ts:3346)
     - chamado por: `SessionManager.channelInfo` (session-manager.service.ts:1606)
   - `IEngine.followChannel(jid)` · L438
-    - implementado por: `BaileysEngine.followChannel` (baileys.engine.ts:2471), `WWebJSEngine.followChannel` (wwebjs.engine.ts:3357)
+    - implementado por: `BaileysEngine.followChannel` (baileys.engine.ts:2471), `WWebJSEngine.followChannel` (wwebjs.engine.ts:3359)
     - chamado por: `SessionManager.followChannel` (session-manager.service.ts:1609)
   - `IEngine.unfollowChannel(jid)` · L439
-    - implementado por: `BaileysEngine.unfollowChannel` (baileys.engine.ts:2474), `WWebJSEngine.unfollowChannel` (wwebjs.engine.ts:3361)
+    - implementado por: `BaileysEngine.unfollowChannel` (baileys.engine.ts:2474), `WWebJSEngine.unfollowChannel` (wwebjs.engine.ts:3363)
     - chamado por: `SessionManager.unfollowChannel` (session-manager.service.ts:1612)
 
 ## `modules/sessions/application/session-account-inventory.service.spec.ts`
@@ -1592,15 +1592,19 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/sessions/infrastructure/baileys/baileys.patch.spec.ts`
 
-129 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/baileys/baileys.patch.spec.ts`
+183 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/baileys/baileys.patch.spec.ts`
 
-- describe “patch Baileys rc14 — assinatura e domínio de device” · L12
-  - it “aceita assinatura válida e rejeita assinatura de 64 bytes alterada” · L13
-  - it “não propaga o domínio hosted para o device seguinte” · L28
-- describe “patch Baileys rc14 — stream cifrado sintético” · L55
-  - it “decifra a resposta íntegra” · L61
-  - it “propaga erro do corpo HTTP após os headers ao consumidor” · L78
-  - it “encerra a fonte quando o consumidor cancela o stream” · L108
+- describe “patch Baileys rc14 — assinatura e domínio de device” · L13
+  - it “aceita assinatura válida e rejeita assinatura de 64 bytes alterada” · L14
+  - it “não propaga o domínio hosted para o device seguinte” · L29
+- describe “patch Baileys rc14 — stream cifrado sintético” · L56
+  - it “decifra a resposta íntegra” · L62
+  - it “propaga erro do corpo HTTP após os headers ao consumidor” · L79
+  - it “encerra a fonte quando o consumidor cancela o stream” · L109
+- describe “patch Baileys rc14 — host placeholder de mídia” · L134
+  - it “troca a.whatsapp.net pelo host padrão mmg.whatsapp.net” · L159
+  - it “mantém o host real de mídia carregado na url” · L168
+  - it “usa o host padrão quando não há url” · L177
 
 ## `modules/sessions/infrastructure/baileys/baileys.proxy.spec.ts`
 
@@ -1935,7 +1939,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/sessions/infrastructure/wwebjs/wwebjs-content.ts`
 
-308 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/wwebjs/wwebjs-content.ts`
+309 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/wwebjs/wwebjs-content.ts`
 - importa (interno): `modules/sessions/application/engine.port.ts`, `modules/sessions/infrastructure/message-content.ts`
 - importado por: `modules/sessions/infrastructure/wwebjs/wwebjs-content.spec.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.forward.spec.ts`
 
@@ -1946,21 +1950,21 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `describeWwebjsMessage` L78
 - `describeWwebjsMessage(msg)` · L78
   - chama: `content` (message-content.ts:37), `formatContacts` (message-content.ts:108), `formatEvent` (message-content.ts:135), `formatLocation` (message-content.ts:83), `formatPoll` (message-content.ts:124), `forwarding` (message-content.ts:55), `ignore` (message-content.ts:33), `str` L72
-  - chamado por: `WWebJSEngine.onMessageCreate` (wwebjs.engine.ts:2201), `WWebJSEngine.prepareForward` (wwebjs.engine.ts:2002), `WWebJSEngine.toHistoryMessage` (wwebjs.engine.ts:2946)
+  - chamado por: `WWebJSEngine.onMessageCreate` (wwebjs.engine.ts:2201), `WWebJSEngine.prepareForward` (wwebjs.engine.ts:2002), `WWebJSEngine.toHistoryMessage` (wwebjs.engine.ts:2948)
 - `FORWARDABLE_TYPES` = `new Set([ 'chat', 'image', 'video', 'ptv', 'audio', 'ptt', 'document'…` · L190
 - `wwebjsForwardBlock(msg)` · L210
   - chamado por: `WWebJSEngine.prepareForward` (wwebjs.engine.ts:2002)
-- `serializedOf(k)` · L248
-  - chamado por: `jidOf` L257, `mapWwebjsReaction` L285
-- `jidOf(v)` · L257
-  - chama: `serializedOf` L248
-  - chamado por: `mapWwebjsReaction` L285, `wwebjsGroupSender` L269
-- `wwebjsGroupSender(chatRaw, author, lidToPn)` · L269
-  - chama: `jidOf` L257
-  - chamado por: `WWebJSEngine.onMessageCreate` (wwebjs.engine.ts:2201), `WWebJSEngine.toHistoryMessage` (wwebjs.engine.ts:2946)
-- `mapWwebjsReaction(r)` · L285
-  - chama: `jidOf` L257, `serializedOf` L248
-  - chamado por: `WWebJSEngine.onReaction` (wwebjs.engine.ts:2475)
+- `serializedOf(k)` · L249
+  - chamado por: `jidOf` L258, `mapWwebjsReaction` L286
+- `jidOf(v)` · L258
+  - chama: `serializedOf` L249
+  - chamado por: `mapWwebjsReaction` L286, `wwebjsGroupSender` L270
+- `wwebjsGroupSender(chatRaw, author, lidToPn)` · L270
+  - chama: `jidOf` L258
+  - chamado por: `WWebJSEngine.onMessageCreate` (wwebjs.engine.ts:2201), `WWebJSEngine.toHistoryMessage` (wwebjs.engine.ts:2948)
+- `mapWwebjsReaction(r)` · L286
+  - chama: `jidOf` L258, `serializedOf` L249
+  - chamado por: `WWebJSEngine.onReaction` (wwebjs.engine.ts:2476)
 
 **Tipos**
 - interface `WwebjsMessageLike` L17 · 15 propriedade(s)
@@ -2004,7 +2008,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 
 ## `modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts`
 
-3365 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts`
+3367 linhas · caminho: `apps/gateway/src/modules/sessions/infrastructure/wwebjs/wwebjs.engine.ts`
 - importa (interno): `modules/sessions/infrastructure/baileys/baileys.engine.ts`, `modules/sessions/application/session-lease.error.ts`, `infra/directory/contact-directory.service.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.lid-outbound.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs-content.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.forward-echo.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs-media.ts`, `modules/sessions/infrastructure/message-content.ts`, `shared-kernel/memory.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/application/engine.port.ts`, `modules/sessions/domain/session-status.ts`, `modules/sessions/domain/wwebjs-version.ts`, `modules/proxies/application/proxy-unavailable.error.ts`, `modules/proxies/application/proxy-failure.ts`
 - importado por: `modules/sessions/application/session-manager.lifecycle.spec.ts`, `modules/sessions/application/session-manager.service.ts`, `modules/sessions/infrastructure/engine.factory.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.forward.spec.ts`, `modules/sessions/infrastructure/wwebjs/wwebjs.inbound.spec.ts`, `gateway/test/groups-leads-fixtures.e2e-spec.ts`, `gateway/test/session-lease.e2e-spec.ts`, `gateway/test/wwebjs-engine.e2e-spec.ts`
 
@@ -2058,7 +2062,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `constructor(deps)` · L467
   - chamado por: `EngineFactory.create` (engine.factory.ts:11)
 - `serialize(fn)` · L471 · private
-  - chamado por: `doStart` L775, `handleDisconnect` L1387, `healWedgedPage` L2859, `logout` L1660, `qrWatchdogTick` L592, `start` L761, `stop` L1591
+  - chamado por: `doStart` L775, `handleDisconnect` L1387, `healWedgedPage` L2861, `logout` L1660, `qrWatchdogTick` L592, `start` L761, `stop` L1591
 - `getStatus()` · L480
   - implementa: `IEngine.getStatus` (engine.port.ts:383)
 - `getQrBase64()` · L483
@@ -2067,7 +2071,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - implementa: `IEngine.getPairingCode` (engine.port.ts:382)
 - `setStatus(status, extra)` · L490 · private
   - chama: `startQrWatchdog` L577, `startSyncWatchdog` L649, `stopMemoryProfile` L528, `stopQrWatchdog` L587, `stopSyncWatchdog` L660
-  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2859, `qrWatchdogTick` L592, `requestPairingCode` L1728, `syncWatchdogTick` L667
+  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2861, `qrWatchdogTick` L592, `requestPairingCode` L1728, `syncWatchdogTick` L667
 - `startMemoryProfile(client)` · L514 · private
   - chama: `recordMemoryProfile` L533
   - chamado por: `doStart` L775
@@ -2094,7 +2098,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `stopSyncWatchdog()` · L660 · private
   - chamado por: `setStatus` L490, `shutdown` L1631
 - `syncWatchdogTick()` · L667 · private · async
-  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `healWedgedPage` L2859, `setStatus` L490, `syncHint` L2844
+  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `healWedgedPage` L2861, `setStatus` L490, `syncHint` L2845
   - chamado por: `startSyncWatchdog` L649
 - `clearStaleSingletonLocks()` · L729 · private · async
   - chama: `authDirOf` L268
@@ -2108,7 +2112,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - implementa: `IEngine.start` (engine.port.ts:329)
   - chama: `doStart` L775, `serialize` L471
 - `doStart(attempt, forceLive)` · L775 · private · async
-  - chama: `isWwebjsVersionMode` (wwebjs-version.ts:2), `buildAuthProxyUrl` L254, `constructor` L94, `raceStoreOp` L370, `userAgentFor` L183, `checkPinnedBuildAge` L1143, `clearStaleSingletonLocks` L729, `closeAnonProxy` L1476, `consumeCleanShutdownMarker` L1561, `destroyWithTimeout` L1494, `ensureWebVersionHtml` L1189, `handleDisconnect` L1387, `handleInitFailure` L1270, `mergeExistingLids` L2680, `onMessageAck` L2451, `onMessageCreate` L2201, `onReaction` L2475, `resolveWebVersion` L1223, `serialize` L471, `setStatus` L490, `startMemoryProfile` L514, `syncAddressBook` L2708
+  - chama: `isWwebjsVersionMode` (wwebjs-version.ts:2), `buildAuthProxyUrl` L254, `constructor` L94, `raceStoreOp` L370, `userAgentFor` L183, `checkPinnedBuildAge` L1143, `clearStaleSingletonLocks` L729, `closeAnonProxy` L1476, `consumeCleanShutdownMarker` L1561, `destroyWithTimeout` L1494, `ensureWebVersionHtml` L1189, `handleDisconnect` L1387, `handleInitFailure` L1270, `mergeExistingLids` L2681, `onMessageAck` L2452, `onMessageCreate` L2201, `onReaction` L2476, `resolveWebVersion` L1223, `serialize` L471, `setStatus` L490, `startMemoryProfile` L514, `syncAddressBook` L2709
   - chamado por: `handleDisconnect` L1387, `handleInitFailure` L1270, `qrWatchdogTick` L592, `start` L761
 - `checkPinnedBuildAge(version)` · L1143 · private · async
   - chama: `loadBuildCatalog` L274
@@ -2125,10 +2129,10 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chama: `raceStoreOp` L370, `closeAnonProxy` L1476, `destroyWithTimeout` L1494, `doStart` L775, `serialize` L471, `setStatus` L490
   - chamado por: `doStart` L775
 - `closeAnonProxy()` · L1476 · private · async
-  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2859, `qrWatchdogTick` L592, `shutdown` L1631
+  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2861, `qrWatchdogTick` L592, `shutdown` L1631
 - `destroyWithTimeout()` · L1494 · private · async
   - chama: `stopMemoryProfile` L528, `chromiumProcessTree` (memory.ts:17)
-  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2859, `qrWatchdogTick` L592, `shutdown` L1631
+  - chamado por: `doLogout` L1665, `doStart` L775, `doStop` L1598, `handleDisconnect` L1387, `handleInitFailure` L1270, `healWedgedPage` L2861, `qrWatchdogTick` L592, `shutdown` L1631
 - `markCleanShutdown()` · L1544 · private · async
   - chama: `authDirOf` L268
   - chamado por: `doStop` L1598, `shutdown` L1631
@@ -2152,212 +2156,212 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `logout` L1660
 - `requestPairingCode(phoneNumber)` · L1728 · async
   - implementa: `IEngine.requestPairingCode` (engine.port.ts:340)
-  - chama: `req` L2752, `setStatus` L490
+  - chama: `req` L2753, `setStatus` L490
 - `sendText(to, text, opts)` · L1742 · async
   - implementa: `IEngine.sendText` (engine.port.ts:341)
-  - chama: `assertPageResponsive` L2817, `rememberPanel` L2489, `req` L2752, `toChatId` L2747, `toMentionIds` L2192, `withLidFallback` L2584
+  - chama: `assertPageResponsive` L2818, `rememberPanel` L2490, `req` L2753, `toChatId` L2748, `toMentionIds` L2192, `withLidFallback` L2585
 - `sendMedia(to, input)` · L1772 · async
   - implementa: `IEngine.sendMedia` (engine.port.ts:346)
   - chama: `PendingMediaSendError.constructor` (engine.port.ts:24), `mediaDeadline` (wwebjs-media.ts:59), `SessionMediaQueue.run` (wwebjs-media.ts:11), `sendMediaQueued` L1791
 - `sendMediaQueued(to, input)` · L1791 · private · async
-  - chama: `extOf` L205, `assertPageResponsive` L2817, `rememberPanel` L2489, `req` L2752, `toChatId` L2747, `toMentionIds` L2192, `withLidFallback` L2584
+  - chama: `extOf` L205, `assertPageResponsive` L2818, `rememberPanel` L2490, `req` L2753, `toChatId` L2748, `toMentionIds` L2192, `withLidFallback` L2585
   - chamado por: `sendMedia` L1772
 - `sendLocation(to, input)` · L1865 · async
   - implementa: `IEngine.sendLocation` (engine.port.ts:351)
-  - chama: `formatLocation` (message-content.ts:83), `assertPageResponsive` L2817, `emitOutbound` L1929, `rememberPanel` L2489, `req` L2752, `toChatId` L2747, `withLidFallback` L2584
+  - chama: `formatLocation` (message-content.ts:83), `assertPageResponsive` L2818, `emitOutbound` L1929, `rememberPanel` L2490, `req` L2753, `toChatId` L2748, `withLidFallback` L2585
 - `sendPoll(to, input)` · L1899 · async
   - implementa: `IEngine.sendPoll` (engine.port.ts:355)
-  - chama: `formatPoll` (message-content.ts:124), `assertPageResponsive` L2817, `emitOutbound` L1929, `rememberPanel` L2489, `req` L2752, `toChatId` L2747, `withLidFallback` L2584
+  - chama: `formatPoll` (message-content.ts:124), `assertPageResponsive` L2818, `emitOutbound` L1929, `rememberPanel` L2490, `req` L2753, `toChatId` L2748, `withLidFallback` L2585
 - `emitOutbound(keyId, jid, type, text, opts)` · L1929 · private
   - chamado por: `sendLocation` L1865, `sendPoll` L1899
 - `setProfileStatus(status)` · L1951 · async
   - implementa: `IEngine.setProfileStatus` (engine.port.ts:361)
-  - chama: `req` L2752
+  - chama: `req` L2753
 - `setProfileName(name)` · L1954 · async
   - implementa: `IEngine.setProfileName` (engine.port.ts:362)
-  - chama: `req` L2752
+  - chama: `req` L2753
 - `setProfilePhoto(image, mimetype)` · L1957 · async
   - implementa: `IEngine.setProfilePhoto` (engine.port.ts:363)
-  - chama: `req` L2752
+  - chama: `req` L2753
 - `sendPresence(to, state)` · L1962 · async
   - implementa: `IEngine.sendPresence` (engine.port.ts:359)
-  - chama: `req` L2752, `toChatId` L2747, `withLidFallback` L2584
+  - chama: `req` L2753, `toChatId` L2748, `withLidFallback` L2585
 - `markRead(chatJid, _msgId)` · L1980 · async
   - implementa: `IEngine.markRead` (engine.port.ts:365)
-  - chama: `req` L2752, `toChatId` L2747, `withLidFallback` L2584
+  - chama: `req` L2753, `toChatId` L2748, `withLidFallback` L2585
 - `sendReaction(_chatJid, msgId, _fromMe, emoji)` · L1989 · async
   - implementa: `IEngine.sendReaction` (engine.port.ts:369)
-  - chama: `req` L2752, `withStoreReady` L2769
+  - chama: `req` L2753, `withStoreReady` L2770
 - `prepareForward(src)` · L2002 · async
   - implementa: `IEngine.prepareForward` (engine.port.ts:378)
-  - chama: `ForwardSourceError.constructor` (engine.port.ts:302), `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsForwardBlock` (wwebjs-content.ts:210), `assertPageResponsive` L2817, `forwardTo` L2039, `req` L2752, `withStoreReady` L2769
+  - chama: `ForwardSourceError.constructor` (engine.port.ts:302), `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsForwardBlock` (wwebjs-content.ts:210), `assertPageResponsive` L2818, `forwardTo` L2039, `req` L2753, `withStoreReady` L2770
 - `forwardTo(msg, type, text, src, to, opts)` · L2039 · private · async
-  - chama: `assertPageResponsive` L2817, `req` L2752, `toChatId` L2747, `withLidFallback` L2584, `ForwardEchoRegistry.expect` (wwebjs.forward-echo.ts:60)
+  - chama: `assertPageResponsive` L2818, `req` L2753, `toChatId` L2748, `withLidFallback` L2585, `ForwardEchoRegistry.expect` (wwebjs.forward-echo.ts:60)
   - chamado por: `prepareForward` L2002
 - `matchForwardEcho(msg, d, keyId)` · L2127 · private
   - chama: `ForwardEchoRegistry.match` (wwebjs.forward-echo.ts:103)
   - chamado por: `onMessageCreate` L2201
 - `emitForwardEcho(msg, d, keyId, echo)` · L2147 · private
-  - chama: `handleIncomingMedia` L2285, `rememberPanel` L2489
+  - chama: `handleIncomingMedia` L2285, `rememberPanel` L2490
   - chamado por: `onMessageCreate` L2201
 - `toMentionIds(mentions)` · L2192 · private
-  - chama: `toChatId` L2747
+  - chama: `toChatId` L2748
   - chamado por: `sendMediaQueued` L1791, `sendText` L1742
 - `onMessageCreate(msg)` · L2201 · private · async
-  - chama: `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsGroupSender` (wwebjs-content.ts:269), `mapInboundMediaType` L220, `emitForwardEcho` L2147, `handleIncomingMedia` L2285, `matchForwardEcho` L2127, `resolveNumberJid` L2500
+  - chama: `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsGroupSender` (wwebjs-content.ts:270), `mapInboundMediaType` L220, `emitForwardEcho` L2147, `handleIncomingMedia` L2285, `matchForwardEcho` L2127, `resolveNumberJid` L2501
   - chamado por: `doStart` L775
 - `handleIncomingMedia(msg, base, mediaType, caption, type)` · L2285 · private · async
-  - chama: `collectMediaStream` (wwebjs-media.ts:39), `mediaDeadline` (wwebjs-media.ts:59), `SessionMediaQueue.run` (wwebjs-media.ts:11), `extOf` L205, `isPageCrashError` L159, `mapInboundMediaType` L220, `healWedgedPage` L2859
+  - chama: `collectMediaStream` (wwebjs-media.ts:39), `mediaDeadline` (wwebjs-media.ts:59), `SessionMediaQueue.run` (wwebjs-media.ts:11), `extOf` L205, `isPageCrashError` L159, `mapInboundMediaType` L220, `healWedgedPage` L2861
   - chamado por: `emitForwardEcho` L2147, `onMessageCreate` L2201
-- `mapAck(ack)` · L2437 · private
-  - chamado por: `onMessageAck` L2451
-- `onMessageAck(msg, ack)` · L2451 · private
-  - chama: `mapAck` L2437
+- `mapAck(ack)` · L2438 · private
+  - chamado por: `onMessageAck` L2452
+- `onMessageAck(msg, ack)` · L2452 · private
+  - chama: `mapAck` L2438
   - chamado por: `doStart` L775
-- `onReaction(r)` · L2475 · private · async
-  - chama: `mapWwebjsReaction` (wwebjs-content.ts:285), `resolveNumberJid` L2500
+- `onReaction(r)` · L2476 · private · async
+  - chama: `mapWwebjsReaction` (wwebjs-content.ts:286), `resolveNumberJid` L2501
   - chamado por: `doStart` L775
-- `rememberPanel(keyId)` · L2489 · private
+- `rememberPanel(keyId)` · L2490 · private
   - chamado por: `emitForwardEcho` L2147, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendText` L1742
-- `resolveNumberJid(rawId)` · L2500 · private · async
-  - chama: `cacheLidPn` L2521, `mergeLidMessages` L2656, `resolveLidToPhone` L2532
-  - chamado por: `mergeExistingLids` L2680, `onMessageCreate` L2201, `onReaction` L2475, `toHistoryMessage` L2946
-- `cacheLidPn(lid, phoneJid)` · L2521 · private
-  - chamado por: `rememberOutboundLid` L2633, `resolveNumberJid` L2500, `resolvePendingLids` L3137
-- `resolveLidToPhone(lid)` · L2532 · private · async
-  - chamado por: `resolveNumberJid` L2500, `resolvePendingLids` L3137
-- `withLidFallback(pnJid, op)` · L2584 · private · async
-  - chama: `rememberOutboundLid` L2633, `resolvePhoneToLid` L2608, `withLidFallback` (wwebjs.lid-outbound.ts:51)
+- `resolveNumberJid(rawId)` · L2501 · private · async
+  - chama: `cacheLidPn` L2522, `mergeLidMessages` L2657, `resolveLidToPhone` L2533
+  - chamado por: `mergeExistingLids` L2681, `onMessageCreate` L2201, `onReaction` L2476, `toHistoryMessage` L2948
+- `cacheLidPn(lid, phoneJid)` · L2522 · private
+  - chamado por: `rememberOutboundLid` L2634, `resolveNumberJid` L2501, `resolvePendingLids` L3139
+- `resolveLidToPhone(lid)` · L2533 · private · async
+  - chamado por: `resolveNumberJid` L2501, `resolvePendingLids` L3139
+- `withLidFallback(pnJid, op)` · L2585 · private · async
+  - chama: `rememberOutboundLid` L2634, `resolvePhoneToLid` L2609, `withLidFallback` (wwebjs.lid-outbound.ts:51)
   - chamado por: `forwardTo` L2039, `markRead` L1980, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendPresence` L1962, `sendText` L1742
-- `resolvePhoneToLid(phoneJid)` · L2608 · private · async
-  - chamado por: `withLidFallback` L2584
-- `rememberOutboundLid(pnJid, lid)` · L2633 · private
-  - chama: `cacheLidPn` L2521
-  - chamado por: `withLidFallback` L2584
-- `mergeLidMessages(lid, phoneJid)` · L2656 · private · async
-  - chamado por: `resolveNumberJid` L2500
+- `resolvePhoneToLid(phoneJid)` · L2609 · private · async
+  - chamado por: `withLidFallback` L2585
+- `rememberOutboundLid(pnJid, lid)` · L2634 · private
+  - chama: `cacheLidPn` L2522
+  - chamado por: `withLidFallback` L2585
+- `mergeLidMessages(lid, phoneJid)` · L2657 · private · async
+  - chamado por: `resolveNumberJid` L2501
   - banco: `messageReaction.updateMany`, `waMessage.updateMany`
-- `mergeExistingLids()` · L2680 · private · async
-  - chama: `resolveNumberJid` L2500
+- `mergeExistingLids()` · L2681 · private · async
+  - chama: `resolveNumberJid` L2501
   - chamado por: `doStart` L775
   - banco: `waMessage.findMany`
-- `syncAddressBook()` · L2708 · private · async
-  - chama: `req` L2752, `withStoreReady` L2769
+- `syncAddressBook()` · L2709 · private · async
+  - chama: `req` L2753, `withStoreReady` L2770
   - chamado por: `doStart` L775
-- `toChatId(to)` · L2747 · private
-  - chamado por: `createGroup` L3173, `fetchChatHistory` L2928, `forwardTo` L2039, `groupMembershipAction` L3243, `markRead` L1980, `profilePicture` L3291, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendPresence` L1962, `sendText` L1742, `setBlock` L3302, `setChatFlag` L2983, `toMentionIds` L2192, `updateParticipants` L3188
-- `req()` · L2752 · private
-  - chamado por: `channelInfo` L3344, `checkNumbers` L3280, `createChannel` L3326, `createGroup` L3173, `fetchChatHistory` L2928, `followChannel` L3357, `forwardTo` L2039, `getGroupChat` L3030, `listChats` L2908, `listGroups` L3011, `markRead` L1980, `prepareForward` L2002, `profilePicture` L3291, `removeContact` L3321, `requestPairingCode` L1728, `resolvePendingLids` L3137, `saveContact` L3310, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendPresence` L1962, `sendReaction` L1989, `sendText` L1742, `setBlock` L3302, `setChatFlag` L2983, `setProfileName` L1954, `setProfilePhoto` L1957, `setProfileStatus` L1951, `syncAddressBook` L2708, `unfollowChannel` L3361
-- `withStoreReady(fn, attempts, delayMs, opTimeoutMs, probeTimeoutMs)` · L2769 · private · async
-  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `assertPageResponsive` L2817, `healWedgedPage` L2859, `syncHint` L2844
-  - chamado por: `channelInfo` L3344, `checkNumbers` L3280, `createChannel` L3326, `createGroup` L3173, `fetchChatHistory` L2928, `followChannel` L3357, `getGroupChat` L3030, `listChats` L2908, `listGroups` L3011, `prepareForward` L2002, `profilePicture` L3291, `removeContact` L3321, `saveContact` L3310, `sendReaction` L1989, `setBlock` L3302, `setChatFlag` L2983, `syncAddressBook` L2708, `unfollowChannel` L3361
-- `assertPageResponsive(probeTimeoutMs)` · L2817 · private · async
-  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `healWedgedPage` L2859, `syncHint` L2844
-  - chamado por: `forwardTo` L2039, `prepareForward` L2002, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendText` L1742, `withStoreReady` L2769
-- `syncHint()` · L2844 · private
-  - chamado por: `assertPageResponsive` L2817, `syncWatchdogTick` L667, `withStoreReady` L2769
-- `lastHealAt` · L2855 · private · campo
-- `healing` · L2856 · private · campo
-- `HEAL_COOLDOWN_MS` · L2857 · private · static · campo
-- `healWedgedPage()` · L2859 · private · async
+- `toChatId(to)` · L2748 · private
+  - chamado por: `createGroup` L3175, `fetchChatHistory` L2930, `forwardTo` L2039, `groupMembershipAction` L3245, `markRead` L1980, `profilePicture` L3293, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendPresence` L1962, `sendText` L1742, `setBlock` L3304, `setChatFlag` L2985, `toMentionIds` L2192, `updateParticipants` L3190
+- `req()` · L2753 · private
+  - chamado por: `channelInfo` L3346, `checkNumbers` L3282, `createChannel` L3328, `createGroup` L3175, `fetchChatHistory` L2930, `followChannel` L3359, `forwardTo` L2039, `getGroupChat` L3032, `listChats` L2910, `listGroups` L3013, `markRead` L1980, `prepareForward` L2002, `profilePicture` L3293, `removeContact` L3323, `requestPairingCode` L1728, `resolvePendingLids` L3139, `saveContact` L3312, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendPresence` L1962, `sendReaction` L1989, `sendText` L1742, `setBlock` L3304, `setChatFlag` L2985, `setProfileName` L1954, `setProfilePhoto` L1957, `setProfileStatus` L1951, `syncAddressBook` L2709, `unfollowChannel` L3363
+- `withStoreReady(fn, attempts, delayMs, opTimeoutMs, probeTimeoutMs)` · L2770 · private · async
+  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `assertPageResponsive` L2818, `healWedgedPage` L2861, `syncHint` L2845
+  - chamado por: `channelInfo` L3346, `checkNumbers` L3282, `createChannel` L3328, `createGroup` L3175, `fetchChatHistory` L2930, `followChannel` L3359, `getGroupChat` L3032, `listChats` L2910, `listGroups` L3013, `prepareForward` L2002, `profilePicture` L3293, `removeContact` L3323, `saveContact` L3312, `sendReaction` L1989, `setBlock` L3304, `setChatFlag` L2985, `syncAddressBook` L2709, `unfollowChannel` L3363
+- `assertPageResponsive(probeTimeoutMs)` · L2818 · private · async
+  - chama: `isPageCrashError` L159, `raceStoreOp` L370, `healWedgedPage` L2861, `syncHint` L2845
+  - chamado por: `forwardTo` L2039, `prepareForward` L2002, `sendLocation` L1865, `sendMediaQueued` L1791, `sendPoll` L1899, `sendText` L1742, `withStoreReady` L2770
+- `syncHint()` · L2845 · private
+  - chamado por: `assertPageResponsive` L2818, `syncWatchdogTick` L667, `withStoreReady` L2770
+- `lastHealAt` · L2857 · private · campo
+- `healing` · L2858 · private · campo
+- `HEAL_COOLDOWN_MS` · L2859 · private · static · campo
+- `healWedgedPage()` · L2861 · private · async
   - chama: `closeAnonProxy` L1476, `destroyWithTimeout` L1494, `serialize` L471, `setStatus` L490
-  - chamado por: `assertPageResponsive` L2817, `handleIncomingMedia` L2285, `syncWatchdogTick` L667, `withStoreReady` L2769
-- `listChats(limit)` · L2908 · async
+  - chamado por: `assertPageResponsive` L2818, `handleIncomingMedia` L2285, `syncWatchdogTick` L667, `withStoreReady` L2770
+- `listChats(limit)` · L2910 · async
   - implementa: `IEngine.listChats` (engine.port.ts:388)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `fetchChatHistory(chatJid, limit)` · L2928 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `fetchChatHistory(chatJid, limit)` · L2930 · async
   - implementa: `IEngine.fetchChatHistory` (engine.port.ts:389)
-  - chama: `req` L2752, `toChatId` L2747, `toHistoryMessage` L2946, `withStoreReady` L2769
-- `toHistoryMessage(msg)` · L2946 · private · async
-  - chama: `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsGroupSender` (wwebjs-content.ts:269), `mapInboundMediaType` L220, `resolveNumberJid` L2500
-  - chamado por: `fetchChatHistory` L2928
-- `setChatFlag(chatJid, flag, enabled)` · L2983 · async
+  - chama: `req` L2753, `toChatId` L2748, `toHistoryMessage` L2948, `withStoreReady` L2770
+- `toHistoryMessage(msg)` · L2948 · private · async
+  - chama: `describeWwebjsMessage` (wwebjs-content.ts:78), `wwebjsGroupSender` (wwebjs-content.ts:270), `mapInboundMediaType` L220, `resolveNumberJid` L2501
+  - chamado por: `fetchChatHistory` L2930
+- `setChatFlag(chatJid, flag, enabled)` · L2985 · async
   - implementa: `IEngine.setChatFlag` (engine.port.ts:393)
-  - chama: `req` L2752, `toChatId` L2747, `withStoreReady` L2769
-- `listGroups()` · L3011 · async
+  - chama: `req` L2753, `toChatId` L2748, `withStoreReady` L2770
+- `listGroups()` · L3013 · async
   - implementa: `IEngine.listGroups` (engine.port.ts:396)
-  - chama: `groupFlags` L239, `req` L2752, `withStoreReady` L2769
-- `getGroupChat(jid)` · L3030 · private · async
-  - chama: `req` L2752, `toGroupId` L3169, `withStoreReady` L2769
-  - chamado por: `groupInfo` L3039, `groupInviteCode` L3213, `groupMembershipAction` L3243, `groupMembershipRequests` L3225, `groupRevokeInvite` L3217, `leaveGroup` L3201, `setGroupDescription` L3209, `setGroupPhoto` L3269, `setGroupSetting` L3258, `setGroupSubject` L3205, `updateParticipants` L3188
-- `groupInfo(jid)` · L3039 · async
+  - chama: `groupFlags` L239, `req` L2753, `withStoreReady` L2770
+- `getGroupChat(jid)` · L3032 · private · async
+  - chama: `req` L2753, `toGroupId` L3171, `withStoreReady` L2770
+  - chamado por: `groupInfo` L3041, `groupInviteCode` L3215, `groupMembershipAction` L3245, `groupMembershipRequests` L3227, `groupRevokeInvite` L3219, `leaveGroup` L3203, `setGroupDescription` L3211, `setGroupPhoto` L3271, `setGroupSetting` L3260, `setGroupSubject` L3207, `updateParticipants` L3190
+- `groupInfo(jid)` · L3041 · async
   - implementa: `IEngine.groupInfo` (engine.port.ts:397)
-  - chama: `groupFlags` L239, `getGroupChat` L3030, `resolveParticipantsBatch` L3067
-  - chamado por: `createGroup` L3173
-- `LID_BATCH` · L3056 · private · static · campo
-- `resolveParticipantsBatch(list)` · L3067 · private · async
-  - chama: `resolvePendingLids` L3137
-  - chamado por: `groupInfo` L3039
-- `resolvePendingLids(rows)` · L3137 · private · async
-  - chama: `cacheLidPn` L2521, `req` L2752, `resolveLidToPhone` L2532
-  - chamado por: `resolveParticipantsBatch` L3067
-- `toGroupId(jid)` · L3169 · private
-  - chamado por: `getGroupChat` L3030
-- `createGroup(subject, participants)` · L3173 · async
+  - chama: `groupFlags` L239, `getGroupChat` L3032, `resolveParticipantsBatch` L3069
+  - chamado por: `createGroup` L3175
+- `LID_BATCH` · L3058 · private · static · campo
+- `resolveParticipantsBatch(list)` · L3069 · private · async
+  - chama: `resolvePendingLids` L3139
+  - chamado por: `groupInfo` L3041
+- `resolvePendingLids(rows)` · L3139 · private · async
+  - chama: `cacheLidPn` L2522, `req` L2753, `resolveLidToPhone` L2533
+  - chamado por: `resolveParticipantsBatch` L3069
+- `toGroupId(jid)` · L3171 · private
+  - chamado por: `getGroupChat` L3032
+- `createGroup(subject, participants)` · L3175 · async
   - implementa: `IEngine.createGroup` (engine.port.ts:398)
-  - chama: `groupInfo` L3039, `req` L2752, `toChatId` L2747, `withStoreReady` L2769
-- `updateParticipants(jid, action, participants)` · L3188 · async
+  - chama: `groupInfo` L3041, `req` L2753, `toChatId` L2748, `withStoreReady` L2770
+- `updateParticipants(jid, action, participants)` · L3190 · async
   - implementa: `IEngine.updateParticipants` (engine.port.ts:399)
-  - chama: `getGroupChat` L3030, `toChatId` L2747
-- `leaveGroup(jid)` · L3201 · async
+  - chama: `getGroupChat` L3032, `toChatId` L2748
+- `leaveGroup(jid)` · L3203 · async
   - implementa: `IEngine.leaveGroup` (engine.port.ts:404)
-  - chama: `getGroupChat` L3030
-- `setGroupSubject(jid, subject)` · L3205 · async
+  - chama: `getGroupChat` L3032
+- `setGroupSubject(jid, subject)` · L3207 · async
   - implementa: `IEngine.setGroupSubject` (engine.port.ts:405)
-  - chama: `getGroupChat` L3030
-- `setGroupDescription(jid, description)` · L3209 · async
+  - chama: `getGroupChat` L3032
+- `setGroupDescription(jid, description)` · L3211 · async
   - implementa: `IEngine.setGroupDescription` (engine.port.ts:406)
-  - chama: `getGroupChat` L3030
-- `groupInviteCode(jid)` · L3213 · async
+  - chama: `getGroupChat` L3032
+- `groupInviteCode(jid)` · L3215 · async
   - implementa: `IEngine.groupInviteCode` (engine.port.ts:407)
-  - chama: `getGroupChat` L3030
-- `groupRevokeInvite(jid)` · L3217 · async
+  - chama: `getGroupChat` L3032
+- `groupRevokeInvite(jid)` · L3219 · async
   - implementa: `IEngine.groupRevokeInvite` (engine.port.ts:408)
-  - chama: `getGroupChat` L3030
-- `groupMembershipRequests(jid)` · L3225 · async
+  - chama: `getGroupChat` L3032
+- `groupMembershipRequests(jid)` · L3227 · async
   - implementa: `IEngine.groupMembershipRequests` (engine.port.ts:411)
-  - chama: `getGroupChat` L3030
-- `groupMembershipAction(jid, action, participants)` · L3243 · async
+  - chama: `getGroupChat` L3032
+- `groupMembershipAction(jid, action, participants)` · L3245 · async
   - implementa: `IEngine.groupMembershipAction` (engine.port.ts:412)
-  - chama: `getGroupChat` L3030, `toChatId` L2747
-- `setGroupSetting(jid, setting, enabled)` · L3258 · async
+  - chama: `getGroupChat` L3032, `toChatId` L2748
+- `setGroupSetting(jid, setting, enabled)` · L3260 · async
   - implementa: `IEngine.setGroupSetting` (engine.port.ts:418)
-  - chama: `getGroupChat` L3030
-- `setGroupPhoto(jid, image, mimetype)` · L3269 · async
+  - chama: `getGroupChat` L3032
+- `setGroupPhoto(jid, image, mimetype)` · L3271 · async
   - implementa: `IEngine.setGroupPhoto` (engine.port.ts:424)
-  - chama: `getGroupChat` L3030
-- `checkNumbers(numbers)` · L3280 · async
+  - chama: `getGroupChat` L3032
+- `checkNumbers(numbers)` · L3282 · async
   - implementa: `IEngine.checkNumbers` (engine.port.ts:427)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `profilePicture(jid)` · L3291 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `profilePicture(jid)` · L3293 · async
   - implementa: `IEngine.profilePicture` (engine.port.ts:428)
-  - chama: `req` L2752, `toChatId` L2747, `withStoreReady` L2769
-- `setBlock(jid, action)` · L3302 · async
+  - chama: `req` L2753, `toChatId` L2748, `withStoreReady` L2770
+- `setBlock(jid, action)` · L3304 · async
   - implementa: `IEngine.setBlock` (engine.port.ts:429)
-  - chama: `req` L2752, `toChatId` L2747, `withStoreReady` L2769
-- `saveContact(jid, input)` · L3310 · async
+  - chama: `req` L2753, `toChatId` L2748, `withStoreReady` L2770
+- `saveContact(jid, input)` · L3312 · async
   - implementa: `IEngine.saveContact` (engine.port.ts:431)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `removeContact(jid)` · L3321 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `removeContact(jid)` · L3323 · async
   - implementa: `IEngine.removeContact` (engine.port.ts:433)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `createChannel(name, description)` · L3326 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `createChannel(name, description)` · L3328 · async
   - implementa: `IEngine.createChannel` (engine.port.ts:436)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `channelInfo(jid)` · L3344 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `channelInfo(jid)` · L3346 · async
   - implementa: `IEngine.channelInfo` (engine.port.ts:437)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `followChannel(jid)` · L3357 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `followChannel(jid)` · L3359 · async
   - implementa: `IEngine.followChannel` (engine.port.ts:438)
-  - chama: `req` L2752, `withStoreReady` L2769
-- `unfollowChannel(jid)` · L3361 · async
+  - chama: `req` L2753, `withStoreReady` L2770
+- `unfollowChannel(jid)` · L3363 · async
   - implementa: `IEngine.unfollowChannel` (engine.port.ts:439)
-  - chama: `req` L2752, `withStoreReady` L2769
+  - chama: `req` L2753, `withStoreReady` L2770
 
 **Funções e constantes de topo**
 - `WEB_CACHE_DIR` = `join(resolve(AUTH_PATH), '.webcache')` · L155
 - `isPageCrashError(message)` · L159
-  - chamado por: `assertPageResponsive` L2817, `handleIncomingMedia` L2285, `syncWatchdogTick` L667, `withStoreReady` L2769
+  - chamado por: `assertPageResponsive` L2818, `handleIncomingMedia` L2285, `syncWatchdogTick` L667, `withStoreReady` L2770
 - `WWEBJS_MEDIA_DOWNLOAD_MAX_BYTES` = `Number(process.env.WWEBJS_MEDIA_DOWNLOAD_MAX_BYTES) || 24 * 1024 * 10…` · L167
   - env: `WWEBJS_MEDIA_DOWNLOAD_MAX_BYTES`
 - `WWEBJS_AUTO_DOWNLOAD_GROUP_MEDIA` = `/^(true|1|yes|on)$/i.test( process.env.WWEBJS_AUTO_DOWNLOAD_GROUP_MED…` · L172
@@ -2368,9 +2372,9 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
 - `extOf(mimetype, fileName)` · L205
   - chamado por: `handleIncomingMedia` L2285, `sendMediaQueued` L1791
 - `mapInboundMediaType(t)` · L220
-  - chamado por: `handleIncomingMedia` L2285, `onMessageCreate` L2201, `toHistoryMessage` L2946
+  - chamado por: `handleIncomingMedia` L2285, `onMessageCreate` L2201, `toHistoryMessage` L2948
 - `groupFlags(g)` · L239
-  - chamado por: `groupInfo` L3039, `listGroups` L3011
+  - chamado por: `groupInfo` L3041, `listGroups` L3013
 - `buildAuthProxyUrl(server, username, password)` · L254
   - chamado por: `doStart` L775
 - `authDirOf(sessionId)` · L268
@@ -2382,7 +2386,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - env: `WWEBJS_INIT_TIMEOUT_MS`
 - `CLEAN_SHUTDOWN_MARKER` = `'.gateway-clean-shutdown'` · L364
 - `raceStoreOp(op, ms, timeoutMsg)` · L370 · async
-  - chamado por: `assertPageResponsive` L2817, `doLogout` L1665, `doStart` L775, `handleDisconnect` L1387, `syncWatchdogTick` L667, `withStoreReady` L2769
+  - chamado por: `assertPageResponsive` L2818, `doLogout` L1665, `doStart` L775, `handleDisconnect` L1387, `syncWatchdogTick` L667, `withStoreReady` L2770
 
 **Tipos**
 - interface `BuildCatalogEntry` L347 · 3 propriedade(s)
@@ -2523,7 +2527,7 @@ Legenda: `L` = linha · **chama**/**chamado por** = chamadas resolvidas pelo typ
   - chamado por: `withLidFallback` L51
 - `withLidFallback(pnJid, op, deps)` · L51 · async
   - chama: `canRetryViaLid` L23, `isNoLidForUserError` L17
-  - chamado por: `WWebJSEngine.withLidFallback` (wwebjs.engine.ts:2584)
+  - chamado por: `WWebJSEngine.withLidFallback` (wwebjs.engine.ts:2585)
 - `pageResolvePnToLid(pnJid)` · L92
 
 **Tipos**

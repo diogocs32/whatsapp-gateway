@@ -10,9 +10,10 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 > plugável** (Baileys **ou** whatsapp-web.js por sessão). **Próxima: F9 — IAM completo + licença +
 > deploy.** (F7.3 — sharding multi-processo — adiada para quando o volume exigir.)
 >
-> **Manutenção recente:** engine migrada para **Baileys 7.0.0-rc13** — corrige o bug de **LID
-> multi-device** (mensagens enviadas pelo aparelho que apareciam como "Aguardando mensagem" no
-> destinatário). Detalhes em [`docs/agent-whatzapp_api.md`](./docs/agent-whatzapp_api.md).
+> **Manutenção recente (30/11/2026):** atualização geral de versões (D-054): Baileys 7.0.0-rc14 e
+> whatsapp-web.js 1.34.8, com patches, Node 26.13.1 e o resto nas linhas estáveis mais novas.
+> Detalhes no [CHANGELOG](./CHANGELOG.md). A migração para o Baileys 7 (21/06, bug de **LID
+> multi-device**) está em [`docs/agent-whatzapp_api.md`](./docs/agent-whatzapp_api.md).
 
 ---
 
@@ -35,25 +36,25 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 
 ## Stack (versões confirmadas)
 
-| Camada     | Versão                                                                           |
-| ---------- | -------------------------------------------------------------------------------- |
-| Runtime    | Node **26.3.1**                                                                  |
-| Backend    | NestJS **11** (adapter Fastify **5**)                                            |
-| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc13**                                           |
-| Config/JWT | `@nestjs/config` **4** · `@nestjs/jwt` **11**                                    |
-| ORM        | **Prisma 7.8** (generator `prisma-client` + driver adapter `@prisma/adapter-pg`) |
-| DB / Cache | PostgreSQL **18** · Redis **7** (`ioredis` 5) · filas **BullMQ**                 |
-| Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                                |
-| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **7**                  |
+| Camada     | Versão                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Runtime    | Node **26.13.1** (imagens e CI; mínimo 22.22)                                                                     |
+| Backend    | NestJS **12.6** (adapter Fastify **5.12**; CLI 11, TypeScript 5.9.3)                                              |
+| WhatsApp   | **@whiskeysockets/baileys 7.0.0-rc14** (principal) · **whatsapp-web.js 1.34.8** — as duas com patch em `patches/` |
+| Config/JWT | `@nestjs/config` **12** · `@nestjs/jwt` **12**                                                                    |
+| ORM        | **Prisma 7.10** (generator `prisma-client` + driver adapter `@prisma/adapter-pg`)                                 |
+| DB / Cache | PostgreSQL **18** · Redis **7** (`ioredis` 5) · filas **BullMQ 6**                                                |
+| Mídia      | MinIO / S3 (`@aws-sdk/client-s3`)                                                                                 |
+| Frontend   | React **19** · Vite **8** · Tailwind **4** · react-router **8**                                                   |
 
 ---
 
 ## Pré-requisitos
 
-- **Node 26.10.0 / npm 11.19.1** (versões do CI e das imagens; mínimo técnico Node ≥ 22.12). No WSL, via nvm:
+- **Node 26.13.1 / npm 11.20.0** (versões do CI e das imagens; mínimo técnico Node ≥ 22.22). No WSL, via nvm:
   ```bash
-  nvm install 26.10.0 && nvm alias default 26.10.0 && nvm use 26.10.0
-  node -v   # v26.10.0
+  nvm install 26.13.1 && nvm alias default 26.13.1 && nvm use 26.13.1
+  node -v   # v26.13.1
   ```
 - **Docker** + Docker Compose (para Postgres/Redis/MinIO).
 

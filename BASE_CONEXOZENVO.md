@@ -33,15 +33,16 @@ Detecte o cenário e execute o modo correspondente do R18:
 ## STACK REAL — NÃO SUGERIR ALTERNATIVAS
 
 - Monorepo npm workspaces: `apps/gateway` · `apps/dashboard` · `packages/contracts`
-- Backend: NestJS 12 (runtime; CLI 11) + Fastify 5 · Node >=22 (dev em Node 26/WSL) · TypeScript
+- Backend: NestJS 12 (runtime; CLI 11) + Fastify 5 · Node >=22.22 (dev em Node 26/WSL) · TypeScript
   com OVERRIDE fixo **5.9.3** (TS 6 transitivo QUEBRA o `nest build` — não subir)
 - ORM: Prisma 7 (`@prisma/adapter-pg`, client em `src/generated`) · PostgreSQL 18
 - Filas/eventos: BullMQ 6 + Redis (ioredis 5) · EventBus próprio no shared-kernel
   · fan-out multi-réplica via canal Redis `wa:events`
   · GOTCHA: jobId do BullMQ NÃO aceita `:` — usar `-` (24h de webhooks mudos)
-- Engines WhatsApp: Baileys 7.0.0-rc13 (principal) · whatsapp-web.js 1.34.7
-  (Store/leads) · futura META_CLOUD (API oficial — ver FEATURE DIRECIONADA)
-- Dashboard: React 19 + React Router 7 + Vite + Tailwind 4
+- Engines WhatsApp: Baileys 7.0.0-rc14 (principal) · whatsapp-web.js 1.34.8
+  (Store/leads), as duas com patch em `patches/` (D-054) · futura META_CLOUD (API oficial — ver
+  FEATURE DIRECIONADA)
+- Dashboard: React 19 + React Router 8 + Vite + Tailwind 4
 - Observabilidade: nestjs-pino (JSON em prod) · prom-client `/metrics`
   (METRICS_TOKEN) · `/health`
 - Storage: S3 (MinIO/Cloudflare R2) · Validação: zod nas bordas
