@@ -4,6 +4,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 Histórico anterior a 10/07/2026 (F1–F9 do blueprint + auditoria 07/2026) está no `git log` e em
 [docs/auditoria-2026-07.md](docs/auditoria-2026-07.md) — este arquivo passa a valer a partir da onda M0.
 
+## 2026-12-01 — Documentação de IA para agentes (pedido do dono; só docs, sem deploy)
+
+- `docs/ia/`: guia universal para agentes de IA (autenticação, rotas essenciais com `curl`,
+  webhooks e verificação HMAC, regras de `cold`/`idempotencyKey`/423/handoff, erros, receitas),
+  `llms.txt`, 11 ferramentas de function calling em `ferramentas.json` (o executor fixa o `cold`)
+  com o guia de conversão para OpenAI, Anthropic e Gemini, instalação no Hermes e uso em Claude
+  Code/Desktop, ChatGPT, n8n AI Agent e clientes MCP.
+- Skill do Hermes Agent em `integracoes/hermes/conexozenvo-whatsapp/SKILL.md` (variáveis
+  `CONEXOZENVO_API_URL`/`CONEXOZENVO_API_KEY`, chave passada ao `curl` por stdin).
+- `INTEGRACAO.md`: link para o guia de IA e omissões corrigidas contra o código (formato
+  `sha512=` da assinatura, unidades do `timestamp`, campos opcionais do webhook, campos do
+  `/health`, presença `recording`). Nenhuma rota, payload ou código mudou.
+- Pendências novas: P-118 (servidor MCP), P-119 (OpenAPI), P-120 (assinatura de webhook com
+  timestamp), P-121 (chave com escopo), P-122 (`presence`/`read` com 500).
+  [Checkpoint](docs/sessions/DONE-2026-12-01-0221-docs-ia-agentes.md).
+
 ## 2026-11-30 — E31: atualização geral de versões (pedido do dono, D-054; sem deploy)
 
 - **Engines:** Baileys continua 7.0.0-rc14 (a `latest` publicada) e o patch ganhou o backport do
