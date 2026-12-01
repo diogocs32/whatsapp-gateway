@@ -70,7 +70,7 @@ Fontes: [wwebjs #3969](https://github.com/pedroslopez/whatsapp-web.js/issues/396
 ### 2.1 Baileys — ✅ instalado (principal) · peça
 
 - Biblioteca Node TS, fala o protocolo WhatsApp multidevice por **WebSocket** (sem browser).
-  `@whiskeysockets/baileys@7.0.0-rc13`. LID nativo. Leve e rápido; API de baixo nível, não-oficial.
+  `@whiskeysockets/baileys@7.0.0-rc14` com patch em `patches/` (D-054; era rc13 em 21/06). LID nativo. Leve e rápido; API de baixo nível, não-oficial.
 - No projeto: `infrastructure/baileys/baileys.engine.ts`.
 
 ### 2.2 whatsapp-web.js (WWEBJS) — ✅ instalado · peça
@@ -185,8 +185,9 @@ gateway (gateway-dentro-de-gateway), e o multi-sessão deles costuma ser pago. U
 
 ## 5. Estado atual do WWEBJS neste projeto (2026-06-21)
 
-**Versões (as mais recentes):** `whatsapp-web.js@1.34.7` (= última no npm) ·
-`@whiskeysockets/baileys@7.0.0-rc13` (= tag `latest`).
+**Versões (conferido em 01/12/2026 com `npm view <pacote> dist-tags`):** `whatsapp-web.js@1.34.8`
+(= `latest` do npm, com `patches/whatsapp-web.js+1.34.8.patch`) · `@whiskeysockets/baileys@7.0.0-rc14`
+(= tag `latest`, com patch). Em 21/06 eram 1.34.7 e rc13; a troca está na D-054.
 
 - **Enviadas pelo painel:** emitidas no próprio `sendText`/`sendMedia` com o **telefone digitado**
   (`<num>@c.us`) → aparecem no inbox por número.

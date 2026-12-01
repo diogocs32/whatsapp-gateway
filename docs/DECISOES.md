@@ -1202,6 +1202,11 @@ forward.service.ts` (o `sendWithIntent` é do controller e `sessions` não pode 
      reproduzido num repo mínimo, onde o mesmo override funciona sem workspace. A guarda
      `verificar-deps-runtime.cjs` passa a exigir middie >= 9.3.10 no node_modules final. Pendência:
      P-112.
+  6. **`find-my-way` 9.10.2** em cópia única, com um segundo override escopado
+     (`{"@prisma/dev": {"find-my-way": "9.10.2"}}`). O `@prisma/dev` pina 9.7.0 exato, afetado pelo
+     GHSA-fcj7-c534-vj7f (`>= 6.0.0, <= 9.10.0`). Ele só roda no `prisma dev`, mas fechar o advisory
+     custa uma linha. A remoção fica na P-112: sai quando o Prisma trouxer um `@prisma/dev` com
+     find-my-way >= 9.10.1.
 - **Mantido pelas regras:** TypeScript 5.9.3, `@nestjs/cli`/schematics 11, ioredis 5, zod 3, Prisma 7,
   Redis 7, bookworm. Nenhuma pré-release nova, fora a exceção do Baileys. Os adiados com motivo e
   gatilho estão em P-113 a P-116.

@@ -10,9 +10,10 @@ Blueprint completo do produto: **[`PROMPT-MESTRE-WHATSAPP-GATEWAY.md`](./PROMPT-
 > plugável** (Baileys **ou** whatsapp-web.js por sessão). **Próxima: F9 — IAM completo + licença +
 > deploy.** (F7.3 — sharding multi-processo — adiada para quando o volume exigir.)
 >
-> **Manutenção recente:** engine migrada para **Baileys 7.0.0-rc13** — corrige o bug de **LID
-> multi-device** (mensagens enviadas pelo aparelho que apareciam como "Aguardando mensagem" no
-> destinatário). Detalhes em [`docs/agent-whatzapp_api.md`](./docs/agent-whatzapp_api.md).
+> **Manutenção recente (30/11/2026):** atualização geral de versões (D-054): Baileys 7.0.0-rc14 e
+> whatsapp-web.js 1.34.8, com patches, Node 26.13.1 e o resto nas linhas estáveis mais novas.
+> Detalhes no [CHANGELOG](./CHANGELOG.md). A migração para o Baileys 7 (21/06, bug de **LID
+> multi-device**) está em [`docs/agent-whatzapp_api.md`](./docs/agent-whatzapp_api.md).
 
 ---
 

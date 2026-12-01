@@ -23,13 +23,15 @@
   `whatsapp-web.js+1.34.8.patch`, sem `getMsgKeyId`, e a guarda procura `getChats ignorou chats`/
   `skip group metadata`. O patch do Baileys rc14 ganhou o `PLACEHOLDER_MEDIA_HOST` (#2900). (3) O
   `@fastify/middie` 9.3.10 vem de um override com a entrada do lock editada à mão, porque o npm 11
-  ignora o override nesse caso (P-112). Não regenere o lock às cegas. O `npm ls` acusar `invalid` ali
-  é esperado, e a guarda de deps exige no mínimo a 9.3.10. (4) Node 26.13.1 nas imagens e no CI. A
+  ignora o override nesse caso (P-112). O mesmo vale para o `find-my-way` 9.10.2 do `@prisma/dev`
+  (segundo override). Não regenere o lock às cegas. O `npm ls` acusar `invalid` nas duas entradas é
+  esperado, e a guarda de deps exige no mínimo a 9.3.10. (4) Node 26.13.1 nas imagens e no CI. A
   branch A5 (`feature/adocao-a5-deploy`) tem `ci.yml` com os pins antigos (checkout v5.1.0,
   setup-node v5.0.0, node 26.10.0), que precisam ser refeitos no merge. (5) O `docker-compose.yml`
   fixa postgres 18.7 e redis 7.4.12 por digest: o próximo `npm run infra:up` RECRIA os containers de
-  dev compartilhados (mesmos volumes). (6) IDs usados: D-054, P-112 a P-116. Continuam reservados
-  para a A5: E29, D-052, P-109 e B-008.
+  dev compartilhados (mesmos volumes). (6) IDs usados: E31 (roteiro), D-054, P-112 a P-117.
+  Continuam reservados para a A5: E29, D-052, P-109 e B-008. (7) Próxima rodada de versões: seguir a
+  skill `.claude/skills/atualizar-dependencias/SKILL.md`.
 
 - **07/11 · e30b-ordenar-sessoes (P-111; sem deploy):** a tabela de Sessões agora ordena NO PAINEL
   por `lib/session-sort.ts` (`?ordem=&direcao=`, aplicada depois do filtro P-089; `visible =
@@ -354,7 +356,7 @@ true }`; quem criar leitura nova de `wa_messages` não traga o `raw` à toa; (3)
 
 | ID                                            | Período     | Entregue                                                                                                                                                                                                                                                                                                                                                                                | Branch/PR                                                                             |
 | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 2026-11-30-2136-atualizacao-geral             | 30/11–01/12 | **Atualização geral de versões (pedido do dono, D-054), sem deploy:** engines no mais novo publicado (Baileys rc14 + backport #2900; wwebjs 1.34.8 do registry com patch reduzido); Nest 12.6.3/Fastify 5.12.8/middie 9.3.10 (P-112), Prisma 7.10.1, BullMQ 6.7.10, RR8, Node 26.13.1. Advisories de lockfile/runtime 52 → 0; adiados em P-113 a P-116; skill `atualizar-dependencias`. | feature/atualizacao-geral-2026-11 (sem push/PR; aguarda o dono)                       |
+| 2026-11-30-2136-atualizacao-geral             | 30/11–01/12 | **E31 — atualização geral de versões (pedido do dono, D-054), sem deploy:** engines no último publicado (Baileys rc14 + backport #2900; wwebjs 1.34.8 do registry com patch reduzido); Nest 12.6.3/Fastify 5.12.8/middie 9.3.10 (P-112), Prisma 7.10.1, BullMQ 6.7.10, RR8, Node 26.13.1. Advisories lockfile/runtime 52 → 0; adiados em P-112 a P-117; skill `atualizar-dependencias`. | feature/atualizacao-geral-2026-11 (sem push/PR; aguarda o dono)                       |
 | 2026-11-07-0741-e30b-ordenar-sessoes          | 07/11       | **E30b/P-111, pedido do dono, sem deploy:** ordenar a tabela de Sessões clicando no cabeçalho (Nome/Status/Número/Engine; ↑ → ↓ → original; pt-BR numérico; "—" no fim; na URL junto do filtro). Só painel, nenhuma rota nova.                                                                                                                                                          | feature/onda9-e30b-ordenar-sessoes (PR #48; merge pelo dono)                          |
 | 2026-11-07-0640-e30-renomear-sessao           | 07/11       | **E30/P-110 (D-053), pedido do dono, sem deploy:** renomear sessão pelo painel sem excluir e recriar — `PATCH /api/sessions/{sessao}` aditivo (ADMIN, 409 se já existe, sem reiniciar) + ✎/editor inline na coluna Nome; o filtro pedido junto já existia (E27/P-089) e só espera deploy.                                                                                               | feature/onda9-e30-renomear-sessao (PR/CI/merge ao fim)                                |
 | 2026-10-11-0835-e28-proxies-lote-uso          | 11/10       | **E28/P-107 (D-051), pedido do dono, sem deploy:** excluir proxies em lote com uma confirmação; seletores verde/vermelho com nº de sessões na sessão existente e na criação; compartilhar só por escolha.                                                                                                                                                                               | feature/onda9-e28-proxies-lote-uso (PR/CI/merge ao fim)                               |

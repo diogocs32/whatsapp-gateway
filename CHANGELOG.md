@@ -4,14 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 Histórico anterior a 10/07/2026 (F1–F9 do blueprint + auditoria 07/2026) está no `git log` e em
 [docs/auditoria-2026-07.md](docs/auditoria-2026-07.md) — este arquivo passa a valer a partir da onda M0.
 
-## 2026-11-30 — Atualização geral de versões (pedido do dono, D-054; sem deploy)
+## 2026-11-30 — E31: atualização geral de versões (pedido do dono, D-054; sem deploy)
 
 - **Engines:** Baileys continua 7.0.0-rc14 (a `latest` publicada) e o patch ganhou o backport do
   PR #2900: mídia com URL no host placeholder `a.whatsapp.net` volta a baixar. whatsapp-web.js sai
   do tarball do commit `1780711` para a 1.34.8 do npm, com patch menor, porque 3 correções agora vêm
   do upstream.
-- **Gateway:** Nest 12.6.3, Fastify 5.12.8, `@fastify/middie` 9.3.10 (override, P-112), undici
-  8.12.4, Prisma 7.10.1, BullMQ 6.7.10, AWS SDK 3.1181.0, proxy-chain 3.0.3, dotenv 18. Nenhuma rota,
+- **Gateway:** Nest 12.6.3, Fastify 5.12.8, `@fastify/middie` 9.3.10 e `find-my-way` 9.10.2 (os
+  dois por override, P-112), undici 8.12.4, Prisma 7.10.1, BullMQ 6.7.10, AWS SDK 3.1181.0, proxy-chain 3.0.3, dotenv 18. Nenhuma rota,
   payload, migration ou env mudou.
 - **Painel e tooling:** React 19.3.1, React Router 8.5.3 (`react-router-dom` saiu), Vite 8.4.0,
   Tailwind 4.3.5, Vitest 5.1.2, ESLint 10.16, Prettier 3.10.1. O mínimo de Node passa a 22.22.
@@ -20,6 +20,9 @@ Histórico anterior a 10/07/2026 (F1–F9 do blueprint + auditoria 07/2026) est�
 - **Segurança:** advisories de lockfile/runtime 52 → 0 (as 2 críticas do middie incluídas) e npm
   audit 44 → 20. O residual sem correção dentro das regras está em P-113 (zod 3) e P-114 (cadeia do
   puppeteer, effect, glob). Adiados com motivo: P-115 (build do WA Web) e P-116 (majors e infra).
+  O workflow de advisories continua vermelho só pelas 75 pendências de Dokploy/Traefik (B-007).
+- **Provas:** duas verificações independentes do zero; a segunda subiu a imagem do gateway contra
+  um banco descartável (/health, 401, 201, 429). Acompanhamentos menores em P-117.
 - Skill `.claude/skills/atualizar-dependencias` com o roteiro da próxima rodada. TypeScript fica em
   5.9.3 e a CLI do Nest na 11. Deploy manual dos dois apps, gateway antes do painel.
   [Checkpoint](docs/sessions/DONE-2026-11-30-2136-atualizacao-geral.md).
