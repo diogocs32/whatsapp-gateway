@@ -22,7 +22,7 @@ import {
 import { LicenseService } from '../../iam/application/license.service';
 import { ProxyService } from '../../proxies/application/proxy.service';
 import { ApiKeyAuthGuard } from '../../iam/interface/api-key-auth.guard';
-import { MinRole } from '../../iam/interface/roles.decorator';
+import { MinRole, RequiresScope } from '../../iam/interface/roles.decorator';
 import { RolesGuard } from '../../iam/interface/roles.guard';
 import { ConnectLinkService } from '../application/connect-link.service';
 import { SessionConfigService } from '../application/session-config.service';
@@ -170,6 +170,7 @@ export class SessionsController {
   }
 
   // G7: lista enriquecida com o estado guard-rail; ?state=ativa,aquecimento filtra por estado.
+  @RequiresScope('sessoes:ler')
   @Get()
   async list(@Query('state') state?: string) {
     const sessions = await this.repo.list();
@@ -190,6 +191,7 @@ export class SessionsController {
     return dtos;
   }
 
+  @RequiresScope('sessoes:ler')
   @Get(':id')
   async get(@Param('id', SessionRefPipe) id: string) {
     return toDto(await this.ensure(id));
@@ -230,6 +232,7 @@ export class SessionsController {
   }
 
   // G7 — saúde da sessão (estado guard-rail + reply-rate + sinais). G8 preenche cap_base/cap_atual.
+  @RequiresScope('saude:ler')
   @Get(':id/health')
   async health(@Param('id', SessionRefPipe) id: string) {
     const h = await this.guardrail.health(id);
@@ -239,6 +242,7 @@ export class SessionsController {
   }
 
   // G8 — config de envio da sessão (cap_atual é derivado do estado guard-rail).
+  @RequiresScope('sessoes:ler')
   @Get(':id/config')
   async getConfig(@Param('id', SessionRefPipe) id: string) {
     const cfg = await this.sessionConfig.get(id);
@@ -263,6 +267,7 @@ export class SessionsController {
   }
 
   // G8 — presença ("digitando…", "online", etc.) no destino.
+  @RequiresScope('presenca')
   @Post(':id/presence')
   async presence(
     @Param('id', SessionRefPipe) id: string,

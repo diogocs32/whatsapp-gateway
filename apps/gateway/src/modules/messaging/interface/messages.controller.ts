@@ -34,6 +34,7 @@ import {
 import { GuardrailService } from '../../guardrail/guardrail.service';
 import { SessionQuarantinedException } from '../../guardrail/session-quarantined.exception';
 import { ApiKeyAuthGuard } from '../../iam/interface/api-key-auth.guard';
+import { RequiresScope } from '../../iam/interface/roles.decorator';
 import { RolesGuard } from '../../iam/interface/roles.guard';
 import {
   MAX_FORWARD_TARGETS,
@@ -263,6 +264,7 @@ export class MessagesController {
   }
 
   // Lista de conversas (chatJid distintos) p/ a inbox — última msg, nome/foto, ordenada por recência.
+  @RequiresScope('mensagens:ler')
   @Get('conversations')
   async conversations(
     @Param('id', SessionRefPipe) id: string,
@@ -273,6 +275,7 @@ export class MessagesController {
     return convs.map(toConversationDto);
   }
 
+  @RequiresScope('mensagens:ler')
   @Get()
   async list(
     @Param('id', SessionRefPipe) id: string,
@@ -356,6 +359,7 @@ export class MessagesController {
   // W7 — busca por termo (`q`) no texto das mensagens da sessão. `chatId` opcional restringe a uma
   // conversa. Servida do banco → funciona nas 2 engines e alcança o histórico já importado
   // (backfill). Mesmo formato do GET /messages (traz keyId + mediaUrl pré-assinada quando há mídia).
+  @RequiresScope('mensagens:ler')
   @Get('search')
   async search(
     @Param('id', SessionRefPipe) id: string,
@@ -439,6 +443,7 @@ export class MessagesController {
   // interno (ULID do GET /messages) OU o keyId do WhatsApp (o mesmo do webhook). Streaming do
   // S3 com o Content-Type original — o consumidor (n8n) não depende de o S3 ser público nem do
   // TTL da URL pré-assinada; dá para re-obter a mídia a qualquer momento enquanto ela existir.
+  @RequiresScope('mensagens:ler')
   @Get(':msgId/media')
   async downloadMedia(
     @Param('id', SessionRefPipe) id: string,
@@ -481,6 +486,7 @@ export class MessagesController {
   }
 
   // G8 — marca uma mensagem recebida como lida (read receipt). Resolve o chatJid pela WaMessage.
+  @RequiresScope('mensagens:marcar-lida')
   @Post(':msgId/read')
   async markRead(
     @Param('id', SessionRefPipe) id: string,
@@ -613,6 +619,7 @@ export class MessagesController {
     }
   }
 
+  @RequiresScope('mensagens:enviar')
   @Post('text')
   async sendText(
     @Param('id', SessionRefPipe) id: string,
@@ -642,6 +649,7 @@ export class MessagesController {
   // FST_FILES_LIMIT (413, limits.files=1 em fastify-adapter.ts) e nada sai para o WhatsApp. Com
   // o corpo todo lido, data.fields tem também os campos enviados depois do arquivo (README do
   // @fastify/multipart: ler data.fields depois de consumir o stream).
+  @RequiresScope('mensagens:enviar')
   @Post('media')
   async sendMedia(
     @Param('id', SessionRefPipe) id: string,
@@ -712,6 +720,7 @@ export class MessagesController {
   }
 
   // Envio por URL (JSON): o gateway baixa o arquivo e envia (uso programático/integrações).
+  @RequiresScope('mensagens:enviar')
   @Post('media-url')
   async sendMediaUrl(
     @Param('id', SessionRefPipe) id: string,

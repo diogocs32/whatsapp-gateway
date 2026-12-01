@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { sha512 } from '../../../shared-kernel/crypto';
 import { newId } from '../../../shared-kernel/ulid';
+import type { ApiKeyScope } from '../domain/api-key-scope';
 import {
   API_KEY_REPOSITORY,
   type ApiKeyRecord,
@@ -13,6 +14,7 @@ export interface CreatedApiKey {
   name: string;
   prefix: string;
   key: string; // texto pleno — retornado UMA ÚNICA VEZ (não é guardado)
+  scopes: string[]; // P-121: vazio = Completa (legado); senão a chave é restrita a estes escopos
 }
 
 @Injectable()
@@ -22,12 +24,23 @@ export class ApiKeyService {
   ) {}
 
   // Gera uma chave nova (prefixo "cz_" + aleatório), guarda só o SHA-512 e devolve o texto uma vez.
-  async create(name: string, scopes: string[] = []): Promise<CreatedApiKey> {
+  // `scopes` já validado e canônico (P-121: o controller resolve preset/lista pelo domínio).
+  async create(
+    name: string,
+    scopes: readonly ApiKeyScope[] = [],
+  ): Promise<CreatedApiKey> {
     const key = `cz_${randomBytes(24).toString('base64url')}`;
     const id = newId();
     const prefix = key.slice(0, 11);
-    await this.repo.create({ id, name, prefix, hash: sha512(key), scopes });
-    return { id, name, prefix, key };
+    const stored = [...scopes];
+    await this.repo.create({
+      id,
+      name,
+      prefix,
+      hash: sha512(key),
+      scopes: stored,
+    });
+    return { id, name, prefix, key, scopes: stored };
   }
 
   list(): Promise<ApiKeyRecord[]> {

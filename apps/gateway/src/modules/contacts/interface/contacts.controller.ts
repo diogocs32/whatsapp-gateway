@@ -12,6 +12,7 @@ import {
 import { z } from 'zod';
 import { ContactDirectory } from '../../../infra/directory/contact-directory.service';
 import { ApiKeyAuthGuard } from '../../iam/interface/api-key-auth.guard';
+import { RequiresScope } from '../../iam/interface/roles.decorator';
 import { RolesGuard } from '../../iam/interface/roles.guard';
 import { SessionManager } from '../../sessions/application/session-manager.service';
 import { UnsupportedEngineOperationError } from '../../sessions/application/engine.port';
@@ -57,6 +58,7 @@ export class ContactsController {
   ) {}
 
   // Diretório persistente (LID↔telefone + metadados) acumulado de todas as fontes — base p/ automações.
+  @RequiresScope('contatos:ler')
   @Get('directory')
   async listDirectory(
     @Param('id', SessionRefPipe) id: string,
@@ -87,12 +89,14 @@ export class ContactsController {
     }));
   }
 
+  @RequiresScope('contatos:verificar')
   @Get('check-quota')
   checkQuotaSnapshot(@Param('id', SessionRefPipe) id: string) {
     return this.checkQuota.snapshot(id);
   }
 
   // Verifica se números têm WhatsApp (retorna o JID canônico — corrige 9º dígito BR).
+  @RequiresScope('contatos:verificar')
   @Post('check')
   async check(@Param('id', SessionRefPipe) id: string, @Body() body: unknown) {
     const r = checkSchema.safeParse(body);
@@ -111,6 +115,7 @@ export class ContactsController {
     }
   }
 
+  @RequiresScope('contatos:ler')
   @Get(':jid/profile-picture')
   async profilePicture(
     @Param('id', SessionRefPipe) id: string,

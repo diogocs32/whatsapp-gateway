@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { ApiKeyAuthGuard } from '../iam/interface/api-key-auth.guard';
-import { MinRole } from '../iam/interface/roles.decorator';
+import { MinRole, RequiresScope } from '../iam/interface/roles.decorator';
 import { RolesGuard } from '../iam/interface/roles.guard';
 import { GuardrailService } from './guardrail.service';
 
@@ -29,6 +29,7 @@ export class GuardrailController {
 
   // G7 — limiares globais do guard-rail, tunáveis em runtime SEM redeploy (declarado antes de
   // :sessionId p/ a rota estática "config" ter prioridade sobre o param).
+  @RequiresScope('saude:ler')
   @Get('config')
   config() {
     return this.guardrail.getConfig();
