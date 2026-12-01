@@ -125,7 +125,27 @@ try {
       throw new Error(`${name} resolve outra cópia de @nestjs/core`);
     }
   }
-  console.log('[verificar-deps-runtime] Nest 12.6.x e identidade do DI OK');
+  // GHSA-4c7f-6888-3vrh (high; corrigido em @fastify/middie 9.3.10): o platform-fastify 12.6.3
+  // pina 9.3.9 exato e o npm 11 não aplica o override da raiz em dependência de workspace com lock
+  // existente — o lock foi editado à mão (P-112). Piso conferido no node_modules FINAL.
+  let middieDir = path.dirname(
+    createRequire(fromGateway.resolve('@nestjs/platform-fastify')).resolve(
+      '@fastify/middie',
+    ),
+  );
+  while (!fs.existsSync(path.join(middieDir, 'package.json'))) {
+    middieDir = path.dirname(middieDir);
+  }
+  const middie = JSON.parse(
+    fs.readFileSync(path.join(middieDir, 'package.json'), 'utf8'),
+  ).version;
+  const [maj, min, pat] = middie.split('.').map(Number);
+  if (maj !== 9 || min < 3 || (min === 3 && pat < 10)) {
+    throw new Error(`@fastify/middie@${middie}: esperado 9.x >= 9.3.10`);
+  }
+  console.log(
+    `[verificar-deps-runtime] Nest 12.6.x, identidade do DI e @fastify/middie ${middie} OK`,
+  );
 } catch (e) {
   falhas.push(`Nest runtime: ${String(e && e.message).split('\n')[0]}`);
 }

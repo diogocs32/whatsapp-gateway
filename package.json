@@ -44,6 +44,9 @@
   },
   "overrides": {
     "typescript": "5.9.3",
+    "@nestjs/platform-fastify": {
+      "@fastify/middie": "9.3.10"
+    },
     "@prisma/dev": {
       "find-my-way": "9.10.2"
     }
