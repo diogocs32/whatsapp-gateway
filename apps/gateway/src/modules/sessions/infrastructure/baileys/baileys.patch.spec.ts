@@ -1,6 +1,7 @@
 import { createCipheriv } from 'node:crypto';
 import {
   Curve,
+  downloadContentFromMessage,
   downloadEncryptedContent,
   extractDeviceJids,
   getMediaKeys,
@@ -124,5 +125,58 @@ describe('patch Baileys rc14 — stream cifrado sintético', () => {
     stream.destroy();
 
     await vi.waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+  });
+});
+
+// Backport do PR #2900 (master a5c3ee753, 13/11/2026, sem release): figurinha/áudio/imagem podem
+// chegar com `url` em a.whatsapp.net, host que não resolve; o `directPath` é válido e vai ao host
+// padrão. Sem o patch, downloadMediaMessage (chamado sem opts.host) falha com ENOTFOUND.
+describe('patch Baileys rc14 — host placeholder de mídia', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const directPath =
+    '/v/t62.15575-24/123_456_n.enc?ccb=11-4&oh=abc&oe=def&_nc_sid=5e03e0';
+
+  // Para no fetch: só interessa qual URL a lib pediria.
+  const capturarUrl = async (message: {
+    url?: string;
+    directPath?: string;
+  }) => {
+    const fetchSpy = vi.fn(async () => {
+      throw new Error('fixture: parar no fetch');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    await expect(
+      downloadContentFromMessage(
+        { mediaKey: Buffer.alloc(32, 7), ...message },
+        'sticker',
+      ),
+    ).rejects.toThrow('fixture: parar no fetch');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    return String((fetchSpy.mock.calls[0] as unknown[])[0]);
+  };
+
+  it('troca a.whatsapp.net pelo host padrão mmg.whatsapp.net', async () => {
+    await expect(
+      capturarUrl({
+        url: `https://a.whatsapp.net${directPath}&mms3=true`,
+        directPath,
+      }),
+    ).resolves.toBe(`https://mmg.whatsapp.net${directPath}`);
+  });
+
+  it('mantém o host real de mídia carregado na url', async () => {
+    await expect(
+      capturarUrl({
+        url: `https://media-cdn-1.cdn.whatsapp.net${directPath}&mms3=true`,
+        directPath,
+      }),
+    ).resolves.toBe(`https://media-cdn-1.cdn.whatsapp.net${directPath}`);
+  });
+
+  it('usa o host padrão quando não há url', async () => {
+    await expect(capturarUrl({ directPath })).resolves.toBe(
+      `https://mmg.whatsapp.net${directPath}`,
+    );
   });
 });

@@ -36,13 +36,16 @@ case "${1:-}" in
     grep -q '_appStateSyncFlight' "node_modules/whatsapp-web.js/src/Client.js" ||
       falha "patch single-flight do whatsapp-web.js NÃO aplicado"
     baileys=node_modules/@whiskeysockets/baileys/lib/Utils
-    # Um marcador por correção do patch da rc14; os três são ausentes no tarball original.
+    # Um marcador por correção do patch da rc14; os quatro são ausentes no tarball original
+    # (PLACEHOLDER_MEDIA_HOST = backport do PR #2900 da master, conferido em 30/11 no tarball do npm).
     grep -q 'return curve.verifySignature(generateSignalPubKey' "$baileys/crypto.js" ||
       falha "patch Curve.verify do Baileys NÃO aplicado"
     grep -q 'let domainType = userDomainType' "$baileys/signal.js" ||
       falha "patch hosted device do Baileys NÃO aplicado"
     grep -q 'pipeline(fetched, output' "$baileys/messages-media.js" ||
       falha "patch do stream de mídia do Baileys NÃO aplicado"
+    grep -q 'host === PLACEHOLDER_MEDIA_HOST' "$baileys/messages-media.js" ||
+      falha "patch do host placeholder de mídia (a.whatsapp.net) do Baileys NÃO aplicado"
     echo "[guardas-build] patches OK (whatsapp-web.js e Baileys rc14)"
     ;;
   dist)
