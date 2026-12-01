@@ -326,7 +326,7 @@
       "repo": "redis/redis",
       "tipo": "infra",
       "producao": null,
-      "devCi": "redis:7-alpine (docker-compose.yml:29)",
+      "devCi": "redis:7.4.12-alpine (docker-compose.yml:31)",
       "reconhecidoEm": "2026-09-25T16:21:13Z",
       "motivoReconhecimento": "Versão do Redis de produção desconhecida até a B-007 (`INFO server`). GHSA-c8h9/-93m2 (05/05) seguem sem versão corrigida publicada no advisory ('TBD')."
     },
@@ -342,7 +342,7 @@
       "repo": "pgsty/silo",
       "tipo": "infra",
       "producao": null,
-      "devCi": "pgsty/minio:RELEASE.2026-08-04T00-00-00Z (docker-compose.yml:48) · pgsty/mc:RELEASE.2026-09-16T00-00-00Z (ci.yml)",
+      "devCi": "pgsty/minio:RELEASE.2026-08-04T00-00-00Z (docker-compose.yml:50) · pgsty/mc:RELEASE.2026-09-16T00-00-00Z (ci.yml)",
       "nota": "pgsty/minio redireciona para pgsty/silo; o fork publica correções nas release notes, não em advisories (0 em 25/09)"
     }
   ],
