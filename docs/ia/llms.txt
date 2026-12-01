@@ -1,0 +1,21 @@
+# ConexoZenvo
+
+> Gateway de WhatsApp multi-sessão em produção (engines Baileys e whatsapp-web.js) com API REST em /api, autenticação pelo header X-Api-Key (chave cz_ criada no painel, papel ADMIN) e webhooks assinados com HMAC-SHA512. Estes documentos ensinam agentes de IA a ler conversas e responder com segurança.
+
+Regras que todo agente segue: só enviar com a sessão WORKING; idempotencyKey em todo envio; cold=false ao responder e cold=true só no primeiro contato autorizado; HTTP 423 SESSION_QUARANTINED significa parar, sem insistir; marcar como lida, mostrar "digitando" e esperar antes de responder; não responder quando um humano assumiu pelo celular (mensagem fromMe com source=phone); nada de envio em massa; nunca reiniciar sessões nem expor a chave.
+
+Base URL: configurável pela variável CONEXOZENVO_API_URL (origem, sem /api); a chave fica em CONEXOZENVO_API_KEY.
+
+## Guias para agentes
+
+- [Guia universal](README.md): o que é, autenticação, rotas essenciais com curl, webhooks e verificação HMAC, regras, erros, o que nunca fazer e receitas
+- [Ferramentas (JSON)](ferramentas.json): 11 ferramentas de function calling com JSON Schema e a rota real de cada uma
+- [Ferramentas (como usar)](ferramentas.md): conversão para OpenAI, Anthropic e Gemini e um executor mínimo
+- [Hermes Agent](hermes.md): instalar, guardar a chave e testar a skill conexozenvo-whatsapp
+- [Skill do Hermes](../../integracoes/hermes/conexozenvo-whatsapp/SKILL.md): instruções que o agente carrega, também usáveis como skill do Claude Code
+- [Outros agentes](outros-agentes.md): Claude Code e Desktop, ChatGPT, n8n AI Agent e clientes MCP
+
+## Contrato completo
+
+- [INTEGRACAO.md](../INTEGRACAO.md): contrato da API para integradores (envio, webhooks, guard-rail, campanhas, grupos, contatos, caixa única)
+- [PENDENCIAS.md](../PENDENCIAS.md): o que ainda não existe (servidor MCP P-118, especificação OpenAPI P-119)

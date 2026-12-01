@@ -1,0 +1,444 @@
+{
+  "formato": "conexozenvo-ferramentas/1",
+  "descricao": "Ferramentas de function calling para agentes de IA operarem o gateway ConexoZenvo. Cada item tem name, description e input_schema (JSON Schema) e um bloco http que diz a rota real: method, path (com {parametros} do caminho), path_params, query_params, body_params e body_fixed (campos que o executor SEMPRE envia e o modelo nunca escolhe). O executor monta a URL como CONEXOZENVO_API_URL + path e envia o header X-Api-Key com CONEXOZENVO_API_KEY. Regras e erros: docs/ia/README.md. Como converter para OpenAI, Anthropic e Gemini: docs/ia/ferramentas.md.",
+  "conferido_em": "2026-12-01",
+  "base_codigo": "origin/main b2f7ebc",
+  "autenticacao": {
+    "header": "X-Api-Key",
+    "variavel_chave": "CONEXOZENVO_API_KEY",
+    "variavel_url": "CONEXOZENVO_API_URL"
+  },
+  "ferramentas": [
+    {
+      "name": "conexozenvo_listar_sessoes",
+      "description": "Lista as sessões (números de WhatsApp) do gateway com status de conexão e estado do guard-rail. Use antes de qualquer envio para saber qual sessão existe e se está conectada: só status WORKING envia. Cada item traz id, name, engine, status, meJid, lastError e guardrailState. Somente leitura.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "Opcional. Filtra pelo estado do guard-rail, separado por vírgula: ativa, throttled, quarentena, aquecimento, banida, pausa_manual. Ex.: \"ativa,aquecimento\"."
+          }
+        },
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "GET",
+        "path": "/api/sessions",
+        "path_params": [],
+        "query_params": ["state"],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:173"
+    },
+    {
+      "name": "conexozenvo_saude_sessao",
+      "description": "Lê a saúde de uma sessão no guard-rail: state, reply_rate, amostra, cap_atual, cooldown_ate e restriction_until. Use antes de um primeiro contato (exija state=ativa, cap_atual>0 e restriction_until=null) e para diagnosticar envios bloqueados. Somente leitura; não altera estado.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão autorizada pelo operador."
+          }
+        },
+        "required": ["sessao"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "GET",
+        "path": "/api/sessions/{sessao}/health",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:233"
+    },
+    {
+      "name": "conexozenvo_listar_conversas",
+      "description": "Lista as conversas de uma sessão, da mais recente para a mais antiga, com chatJid, nome, última mensagem (lastText, lastType, lastFromMe) e horário. Use para saber com quem a sessão falou. Somente leitura; o conteúdo vai para o modelo, então use limit pequeno.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Opcional. Quantas conversas (padrão 100). Prefira 10 a 30."
+          }
+        },
+        "required": ["sessao"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "GET",
+        "path": "/api/sessions/{sessao}/messages/conversations",
+        "path_params": ["sessao"],
+        "query_params": ["limit"],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:266"
+    },
+    {
+      "name": "conexozenvo_listar_mensagens",
+      "description": "Lê as mensagens mais recentes de uma conversa, em ordem cronológica. Cada mensagem traz keyId, fromMe, source, type, text, status e timestamp. Use antes de responder: dá o contexto e mostra handoff (se a mensagem fromMe=true mais recente tem source=phone, um humano assumiu e você NÃO deve responder). Somente leitura.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "chatId": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 80,
+            "description": "Número com DDI e DDD (ex.: 5511999999999) ou chatJid completo (ex.: 5511999999999@s.whatsapp.net, 1203...@g.us)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Opcional. Quantas mensagens (padrão 50). Prefira 10 a 20."
+          }
+        },
+        "required": ["sessao", "chatId"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "GET",
+        "path": "/api/sessions/{sessao}/messages",
+        "path_params": ["sessao"],
+        "query_params": ["chatId", "limit"],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:276"
+    },
+    {
+      "name": "conexozenvo_verificar_numeros",
+      "description": "Verifica se números têm WhatsApp e devolve o JID canônico de cada um (corrige o 9º dígito brasileiro). Use antes de um primeiro contato. Exige a sessão conectada. Retorno: lista de {number, exists, jid}.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "numbers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 40
+            },
+            "description": "Números com DDI e DDD, sem +. De 1 a 50 por chamada."
+          }
+        },
+        "required": ["sessao", "numbers"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/contacts/check",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": ["numbers"],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:96"
+    },
+    {
+      "name": "conexozenvo_buscar_contato",
+      "description": "Procura no diretório de contatos acumulado pelo gateway (nome salvo, pushName, telefone, JID e LID). Use para achar o número de alguém pelo nome antes de abrir a conversa. Somente leitura; não é a agenda do celular.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "search": {
+            "type": "string",
+            "description": "Opcional. Trecho de nome ou número a procurar."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Opcional. Máximo de contatos (padrão 1000). Prefira 10 a 20."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Opcional. Paginação (padrão 0)."
+          }
+        },
+        "required": ["sessao"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "GET",
+        "path": "/api/sessions/{sessao}/contacts/directory",
+        "path_params": ["sessao"],
+        "query_params": ["search", "limit", "offset"],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/contacts/interface/contacts.controller.ts:60"
+    },
+    {
+      "name": "conexozenvo_marcar_lida",
+      "description": "Marca uma mensagem recebida como lida (tique azul). Primeiro passo do ritmo humano ao responder: marcar lida, mostrar digitando, esperar 2 a 8 segundos e só então enviar. Exige a sessão conectada. Use o keyId da mensagem (o id interno não serve).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "msgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "keyId da mensagem recebida (payload.keyId do webhook ou keyId do GET /messages)."
+          }
+        },
+        "required": ["sessao", "msgId"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/messages/{msgId}/read",
+        "path_params": ["sessao", "msgId"],
+        "query_params": [],
+        "body_params": [],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:484"
+    },
+    {
+      "name": "conexozenvo_digitando",
+      "description": "Mostra 'digitando...' (composing), 'gravando áudio...' (recording) ou para de mostrar (paused) para um contato. Use antes de enviar uma resposta, esperando de 2 a 8 segundos proporcionais ao tamanho do texto. Exige a sessão conectada.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 40,
+            "description": "Destino: chatJid da conversa ou número com DDI e DDD."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["composing", "recording", "paused"],
+            "description": "composing = digitando; recording = gravando áudio; paused = parar."
+          }
+        },
+        "required": ["sessao", "to", "type"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/presence",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": ["to", "type"],
+        "body_fixed": {}
+      },
+      "source": "apps/gateway/src/modules/sessions/interface/sessions.controller.ts:266"
+    },
+    {
+      "name": "conexozenvo_responder_texto",
+      "description": "Envia texto para quem JÁ conversa com a sessão (resposta a uma mensagem recebida ou contato com conversa aberta). O envio sai marcado cold=false. NÃO use para quem nunca escreveu para a sessão: isso é primeiro contato (conexozenvo_primeiro_contato_texto). Antes: sessão WORKING, nenhum handoff (mensagem fromMe mais recente com source=phone), marcar lida e mostrar digitando. Retorno {id, to, deduped}; deduped=true significa que essa idempotencyKey já tinha sido enviada e nada saiu de novo. HTTP 423 = sessão bloqueada: pare e avise o operador. HTTP 409 = envio em andamento: espere e tente uma vez com a mesma chave.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 40,
+            "description": "chatJid da conversa (em grupo, o JID do grupo, nunca o do participante) ou número com DDI e DDD."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Texto curto, sem markdown, uma ideia por mensagem."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Chave única desta mensagem, repetida igual em qualquer nova tentativa. Resposta: <chatJid>-<keyId>-reply. Pedido do operador: op-<AAAAMMDD>-<destino>-<assunto>."
+          },
+          "mentions": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 40
+            },
+            "description": "Opcional. Números ou JIDs a marcar com @ (em grupo)."
+          }
+        },
+        "required": ["sessao", "to", "text", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/messages/text",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": ["to", "text", "idempotencyKey", "mentions"],
+        "body_fixed": {
+          "cold": false
+        }
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:616"
+    },
+    {
+      "name": "conexozenvo_primeiro_contato_texto",
+      "description": "Envia texto para quem NUNCA escreveu para esta sessão (primeiro contato). O envio sai marcado cold=true e passa pela trava do guard-rail. Use somente quando o operador pediu este contato específico e a pessoa deu permissão; um número por pedido, nunca em laço (listas são campanhas do operador). Antes: conexozenvo_saude_sessao (state=ativa, cap_atual>0, restriction_until=null) e conexozenvo_verificar_numeros (exists=true). HTTP 423 SESSION_QUARANTINED = a sessão não pode fazer primeiro contato agora: pare, não repita e não use conexozenvo_responder_texto para contornar. Exponha esta ferramenta só a agentes que podem iniciar conversas.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 40,
+            "description": "JID devolvido por conexozenvo_verificar_numeros ou número com DDI e DDD."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Texto curto que se apresenta e diz por que está escrevendo."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Chave única: first-<numero>-<AAAAMMDD>. Repita igual em qualquer nova tentativa."
+          }
+        },
+        "required": ["sessao", "to", "text", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/messages/text",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": ["to", "text", "idempotencyKey"],
+        "body_fixed": {
+          "cold": true
+        }
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:616"
+    },
+    {
+      "name": "conexozenvo_enviar_midia_url",
+      "description": "Envia imagem, vídeo, áudio, documento ou figurinha a partir de uma URL pública (o gateway baixa e envia) para quem JÁ conversa com a sessão; sai marcado cold=false. A URL precisa ser http/https pública, sem credenciais; endereço privado é recusado com 400. Mesmas regras de conexozenvo_responder_texto: sessão WORKING, sem handoff, idempotencyKey obrigatória, 423 = pare.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sessao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Nome ou ID da sessão."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 40,
+            "description": "chatJid da conversa ou número com DDI e DDD."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://",
+            "description": "URL pública do arquivo (http ou https)."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["image", "video", "audio", "document", "sticker"],
+            "description": "Opcional. Sem ele, o gateway deduz pelo mimetype."
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Opcional. Legenda."
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Opcional. Nome do arquivo (documentos)."
+          },
+          "mimetype": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Opcional. Força o mimetype (ex.: application/pdf)."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Chave única deste envio, repetida igual em qualquer nova tentativa."
+          }
+        },
+        "required": ["sessao", "to", "url", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "http": {
+        "method": "POST",
+        "path": "/api/sessions/{sessao}/messages/media-url",
+        "path_params": ["sessao"],
+        "query_params": [],
+        "body_params": [
+          "to",
+          "url",
+          "type",
+          "caption",
+          "fileName",
+          "mimetype",
+          "idempotencyKey"
+        ],
+        "body_fixed": {
+          "cold": false
+        }
+      },
+      "source": "apps/gateway/src/modules/messaging/interface/messages.controller.ts:715"
+    }
+  ]
+}

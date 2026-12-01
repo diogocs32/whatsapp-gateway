@@ -3,6 +3,8 @@
 > Para quem **integra** o gateway (n8n / campanha / qualquer cliente HTTP). Foca na camada
 > **guard-rail / reply-rate (G1–G8)**. A forma mais fácil de consumir no n8n é o community node
 > **`n8n-nodes-conexozenvo-gateway`** (que espelha tudo isto). Base: `https://api.conexozenvo.com`.
+> **Agentes de IA** (Hermes, Claude, OpenAI, Gemini, n8n AI Agent, MCP): recorte seguro, regras e
+> ferramentas de function calling em [ia/README.md](ia/README.md).
 
 ## 1. Autenticação
 
@@ -87,6 +89,12 @@ POST /api/webhooks
 
 Cada entrega é `{ id, timestamp, event, sessionId, session, payload, engine }`, assinada com
 **HMAC-SHA512** no header `x-webhook-signature` (se houver `secret`).
+
+> **📎 01/12/2026 (docs-ia, conferido no código):** o valor do header é `sha512=<hex>`, o HMAC do
+> corpo JSON **bruto** (`webhook-queue.ts`). O `timestamp` do envelope é a publicação pelo gateway
+> em **milissegundos**; o `payload.timestamp` das mensagens, ACKs e reações é o horário do WhatsApp
+> em **segundos**. Campos opcionais do cadastro: `sessionId` (ID ou nome da sessão; ausente = todas),
+> `headers`, `maxAttempts` (1–20, padrão 5) e `enabled`; `secret` tem de 8 a 128 caracteres.
 
 > **Egress (09/2026, ABE-06):** a `url` do webhook segue a mesma política de saída — http/https,
 > sem credenciais na URL, destino público (rede privada/loopback/metadata é recusada no cadastro
@@ -292,7 +300,7 @@ trazem o conteúdo como o WhatsApp Web mostra — nas **duas engines**, com o me
 
 ```
 GET /api/sessions/{sessao}/health
-→ { state, reply_rate, amostra, score, cap_base, cap_atual, cooldown_ate, restriction_until, ultimos_sinais, enforce }
+→ { sessionId, state, reply_rate, amostra, reliable, delivery_rate, read_rate, score, cap_base, cap_atual, quarentena_desde, cooldown_ate, restriction_until, ultimos_sinais, enforce }
 GET /api/observability/reply-rate/{sessao}?window=7   # ou 30; sem window = ambas
 GET /api/sessions?state=ativa,aquecimento             # filtra a listagem por estado guard-rail
 ```
@@ -411,7 +419,7 @@ POST /api/webhooks/dead-letters/redeliver    # reentrega com a config atual do w
 
 ```
 GET/PATCH /api/sessions/{sessao}/config      # capBase, warmupCurve, regiaoDdd, modo, janela, timezone
-POST /api/sessions/{sessao}/presence         # { to, type: composing|paused|available|unavailable }
+POST /api/sessions/{sessao}/presence         # { to, type: composing|recording|paused|available|unavailable }
 POST /api/sessions/{sessao}/messages/{msgId}/read   # read receipt
 POST /api/sessions/{sessao}/profile/status   # W8 { status } — recado/"about" da conta (≤139)
 POST /api/sessions/{sessao}/profile/name     # W8 { name } — nome de exibição da conta (≤25)
