@@ -7,6 +7,7 @@ import {
   createKeyRequest,
   describeKeyPermissions,
   presetApplied,
+  toggleCreateForm,
 } from './api-key-presets';
 
 describe('api-key-presets (P-121) — seletor de preset da criação', () => {
@@ -44,6 +45,17 @@ describe('api-key-presets (P-121) — seletor de preset da criação', () => {
     });
   });
 
+  it('"+ Nova chave" abre e fecha o formulário e sempre volta ao preset recomendado', () => {
+    expect(toggleCreateForm(false)).toEqual({
+      creating: true,
+      preset: 'atendimento-ia',
+    });
+    expect(toggleCreateForm(true)).toEqual({
+      creating: false,
+      preset: 'atendimento-ia',
+    });
+  });
+
   it('todo escopo do catálogo tem rótulo em pt-BR', () => {
     expect(Object.keys(SCOPE_LABELS).sort()).toEqual(
       [...API_KEY_SCOPES].sort(),
@@ -72,7 +84,7 @@ describe('api-key-presets (P-121) — rótulo de cada chave na lista', () => {
       kind: 'somente-leitura',
       label: 'Somente leitura',
       detail:
-        'ler sessões, ler saúde e métricas, ler mensagens, ler contatos, ler a caixa única',
+        'ler sessões, ler saúde e métricas, ler mensagens, ler contatos salvos, ler a caixa única',
     });
   });
 

@@ -8,6 +8,7 @@ import {
   createKeyRequest,
   describeKeyPermissions,
   presetApplied,
+  toggleCreateForm,
 } from '../lib/api-key-presets';
 import { useAuth } from '../lib/auth';
 
@@ -126,7 +127,9 @@ export function ApiKeys() {
           </p>
           <button
             onClick={() => {
-              setCreating((v) => !v);
+              const next = toggleCreateForm(creating);
+              setCreating(next.creating);
+              setPreset(next.preset);
               setError(null);
             }}
             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500"

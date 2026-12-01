@@ -10,7 +10,10 @@ interface ApiKeyRow {
   id: string;
   name: string;
   prefix: string;
-  scopes: string[];
+  // A coluna aceita NULL no banco (a migration 20260622021044 não tem NOT NULL; o Prisma tipa como
+  // String[] e hoje entrega [] para NULL). P-121/D-055: normalizado aqui, explicitamente, para
+  // "sem escopo" = chave Completa — o mesmo que [] sempre significou. Marcador explícito: P-124.
+  scopes: string[] | null;
   lastUsedAt: Date | null;
   revokedAt: Date | null;
   createdAt: Date;
@@ -67,7 +70,7 @@ export class PrismaApiKeyRepository implements ApiKeyRepository {
       id: row.id,
       name: row.name,
       prefix: row.prefix,
-      scopes: row.scopes,
+      scopes: row.scopes ?? [],
       lastUsedAt: row.lastUsedAt,
       revokedAt: row.revokedAt,
       createdAt: row.createdAt,

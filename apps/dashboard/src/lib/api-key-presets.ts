@@ -22,13 +22,13 @@ export const PRESET_OPTIONS: readonly PresetOption[] = [
     label: 'Atendimento / IA',
     recommended: true,
     description:
-      'Para agente de IA ou atendimento: lê sessões, saúde, conversas e contatos, verifica números, marca como lida, mostra "digitando…" e envia texto e mídia. Não cria, para, desconecta nem apaga sessões e não mexe em webhooks, proxies, guard-rail, grupos ou campanhas.',
+      'Para agente de IA ou atendimento: lê sessões, saúde, conversas e contatos, verifica números e foto de perfil, marca como lida, muda a presença ("digitando…" e também online/offline da conta inteira) e envia texto e mídia. Não cria, para, desconecta nem apaga sessões e não mexe em webhooks, proxies, guard-rail, grupos ou campanhas.',
   },
   {
     id: 'somente-leitura',
     label: 'Somente leitura',
     description:
-      'Para painéis e relatórios: lê sessões, saúde, conversas, contatos e a caixa única. Não envia nem altera nada.',
+      'Para painéis e relatórios: lê sessões, saúde, conversas, contatos salvos e a caixa única. Não envia, não altera nada e não consulta o WhatsApp.',
   },
   {
     id: 'completo',
@@ -40,15 +40,25 @@ export const PRESET_OPTIONS: readonly PresetOption[] = [
 
 export const DEFAULT_PRESET: ApiKeyPreset = 'atendimento-ia';
 
+// "+ Nova chave" abre OU fecha o formulário e, nos dois casos, volta o preset ao recomendado: uma
+// escolha anterior (ex.: "Completo") nunca fica marcada escondida para a próxima criação.
+export function toggleCreateForm(creating: boolean): {
+  creating: boolean;
+  preset: ApiKeyPreset;
+} {
+  return { creating: !creating, preset: DEFAULT_PRESET };
+}
+
 export const SCOPE_LABELS: Record<ApiKeyScope, string> = {
   'sessoes:ler': 'ler sessões',
   'saude:ler': 'ler saúde e métricas',
   'mensagens:ler': 'ler mensagens',
   'mensagens:enviar': 'enviar texto e mídia',
   'mensagens:marcar-lida': 'marcar como lida',
-  presenca: 'mostrar "digitando…"',
-  'contatos:ler': 'ler contatos',
-  'contatos:verificar': 'verificar números',
+  presenca: 'presença: "digitando…" e online/offline da conta inteira',
+  'contatos:ler': 'ler contatos salvos',
+  'contatos:verificar':
+    'verificar números e foto de perfil (consulta o WhatsApp)',
   'inbox:ler': 'ler a caixa única',
 };
 

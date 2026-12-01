@@ -30,7 +30,8 @@ export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
 
 // Presets oferecidos no painel. `completo` = sem escopo = legado (acesso total via API, como hoje).
 // `atendimento-ia` cobre as 11 ferramentas de docs/ia/ferramentas.json (provado no e2e
-// `api-key-scopes.e2e-spec.ts`); `somente-leitura` não fala com o WhatsApp para escrever nada.
+// `api-key-scopes.e2e-spec.ts`); `somente-leitura` não envia, não altera e não consulta o WhatsApp
+// (a foto de perfil, consulta ao vivo, fica em `contatos:verificar`).
 export const API_KEY_PRESETS = {
   'atendimento-ia': [
     'sessoes:ler',

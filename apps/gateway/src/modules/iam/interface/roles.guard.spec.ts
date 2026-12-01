@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
+import { ContactsController } from '../../contacts/interface/contacts.controller';
 import { MessagesController } from '../../messaging/interface/messages.controller';
 import { InboxController } from '../../messaging/interface/inbox.controller';
 import { SessionsController } from '../../sessions/interface/sessions.controller';
@@ -186,6 +187,26 @@ describe('P-121 — RolesGuard com chave de API', () => {
       }),
       'Chave sem permissão para esta ação: requer escopo inbox:ler',
     );
+  });
+
+  it('foto de perfil (consulta ao vivo) exige contatos:verificar: leitura não, atendimento-ia sim', () => {
+    const C = ContactsController.prototype;
+    expectForbidden(
+      run(ContactsController, C.profilePicture, {
+        method: 'GET',
+        apiKey: leitura,
+      }),
+      'Chave sem permissão para esta ação: requer escopo contatos:verificar',
+    );
+    expect(
+      run(ContactsController, C.profilePicture, { method: 'GET', apiKey: ia }),
+    ).toBe(true);
+    expect(
+      run(ContactsController, C.listDirectory, {
+        method: 'GET',
+        apiKey: leitura,
+      }),
+    ).toBe(true);
   });
 
   it('@RequiresScope na CLASSE não libera nada (o guard lê só o handler)', () => {

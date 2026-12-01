@@ -34,7 +34,7 @@ const EXPECTED: Record<string, string> = {
   'POST /api/sessions/:id/messages/:msgId/read': 'mensagens:marcar-lida',
   'POST /api/sessions/:id/presence': 'presenca',
   'GET /api/sessions/:id/contacts/directory': 'contatos:ler',
-  'GET /api/sessions/:id/contacts/:jid/profile-picture': 'contatos:ler',
+  'GET /api/sessions/:id/contacts/:jid/profile-picture': 'contatos:verificar',
   'POST /api/sessions/:id/contacts/check': 'contatos:verificar',
   'GET /api/sessions/:id/contacts/check-quota': 'contatos:verificar',
   'GET /api/inbox/conversations': 'inbox:ler',

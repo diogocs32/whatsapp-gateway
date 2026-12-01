@@ -115,7 +115,9 @@ export class ContactsController {
     }
   }
 
-  @RequiresScope('contatos:ler')
+  // Consulta ao vivo no WhatsApp (serve para enumerar números): fica com a verificação, fora do
+  // preset somente-leitura (revisão do PR #51).
+  @RequiresScope('contatos:verificar')
   @Get(':jid/profile-picture')
   async profilePicture(
     @Param('id', SessionRefPipe) id: string,

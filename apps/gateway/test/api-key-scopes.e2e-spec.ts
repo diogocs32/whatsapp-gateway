@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infra/prisma/prisma.service';
 import { API_KEY_PRESETS } from '../src/modules/iam/domain/api-key-scope';
+import { sha512 } from '../src/shared-kernel/crypto';
 import { newId } from '../src/shared-kernel/ulid';
 import { createTestApp, fakeSessionManager, inject, login } from './setup-app';
 
@@ -335,6 +336,27 @@ describe('P-121 — chaves de API com escopo (e2e)', () => {
       expect(manager.stop).toHaveBeenCalledTimes(1);
       const inbox = await call(k, 'GET', '/api/inbox/conversations');
       expect(inbox.statusCode).toBe(200);
+    });
+
+    // Revisão do PR #51: a coluna aceita NULL (migration 20260622021044 sem NOT NULL). Linha
+    // gravada direto no Postgres com NULL = chave Completa, como []; nunca 500 nem "restrita".
+    it('scopes NULL no banco = chave Completa (ADMIN) e lista com []', async () => {
+      const raw = `cz_p121null${sessionId.toLowerCase()}`;
+      const id = newId();
+      await prisma.$executeRaw`INSERT INTO wa_api_keys (id, name, prefix, hash, scopes, "createdAt")
+        VALUES (${id}, ${`${keyPrefix}-null`}, ${raw.slice(0, 11)}, ${sha512(raw)}, NULL, now())`;
+      const [{ isNull }] = await prisma.$queryRaw<{ isNull: boolean }[]>`
+        SELECT scopes IS NULL AS "isNull" FROM wa_api_keys WHERE id = ${id}`;
+      expect(isNull).toBe(true);
+      expect((await call(raw, 'GET', '/api/webhooks')).statusCode).toBe(200);
+      const list = await inject(app, {
+        method: 'GET',
+        url: '/api/api-keys',
+        headers: panel(),
+      });
+      expect(
+        (list.json() as ApiKeyDto[]).find((k) => k.id === id)?.scopes,
+      ).toEqual([]);
     });
   });
 });
