@@ -12,7 +12,7 @@
 # Auditoria 09/2026 (UP-04/UP-10, ABE-23): permissões mínimas do token, actions pinadas por SHA
 # (tag móvel `@v4` podia mudar por baixo), typecheck do dashboard e dos contracts (o Vite só
 # transpila — não verifica tipos) e `npm audit` INFORMATIVO (não bloqueia: a triagem de alcance
-# vive em docs/auditoria-melhorias-2026-09.md §7.5; bloquear exigiria downgrade perigoso).
+# vive em docs/MANUTENCAO.md, seção "Rotinas periódicas"; bloquear exigiria downgrade perigoso).
 #
 # E23 (25/09/2026): o painel ganhou testes (apps/dashboard/src/lib/*.spec.ts, vitest em ambiente
 # node — funções puras de formato, tempo real e cache de mídia; inclui ida e volta com o
@@ -66,7 +66,7 @@ jobs:
       - name: Formatação (prettier --check)
         run: npm run format:check
 
-      - name: Fronteiras de módulo (dependency-cruiser — ARQUITETURA §Regras)
+      - name: Fronteiras de módulo (dependency-cruiser — docs/MANUTENCAO.md, Mapa de pastas)
         run: npm run depcruise
 
       - name: Typecheck (gateway)
@@ -81,7 +81,7 @@ jobs:
       - name: Testes do painel (vitest, ambiente node — sem infra)
         run: npm run test -w apps/dashboard
 
-      - name: Auditoria npm (informativa — triagem em docs/auditoria-melhorias-2026-09.md §7.5)
+      - name: Auditoria npm (informativa — triagem em docs/MANUTENCAO.md, Rotinas periódicas)
         run: npm audit --audit-level=high --omit=dev || true
 
       - name: Infra (Postgres + Redis + MinIO)

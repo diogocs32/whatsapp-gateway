@@ -1,12 +1,18 @@
 # ConexoZenvo para agentes de IA
 
-> Guia para quem põe um agente de IA (Hermes, Claude, ChatGPT/OpenAI, Gemini, n8n AI Agent,
-> clientes MCP) para operar WhatsApp pelo ConexoZenvo. O gateway está **em produção**: cada
-> chamada de envio sai de um número real. Este guia é o recorte seguro da API para IA e as regras
-> que o agente precisa seguir. O contrato completo continua em [INTEGRACAO.md](../INTEGRACAO.md);
-> em caso de conflito, vale o INTEGRACAO e, acima dele, o código (seção [Fontes](#fontes)).
->
-> Dono: equipe do gateway · Conferido contra o código em 01/12/2026 (`origin/main` `b2f7ebc`).
+> Última revisão: 02/12/2026 · Responsável: Diogo · Vale para: main no commit 2516b5b
+
+Para quem põe um agente de IA (Hermes, Claude, ChatGPT ou OpenAI, Gemini, n8n AI Agent, clientes
+MCP) para operar WhatsApp pelo ConexoZenvo. Responde quais rotas o agente usa, com que chave, e que
+regras ele precisa seguir. O gateway está **em produção**: cada chamada de envio sai de um número
+real. Este guia é o recorte seguro da API para IA. O contrato completo continua em
+[INTEGRACAO.md](../INTEGRACAO.md); em caso de conflito, vale o INTEGRACAO e, acima dele, o código
+(seção [Fontes](#fontes)). Números, nomes e ids dos exemplos são fictícios.
+
+**Produção e código.** Este guia descreve a `main`. A produção roda o último deploy documentado
+(commit `768fb26`, de 15/09/2026, não verificado ao vivo), anterior às chaves com escopo: até o
+próximo deploy manual do gateway, o painel de produção não oferece os presets e toda chave é
+Completa (ADMIN). Situação atual em [STATUS.md](../STATUS.md).
 
 Outros documentos desta pasta:
 
@@ -17,7 +23,7 @@ Outros documentos desta pasta:
 - [outros-agentes.md](outros-agentes.md): Claude Code/Desktop, ChatGPT, n8n AI Agent e MCP.
 - [llms.txt](llms.txt): índice no formato llmstxt.org.
 
-## 1. O que é o ConexoZenvo
+## 1 O que é o ConexoZenvo
 
 Gateway de WhatsApp multi-sessão. Cada **sessão** é um número de WhatsApp conectado ao gateway
 (engine Baileys ou whatsapp-web.js). A API REST em `/api` envia e lê mensagens, e os **webhooks**
@@ -33,7 +39,7 @@ account") — [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/mes
 atualizada em 23/09/2026, acessada em 01/12/2026. Por isso as regras da [seção 4](#4-regras-que-a-ia-deve-seguir)
 não são opcionais.
 
-## 2. Configuração
+## 2 Configuração
 
 | Variável              | O que é                                                     | Exemplo                       |
 | --------------------- | ----------------------------------------------------------- | ----------------------------- |
@@ -44,25 +50,32 @@ não são opcionais.
 - **Como obter a chave:** um usuário ADMIN entra no painel, abre o card **API keys** (`/api-keys`),
   clica **+ Nova chave**, dá um nome, deixa marcado **Atendimento / IA (recomendado)** e clica
   **Criar**. A chave aparece **uma única vez**; o banco guarda só o hash. Crie **uma chave por
-  agente** (ex.: `hermes-diogo`): a lista mostra as permissões e o último uso e permite revogar uma
-  sem derrubar as outras.
-- **Use a chave "Atendimento / IA" para o agente** (P-121, D-055 — após o deploy do gateway). Ela só
+  agente** (ex.: `hermes-atendimento`): a lista mostra as permissões e o último uso e permite
+  revogar uma sem derrubar as outras.
+- **Use a chave "Atendimento / IA" para o agente** (P-121, D-055; está na `main` e só vale em
+  produção depois do próximo deploy do gateway). Ela só
   alcança as rotas das 11 ferramentas (ler sessões, saúde, conversas e contatos, verificar números,
   marcar como lida, "digitando…", enviar texto e mídia) e poucas leituras vizinhas; criar, parar,
   deslogar ou apagar sessão, webhooks, proxies, guard-rail, grupos e campanhas respondem **403**
-  para ela. O escopo `presenca` também aceita `available`/`unavailable`, que mudam a presença
-  **global** da conta (online/offline), não só a do chat; a ferramenta `conexozenvo_digitando` expõe
+  para ela. A caixa única (`/api/inbox/*`) também fica de fora: ela exige o escopo `inbox:ler`, que
+  esse preset não tem, então o agente lê as pendências sessão por sessão (seção 3.3). Se o preset
+  deve ganhar `inbox:ler` é pendência registrada em [PLANO.md](../PLANO.md). O escopo `presenca`
+  também aceita `available`/`unavailable`, que mudam a presença **global** da conta
+  (online/offline), não só a do chat; a ferramenta `conexozenvo_digitando` expõe
   só `composing`/`recording`/`paused`. Para um agente que só resume conversas, use **Somente
   leitura** (não consulta o WhatsApp). A chave **Completo** (e toda chave criada antes de 01/12/2026)
   tem papel ADMIN: pode tudo o que a API aceita com chave, inclusive apagar sessões e mudar o
-  guard-rail — não a entregue a um agente. O escopo não limita a sessão (P-123): o agente alcança
-  todas as sessões, e as regras deste guia continuam valendo. Escopos e tabela rota → escopo:
-  [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
+  guard-rail; não a entregue a um agente. O escopo não limita a sessão (P-123): o agente alcança
+  todas as sessões, e as regras deste guia continuam valendo. Escopos e tabela rota e escopo:
+  [INTEGRACAO, seção 1.1](../INTEGRACAO.md).
 - **Só do lado servidor.** O CORS do gateway não libera o header `X-Api-Key` para navegadores; a
   chave nunca vai para front-end, app móvel, prompt público ou repositório.
-- **Limite:** 600 requisições/min por IP em `/api` (HTTP 429 acima disso, com `retry-after`).
+- **Limite:** 600 requisições/min por IP, em todas as rotas menos `/health` (HTTP 429 acima disso,
+  com `retry-after`).
 - **Sessão pelo nome:** o nome resolve na URL. Se o operador renomear a sessão, o nome antigo
-  passa a dar 404 na hora (INTEGRACAO §11, "Renomear sessão").
+  passa a dar 404 na hora (INTEGRACAO §11.2).
+- **Tempo real:** o SSE `GET /api/events/stream` aceita só o login do painel; com chave, os eventos
+  chegam por webhook ([seção 3.9](#39-webhooks-e-eventos-recebidos)).
 
 Teste rápido (só leitura):
 
@@ -90,10 +103,12 @@ ar e 503 quando está `unhealthy`.
   respondeu pelo celular**.
 - **`cold`:** marca o envio como **primeiro contato**. Ver regra 3.
 
-## 3. Rotas essenciais
+## 3 Rotas essenciais
 
-Todas exigem `X-Api-Key`. `{sessao}` aceita nome ou ID. Erros: [seção 5](#5-erros-e-o-que-fazer).
-Os `POST` respondem **201** em caso de sucesso.
+Todas usam o header `X-Api-Key` (o login do painel também é aceito, mas o agente usa a chave).
+`{sessao}` aceita nome ou ID. Erros: [seção 5](#5-erros-e-o-que-fazer). Os `POST` respondem
+**201** em caso de sucesso. As respostas abaixo estão resumidas: o formato completo está no
+[INTEGRACAO.md](../INTEGRACAO.md).
 
 ### 3.1 Listar sessões e status
 
@@ -185,9 +200,13 @@ Conversa: `{ chatJid, name, imgUrl, lastText, lastType, lastFromMe, lastTimestam
 
 - `chatId` aceita número (o gateway testa com e sem o 9º dígito) ou JID.
 - Busca por termo: `GET …/messages/search?q=termo&chatId=…&limit=50` (máx. 200).
-- **Pendências de todas as sessões:** `GET /api/inbox/conversations?status=pending&limit=50`
-  devolve `{ counts, conversations }`; cada conversa traz `sessionName`, `chatJid`,
-  `pendingInbound` e a prévia da última mensagem (INTEGRACAO §13).
+- **Pendências:** com a chave "Atendimento / IA", leia por sessão:
+  `GET /api/sessions/{sessao}/messages/conversations?limit=50` e considere pendente a conversa 1:1
+  (`chatJid` que não termina em `@g.us`, `@broadcast` nem `@newsletter`) com `lastFromMe: false`.
+  Essa leitura não conhece a marca "não preciso responder" da triagem. A caixa única
+  (`GET /api/inbox/conversations?status=pending&limit=50`, que devolve `{ counts, conversations }`
+  de todas as sessões; INTEGRACAO §13) só aceita chave com o escopo `inbox:ler` (entre os presets,
+  só o "Somente leitura" tem) ou a chave Completa: com a "Atendimento / IA" ela responde 403.
 - **Mídia recebida:** `GET …/messages/{keyId}/media` devolve os bytes (404 se o binário não foi
   guardado; 503 se o armazenamento caiu).
 
@@ -219,7 +238,7 @@ curl -sS -X POST "$CONEXOZENVO_API_URL/api/sessions/vendas-01/messages/3AD5B95A7
 
 Use o `keyId` (o id interno não serve aqui). Mensagem desconhecida → 404.
 
-### 3.6 Presença "digitando"
+### 3.6 Presença digitando
 
 ```bash
 curl -sS -X POST "$CONEXOZENVO_API_URL/api/sessions/vendas-01/presence" \
@@ -229,7 +248,7 @@ curl -sS -X POST "$CONEXOZENVO_API_URL/api/sessions/vendas-01/presence" \
 ```
 
 `type`: `composing` (digitando), `recording` (gravando áudio), `paused`, e os globais `available`
-e `unavailable`.
+e `unavailable`. Com a sessão fora de `WORKING`, `presence` e `read` respondem 500 hoje (P-122).
 
 ### 3.7 Enviar texto
 
@@ -262,14 +281,14 @@ curl -sS -X POST "$CONEXOZENVO_API_URL/api/sessions/vendas-01/messages/media-url
   os campos `to`, `type`, `caption`, `fileName`, `ptt`, `cold`, `idempotencyKey` como texto
   (INTEGRACAO §2).
 
-### 3.9 Webhooks: receber eventos
+### 3.9 Webhooks e eventos recebidos
 
 O cadastro é tarefa do **operador** (rota ADMIN), não do agente:
 
 ```bash
 curl -sS -X POST "$CONEXOZENVO_API_URL/api/webhooks" \
   -H "X-Api-Key: $CONEXOZENVO_API_KEY" -H "Content-Type: application/json" \
-  -d '{"url":"https://seu-servidor/webhook/whatsapp","events":["message","message.ack","send.blocked","session.status"],"secret":"um-segredo-com-8+-caracteres"}'
+  -d '{"url":"https://seu-servidor/webhook/whatsapp","events":["message","message.ack","send.blocked","session.status"],"secret":"<segredo de 8 a 128 caracteres>"}'
 ```
 
 Campos opcionais: `sessionId` (ID ou nome; ausente = todas as sessões), `headers`, `maxAttempts`
@@ -309,9 +328,10 @@ Eventos que importam para um agente:
 | `message`        | `fromMe`, `source`, `chatJid`, `keyId`, `type`, `text`, mídia      | responder só `fromMe: false`; `source: "phone"` = humano assumiu    |
 | `message.ack`    | `{ keyId, chatJid, fromMe, status: sent\|delivered\|read\|error }` | acompanhar entrega; nunca responder                                 |
 | `send.blocked`   | `{ state, motivo, restriction_until? }`                            | parar envios da sessão e avisar o operador                          |
-| `session.status` | `{ status, error?, lastErrorDetails? }`                            | só chega quando o estado muda; sessão fora de `WORKING` = não envie |
+| `session.status` | `{ status, meJid?, mePushName?, error?, lastErrorDetails? }`       | só chega quando o estado muda; sessão fora de `WORKING` = não envie |
 
-Catálogo completo (reação, `session.quarantined`, `session.restricted`…): INTEGRACAO §3.
+Catálogo completo (reação, `session.quarantined`, `session.restricted`, `webhook.test`…):
+INTEGRACAO §3.
 
 **Verificar a assinatura.** Com `secret`, cada entrega traz
 `x-webhook-signature: sha512=<hex>`, o HMAC-SHA512 do corpo **bruto** (os bytes recebidos, antes de
@@ -351,7 +371,7 @@ Entrega: timeout de 10 s, até `maxAttempts` tentativas com espera exponencial (
 não é seguido. Esgotou → o evento vai para a dead-letter (`GET /api/webhooks/dead-letters`,
 reentrega em `POST /api/webhooks/dead-letters/redeliver`). Responda 2xx rápido e processe depois.
 
-## 4. Regras que a IA DEVE seguir
+## 4 Regras que a IA deve seguir
 
 1. **Só envie com a sessão `WORKING`.** Confira o `status` antes; fora disso, não envie e avise o
    operador.
@@ -378,7 +398,7 @@ reentrega em `POST /api/webhooks/dead-letters/redeliver`). Responda 2xx rápido 
    parar ("pare", "sair", "não quero"), pare, registre e não volte a escrever.
 8. **Nada de envio em massa pelo agente.** A IA não faz laço de envios `cold`. Lista de
    destinatários novos = **campanha** criada pelo operador (`POST /api/campaigns`, com intervalo
-   entre envios, teto diário e a mesma trava do guard-rail — INTEGRACAO §5).
+   entre envios, teto diário e a mesma trava do guard-rail; INTEGRACAO §15).
 9. **Grupos.** Só responda em grupo se o operador pediu. O destino é sempre o `chatJid` do grupo,
    nunca o `senderJid` do participante (mandar no privado dele é um contato frio fora de contexto).
 10. **Responda só a `message` com `fromMe: false`.** Ignore `message.ack`, `message.reaction`,
@@ -388,28 +408,28 @@ reentrega em `POST /api/webhooks/dead-letters/redeliver`). Responda 2xx rápido 
     só o necessário (`limit` pequeno), não peça dados sensíveis (senha, cartão, documento completo)
     e não repasse números ou mensagens a terceiros.
 
-## 5. Erros e o que fazer
+## 5 Erros e o que fazer
 
 Formato padrão: `{"statusCode": 400, "message": "…", "error": "Bad Request"}`. O 423 tem outro
 formato (abaixo).
 
-| HTTP | Exemplo de `message`                                                                                                          | Causa                                                                                                  | O que a IA faz                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 400  | `Sessão não está conectada`, `URL de mídia recusada: …`, erro de validação                                                    | payload inválido, sessão fora de `WORKING`, URL proibida, falha de transporte                          | corrigir o payload; sessão desconectada → avisar o operador. Retry só com a **mesma** chave e nunca em laço |
-| 400  | contém `sem confirmação` (engine whatsapp-web.js)                                                                             | o envio pode ainda terminar                                                                            | **não reenvie**; confira a conversa com `GET …/messages`                                                    |
-| 401  | `API key inválida ou revogada` / `Forneça X-Api-Key ou Bearer token`                                                          | chave errada, ausente ou revogada                                                                      | parar e pedir a chave correta ao operador; nunca tentar outras                                              |
-| 403  | `Chave sem permissão para esta ação: requer escopo …` / `Rota não disponível para chave restrita…` / `Rota de administração…` | a chave "Atendimento / IA" ou "Somente leitura" não alcança essa rota (é o limite funcionando)         | **não** pedir chave Completa nem tentar outra rota; relatar ao operador o que ia fazer                      |
-| 404  | `Sessão não encontrada: vendas-01` / `Mensagem não encontrada`                                                                | nome errado ou renomeado; `keyId` desconhecido; mídia não guardada                                     | listar sessões e confirmar com o operador; não adivinhar                                                    |
-| 409  | `envio com esta idempotencyKey em andamento…`                                                                                 | o mesmo envio ainda está saindo                                                                        | esperar alguns segundos e tentar **uma** vez com a mesma chave                                              |
-| 409  | `idempotencyKey já usada nesta sessão com outro destinatário/conteúdo…`                                                       | chave reutilizada para outra mensagem                                                                  | se é mesmo outra mensagem, gerar chave nova; se não, a original já foi                                      |
-| 409  | `Operação em andamento na sessão`                                                                                             | outra operação na mesma sessão ou troca de container                                                   | esperar e consultar o status antes de repetir                                                               |
-| 423  | `{"code":"SESSION_QUARANTINED","state":"quarentena","message":"…"}`                                                           | quarentena, banida, pausa manual ou restrição do WhatsApp                                              | **parar**; relatar `state` e `message`; não insistir (regra 4)                                              |
-| 429  | `Rate limit exceeded, retry in …`                                                                                             | mais de 600 req/min do mesmo IP                                                                        | esperar o `retry-after` e reduzir o ritmo                                                                   |
-| 500  | `Internal server error`                                                                                                       | erro inesperado; hoje também `presence` e `read` com a sessão desconectada ([P-122](../PENDENCIAS.md)) | não repetir; conferir o `status` da sessão                                                                  |
-| 501  | mensagem da engine                                                                                                            | operação que a engine da sessão não tem (ex.: backfill no Baileys)                                     | não usar nessa sessão                                                                                       |
-| 503  | `Armazenamento de mídia indisponível no momento — tente novamente.`                                                           | download de mídia com o armazenamento fora                                                             | tentar mais tarde                                                                                           |
+| HTTP | Exemplo de `message`                                                                                                          | Causa                                                                                                                 | O que a IA faz                                                                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 400  | `Sessão não está conectada`, `URL de mídia recusada: …`, erro de validação                                                    | payload inválido, sessão fora de `WORKING`, URL proibida, falha de transporte                                         | corrigir o payload; sessão desconectada → avisar o operador. Retry só com a **mesma** chave e nunca em laço |
+| 400  | contém `sem confirmação` (engine whatsapp-web.js)                                                                             | o envio pode ainda terminar                                                                                           | **não reenvie**; confira a conversa com `GET …/messages`                                                    |
+| 400  | `A posse da sessão expirou ou foi transferida`                                                                                | troca de container: a sessão está em outra réplica do gateway ou esta réplica está desligando; nada foi enviado       | esperar alguns segundos, conferir o `status` e tentar **uma** vez com a mesma `idempotencyKey`              |
+| 401  | `API key inválida ou revogada` / `Forneça X-Api-Key ou Bearer token`                                                          | chave errada, ausente ou revogada                                                                                     | parar e pedir a chave correta ao operador; nunca tentar outras                                              |
+| 403  | `Chave sem permissão para esta ação: requer escopo …` / `Rota não disponível para chave restrita…` / `Rota de administração…` | a chave "Atendimento / IA" ou "Somente leitura" não alcança essa rota (é o limite funcionando)                        | **não** pedir chave Completa nem tentar outra rota; relatar ao operador o que ia fazer                      |
+| 404  | `Sessão não encontrada: vendas-01` / `Mensagem não encontrada`                                                                | nome errado ou renomeado; `keyId` desconhecido; mídia não guardada                                                    | listar sessões e confirmar com o operador; não adivinhar                                                    |
+| 409  | `envio com esta idempotencyKey em andamento…`                                                                                 | o mesmo envio ainda está saindo                                                                                       | esperar alguns segundos e tentar **uma** vez com a mesma chave                                              |
+| 409  | `idempotencyKey já usada nesta sessão com outro destinatário/conteúdo…`                                                       | chave reutilizada para outra mensagem                                                                                 | se é mesmo outra mensagem, gerar chave nova; se não, a original já foi                                      |
+| 423  | `{"code":"SESSION_QUARANTINED","state":"quarentena","message":"…"}`                                                           | quarentena, banida, pausa manual ou restrição do WhatsApp                                                             | **parar**; relatar `state` e `message`; não insistir (regra 4)                                              |
+| 429  | `Rate limit exceeded, retry in …`                                                                                             | mais de 600 req/min do mesmo IP                                                                                       | esperar o `retry-after` e reduzir o ritmo                                                                   |
+| 500  | `Internal server error`                                                                                                       | erro inesperado; hoje também `presence` e `read` com a sessão desconectada ou em outra réplica ([P-122](../PLANO.md)) | não repetir; conferir o `status` da sessão                                                                  |
+| 501  | mensagem da engine                                                                                                            | operação que a engine da sessão não tem (ex.: backfill no Baileys)                                                    | não usar nessa sessão                                                                                       |
+| 503  | `Armazenamento de mídia indisponível no momento — tente novamente.`                                                           | download de mídia com o armazenamento fora                                                                            | tentar mais tarde                                                                                           |
 
-## 6. Nunca faça
+## 6 Nunca faça
 
 - **Reiniciar, parar, deslogar, gerar QR ou apagar sessão** (`/start`, `/stop`, `/restart`,
   `/logout`, `/new-qr`, `/pairing-code`, `DELETE`): com a chave "Atendimento / IA" essas rotas dão
@@ -424,12 +444,12 @@ formato (abaixo).
 - **Expor a API key:** imprimir a variável, colar em chat, log, ticket, front-end ou commit. Se
   vazou, o operador revoga em **API keys** e cria outra.
 - **Cadastrar webhook** na URL de um Trigger do n8n (o nó apaga o webhook original no próximo
-  salvar — INTEGRACAO §3.2).
+  salvar; INTEGRACAO §3.2).
 - **Responder no privado** de um participante de grupo ou a reações e recibos.
 
-## 7. Receitas
+## 7 Receitas
 
-### Receita 1 — Responder a quem escreveu
+### Receita 1 responder a quem escreveu
 
 1. Chegou `message` com `fromMe: false` (webhook) ou o operador pediu para responder um chat.
 2. `GET /api/sessions/{sessao}`: exige `status: "WORKING"`.
@@ -443,13 +463,16 @@ formato (abaixo).
    `idempotencyKey: "<chatJid>-<keyId>-reply"`.
 7. 423 → parar e avisar; 409 → esperar e tentar uma vez com a mesma chave.
 
-### Receita 2 — Ver o que está pendente e resumir
+### Receita 2 ver o que está pendente e resumir
 
-1. `GET /api/inbox/conversations?status=pending&limit=50` (todas as sessões).
-2. Para cada conversa relevante: `GET /api/sessions/<sessionName>/messages?chatId=<chatJid>&limit=10`.
+1. `GET /api/sessions` e, para cada sessão, `GET /api/sessions/{sessao}/messages/conversations?limit=50`:
+   pendente é a conversa 1:1 com `lastFromMe: false` (seção 3.3). Com uma chave que tenha
+   `inbox:ler`, `GET /api/inbox/conversations?status=pending&limit=50` faz o mesmo para todas as
+   sessões de uma vez e já desconta a triagem.
+2. Para cada conversa relevante: `GET /api/sessions/{sessao}/messages?chatId=<chatJid>&limit=10`.
 3. Resuma por sessão e contato, sem copiar dados sensíveis. Não responda nada sem o operador pedir.
 
-### Receita 3 — Enviar a pedido do operador para quem já conversa
+### Receita 3 enviar a pedido do operador para quem já conversa
 
 1. Confirme sessão, destino e texto com o operador.
 2. `GET …/messages?chatId=<numero>&limit=5`: há mensagem recebida desse contato? Se não houver,
@@ -458,7 +481,7 @@ formato (abaixo).
    `cold: false` e `idempotencyKey: "op-<AAAAMMDD>-<numero>-<assunto>"`.
 4. Informe o `id` devolvido. `deduped: true` = já tinha sido enviado.
 
-### Receita 4 — Primeiro contato autorizado (um número)
+### Receita 4 primeiro contato autorizado de um número
 
 1. O operador pediu o contato e confirmou a permissão da pessoa. Uma lista de números não é um
    primeiro contato: é campanha (regra 8).
@@ -468,7 +491,7 @@ formato (abaixo).
    `idempotencyKey: "first-<numero>-<AAAAMMDD>"`.
 5. 423 → pare; o número não deve ser contatado agora por essa sessão.
 
-### Receita 5 — "Não está enviando": diagnosticar sem piorar
+### Receita 5 diagnosticar sem piorar quando não está enviando
 
 1. `GET /api/sessions/{sessao}`: `status` diferente de `WORKING` → relate `status`, `lastError` e
    `lastErrorDetails` ao operador. **Não** reinicie: reconectar é decisão do operador (painel ou
@@ -481,49 +504,55 @@ formato (abaixo).
 
 ## Fontes
 
-Código (`origin/main` `b2f7ebc`, 01/12/2026; linhas dos controllers e do iam reconferidas na
-`feature/p121-api-keys-escopo`, P-121), caminhos a partir de `apps/gateway/src/`:
+Código da `main` no commit `2516b5b`, conferido em 02/12/2026. Caminhos a partir de
+`apps/gateway/src/`:
 
-- Prefixo `/api`, `/health` e `/metrics` fora dele; CORS sem `X-Api-Key`: `main.ts:71-89`.
-- `X-Api-Key` ou Bearer (põe `scopes` em `req.apiKey`): `modules/iam/interface/api-key-auth.guard.ts:44-76`.
-  Escopos (P-121, conferido em 01/12/2026 na `feature/p121-api-keys-escopo`): catálogo e presets
-  `modules/iam/domain/api-key-scope.ts:18-54`, regra `:100-114` (vazio = ADMIN; com escopo =
-  OPERATOR só em rota com `@RequiresScope`), aplicada em `modules/iam/interface/roles.guard.ts:54-67`;
-  tabela rota → escopo executável em `modules/iam/interface/api-key-scope-routes.spec.ts`. Chave
-  `cz_` mostrada uma vez, hash SHA-512: `modules/iam/application/api-key.service.ts:28-44`. CRUD só
-  pelo painel (JWT, ADMIN), com `preset`/`scopes`: `modules/iam/interface/api-keys.controller.ts:26-104`.
-- Limite 600/min: `bootstrap/rate-limit.ts:9`.
-- Sessão por nome ou ID: `modules/sessions/interface/session-ref.pipe.ts:21-27`.
-- Sessões: lista com `?state=` `modules/sessions/interface/sessions.controller.ts:174-192`; uma
-  sessão `:195-198`; health `:236-242`; presença `:271-284` (schema `modules/sessions/interface/dto.ts:55-64`);
-  ciclo de vida `:374-416`; DTO `:48-64`. Status: `packages/contracts/src/index.ts:68-75`.
-- Health (campos): `modules/guardrail/guardrail.service.ts:85-101` e `:647-670`; `cap_atual`:
-  `modules/sessions/application/session-config.service.ts:41-61`.
-- `GET /api/guardrail/{id}` avalia: `modules/guardrail/guardrail.controller.ts:50-55`.
-- Mensagens (`modules/messaging/interface/messages.controller.ts`): schemas `:67-106`; conversas
-  `:268-276`; mensagens `:279-289`; busca `:363-378`; mídia `:447-486`; lida `:490-499`;
-  idempotência e gate cold `:254-264` e `:568-620`; texto `:623-645`; upload `:653-720`; mídia por
-  URL `:724-793`; DTO `:200-233`. Ordem cronológica: `modules/messaging/infrastructure/prisma-message.repository.ts:347-350`.
-  `chatId` com e sem 9º dígito: `modules/messaging/application/chat-jids.ts:6-24`.
-- 409 de idempotência: `modules/messaging/application/send-intent.service.ts:52-81`. 423:
-  `modules/guardrail/session-quarantined.exception.ts:5-17`; estados que barram cold
-  `modules/guardrail/guardrail.service.ts:40-44` e `:469-483`; restrição do WhatsApp `:488-504`.
-  Sessão fora de `WORKING`, posse perdida e `Operação em andamento`:
-  `modules/sessions/application/session-manager.service.ts:60-74` e `:1411-1468`.
-- Caixa única: `modules/messaging/interface/inbox.controller.ts:103-163`.
-- Contatos: `modules/contacts/interface/contacts.controller.ts:23-25`, `:62-90`, `:100-116`.
-- Webhooks: schema `modules/webhooks/interface/dto.ts:3-11`; rotas ADMIN
-  `modules/webhooks/interface/webhooks.controller.ts:45-107`; filtro por evento e sessão
-  `modules/webhooks/application/webhook-dispatcher.service.ts:56-65`; assinatura, timeout e redirect
-  `modules/webhooks/infrastructure/webhook-queue.ts:165-185`; tentativas `:134-147`. Envelope em ms:
-  `modules/sessions/application/session-manager.service.ts:688-696`; payload em segundos:
-  `modules/sessions/application/engine.port.ts:31-65`; ACK: `packages/contracts/src/index.ts:542-549`.
-- Campanha: `modules/campaigns/interface/campaigns.controller.ts:105`.
-- Erros 4xx no formato do Nest: `bootstrap/logging-exception.filter.ts:113-123`.
+- Prefixo `/api`, `/health` e `/metrics` fora dele, CORS sem `X-Api-Key`: `main.ts`.
+- `X-Api-Key` ou login do painel: `ApiKeyAuthGuard` em `modules/iam/interface/api-key-auth.guard.ts`.
+  Escopos e presets: `API_KEY_SCOPES`, `API_KEY_PRESETS` e `decideApiKeyAccess` em
+  `modules/iam/domain/api-key-scope.ts` (vazio = ADMIN; com escopo = OPERATOR só em rota com
+  `@RequiresScope`), aplicados por `RolesGuard` em `modules/iam/interface/roles.guard.ts`. Tabela
+  rota e escopo executável: `modules/iam/interface/api-key-scope-routes.spec.ts`. Chave `cz_`
+  mostrada uma vez, banco só com o hash: `ApiKeyService` em
+  `modules/iam/application/api-key.service.ts`. Criação e revogação só pelo painel (JWT, ADMIN):
+  `ApiKeysController` em `modules/iam/interface/api-keys.controller.ts`.
+- Limite de requisições: `bootstrap/rate-limit.ts`.
+- Sessão por nome ou ID: `SessionRefPipe` em `modules/sessions/interface/session-ref.pipe.ts`.
+- Sessões, saúde, presença e ciclo de vida: `modules/sessions/interface/sessions.controller.ts`
+  (schema de presença em `modules/sessions/interface/dto.ts`). Status: `packages/contracts/src/index.ts`.
+- Campos da saúde: `modules/guardrail/guardrail.service.ts`; `cap_atual`: `SessionConfigService` em
+  `modules/sessions/application/session-config.service.ts`.
+- `GET /api/guardrail/{id}` avalia: `GuardrailController` em `modules/guardrail/guardrail.controller.ts`.
+- Mensagens (schemas, conversas, mensagens, busca, mídia, leitura, texto, upload, mídia por URL,
+  idempotência e trava do cold): `modules/messaging/interface/messages.controller.ts`. Ordem
+  cronológica: `modules/messaging/infrastructure/prisma-message.repository.ts`. `chatId` com e sem
+  9º dígito: `candidateJids` em `modules/messaging/application/chat-jids.ts`.
+- 409 de idempotência: `SendIntentService` em `modules/messaging/application/send-intent.service.ts`.
+  423: `SessionQuarantinedException` em `modules/guardrail/session-quarantined.exception.ts`;
+  estados que barram cold e restrição do WhatsApp: `modules/guardrail/guardrail.service.ts`. Sessão
+  fora de `WORKING` e posse perdida (`LeaseLostError`, em
+  `modules/sessions/application/session-lease.error.ts`):
+  `modules/sessions/application/session-manager.service.ts`. Conversão do erro de envio em 400:
+  `sendWithIntent` em `modules/messaging/interface/messages.controller.ts`.
+- Caixa única e o escopo `inbox:ler`: `InboxController` em
+  `modules/messaging/interface/inbox.controller.ts`; filtro 1:1 em `PrismaInboxRepository`
+  (`modules/messaging/infrastructure/prisma-inbox.repository.ts`). Preset sem `inbox:ler`:
+  `API_KEY_PRESETS` em `modules/iam/domain/api-key-scope.ts`, provado no e2e
+  `apps/gateway/test/api-key-scopes.e2e-spec.ts`.
+- Contatos: `ContactsController` em `modules/contacts/interface/contacts.controller.ts`.
+- Webhooks: `createWebhookSchema` em `modules/webhooks/interface/dto.ts`; rotas ADMIN em
+  `modules/webhooks/interface/webhooks.controller.ts`; filtro por evento e sessão em
+  `WebhookDispatcher` (`modules/webhooks/application/webhook-dispatcher.service.ts`); assinatura,
+  timeout, redirect e tentativas em `WebhookQueue`
+  (`modules/webhooks/infrastructure/webhook-queue.ts`). Envelope em ms:
+  `modules/sessions/application/session-manager.service.ts`; payload em segundos:
+  `modules/sessions/application/engine.port.ts`; ACK: `packages/contracts/src/index.ts`.
+- SSE só com o login do painel: `modules/events/interface/sse-auth.guard.ts`.
+- Campanha: `modules/campaigns/interface/campaigns.controller.ts`.
+- Erros 4xx no formato do Nest: `LoggingExceptionFilter` em `bootstrap/logging-exception.filter.ts`.
 
-Documentos: [INTEGRACAO.md](../INTEGRACAO.md) §1–§5, §7, §11–§13; skill local
-`~/.claude/skills/conexozenvo-n8n-node/` (ritmo humano, handoff e chaves de idempotência);
+Documentos: [INTEGRACAO.md](../INTEGRACAO.md) (seções 1 a 5, 7 e 11 a 15);
 [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines) (acesso em
-01/12/2026); HMAC: Node `crypto.createHmac`/`crypto.timingSafeEqual`
+01/12/2026); HMAC: Node `crypto.createHmac` e `crypto.timingSafeEqual`
 (<https://nodejs.org/docs/latest-v26.x/api/crypto.html>) e Python `hmac.compare_digest`
 (<https://docs.python.org/3/library/hmac.html>).

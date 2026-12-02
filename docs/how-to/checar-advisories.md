@@ -1,68 +1,72 @@
----
-tipo: runbook
-dono: Diogo
-revisado_em: 2026-12-01
-validade: 2026-12-25
-status: ativo
-origem: P-054 (etapa E3 — patches de segurança sem major)
----
+# Checagem de advisories de repositório
 
-# 🛡️ Checagem de advisories de REPOSITÓRIO (o que o `npm audit` não vê)
+> Última revisão: 02/12/2026 · Responsável: Diogo · Vale para: main no commit 2516b5b
 
-> **Problema:** o `npm audit` consulta só o GitHub Advisory Database global. Advisory publicado
-> **apenas no repositório** do mantenedor fica invisível. Exemplo real: **GHSA-9c5c-9qcx-q35q**
-> (nestjs/nest, `@nestjs/platform-fastify < 11.2.4`, campo `ecosystem` vazio, 404 na base global).
-> Em 25/09/2026 eram 12 advisories de repositório afetando o lockfile, 10 invisíveis ao `npm audit`.
->
-> **Solução:** `scripts/checar-advisories.mjs` + `scripts/checar-advisories.config.json`, rodando
-> todo dia às 07:23 BRT no workflow `.github/workflows/advisories.yml` **depois que ele estiver na
-> `main`** (antes disso só roda em PR), também em PR que mexe no lockfile, em `apps/gateway/package.json`,
-> no `apps/gateway/Dockerfile` ou no script, e manual via **Actions → Advisories → Run workflow**.
->
-> **O inverso também acontece:** advisory publicado só na base GLOBAL não aparece aqui. Exemplo:
-> GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6, 01/10/2026). Esse caso aparece no passo `npm audit` informativo
-> do CI (`ci.yml`, `--audit-level=high --omit=dev`). Numa rodada de atualização, rode os dois. O
-> residual global sem correção dentro das regras fica triado em P-113 (zod) e P-114 (transitivos). O
-> roteiro completo da rodada está na skill `.claude/skills/atualizar-dependencias/SKILL.md`.
+Guia para quem mantém o ConexoZenvo e precisa rodar, ler e decidir sobre o relatório de advisories de repositório, a parte que o `npm audit` não enxerga. Responde: o que o script checa, como rodar, como ler o resultado e quando aceitar um advisory.
 
-## 1. O que é checado
+## Por que existe
 
-| Tipo no config | O que é avaliado                                                                                                                                                                                                                                                                                                                                       | Exemplo                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `npm`          | Cada pacote citado no advisory × **todas** as cópias dele no `package-lock.json` (casa pelo nome; lista "a, b" vira um nome por item; nome fora do lockfile é avaliado contra o único pacote do repo ou vira aviso; `ecosystem` só é anotação)                                                                                                         | nestjs/nest, fastify/\*, Baileys |
-| `runtime`      | Componente EMBUTIDO no Node (o `fetch`/safe-fetch do gateway — fora do lockfile): com `imagem`, o undici do Node fixado no `FROM` do **estágio final** do Dockerfile (lido de `deps/undici` no repo nodejs/node naquela tag) + releases de segurança mais novas da mesma linha (`nodejs.org/dist/index.json`); estágio final sem versão exata = exit 2 | nodejs/undici                    |
-| `infra`        | Com `producao` preenchida: as faixas × essa versão. Sem ela: high/critical dos últimos `janelaInfraDias` (180)                                                                                                                                                                                                                                         | traefik, Dokploy, redis, MinIO   |
+O `npm audit` consulta só o GitHub Advisory Database global. Um advisory publicado apenas no repositório do mantenedor fica invisível para ele. Exemplo: GHSA-9c5c-9qcx-q35q (nestjs/nest, `@nestjs/platform-fastify` abaixo de 11.2.4, campo `ecosystem` vazio, sem registro na base global).
 
-Faixas de advisory de repositório são **texto livre** (`>= 12.0.0 < 12.0.2 and < 11.2.4`,
-`< 12.0.3 || < 11.2.5`, `<7.0.0-rc12,<6.7.22`, `≤ v0.29.4`, `All`, `TBD`…). O comparador próprio do
-script dá `afetada` / `nao-afetada` / `indeterminada` e, na dúvida, **nunca** diz `nao-afetada`. Faixa
-ambígua é desempatada por `patched_versions` (instalada ≥ versão corrigida da mesma major.minor → não
-afetada); sem desempate vira `indeterminada` (triagem humana). Os casos reais estão no `--autoteste`.
+O inverso também acontece: um advisory publicado só na base global não aparece neste script. Esse caso aparece no passo `npm audit` informativo do workflow `.github/workflows/ci.yml` (`npm audit --audit-level=high --omit=dev`, com `|| true`, portanto nunca quebra o CI). Numa rodada de atualização, rode os dois. O residual global sem correção dentro das regras fica registrado em [docs/PLANO.md](../PLANO.md). O roteiro da rodada de versões está em `.claude/skills/atualizar-dependencias/SKILL.md`.
 
-## 2. Rodar localmente
+## O que roda e quando
+
+| Peça         | Arquivo                                 | Papel                                                                                                        |
+| ------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Script       | `scripts/checar-advisories.mjs`         | Consulta, compara e imprime o relatório. Sem dependências: só Node (`fetch` e `fs`).                         |
+| Configuração | `scripts/checar-advisories.config.json` | Lista de repositórios (campo `repos`), aceites (campo `aceitos`) e janela de infra (`janelaInfraDias`, 180). |
+| Workflow     | `.github/workflows/advisories.yml`      | Roda o autoteste e depois o script.                                                                          |
+
+O workflow dispara em três situações:
+
+- Todo dia às 10:23 UTC (07:23 em Brasília), por `schedule`. Pendência sem aceite quebra o job.
+- Manualmente, em Actions, workflow Advisories, Run workflow. Também quebra o job se houver pendência.
+- Em pull request que mexe em `package-lock.json`, `apps/gateway/package.json`, `apps/gateway/Dockerfile`, `scripts/checar-advisories.*` ou no próprio workflow. Em PR o script roda com `--informativo`: só falha de consulta quebra.
+
+O relatório sai no stdout e no resumo do job (Actions, execução, Summary).
+
+## O que é checado
+
+A lista do config tem três tipos de repositório (campo `tipo`).
+
+| Tipo      | O que é avaliado                                                                                                                                                                                                                                                                                                                                                                                                 | Exemplo                        |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `npm`     | Cada pacote citado no advisory contra todas as cópias dele no `package-lock.json`. Casa pelo nome. Lista "a, b" vira um nome por item. Nome fora do lockfile é avaliado contra o único pacote do repositório ou vira aviso. O campo `ecosystem` só anota.                                                                                                                                                        | nestjs/nest, fastify, Baileys  |
+| `runtime` | Componente embutido no Node, fora do lockfile: o undici do Node que o `fetch` do gateway usa. Com o campo `imagem`, vale o Node fixado no `FROM` do estágio final do Dockerfile (lido de `deps/undici` no repositório nodejs/node naquela tag) e as releases de segurança mais novas da mesma linha (`nodejs.org/dist/index.json`). Estágio final sem versão exata (tag móvel ou digest puro) termina em exit 2. | nodejs/undici                  |
+| `infra`   | Com `producao` preenchida: as faixas contra essa versão. Sem ela: advisories high e critical dos últimos `janelaInfraDias` dias.                                                                                                                                                                                                                                                                                 | traefik, Dokploy, redis, MinIO |
+
+As faixas de versão dos advisories de repositório são texto livre (`>= 12.0.0 < 12.0.2 and < 11.2.4`, `< 12.0.3 || < 11.2.5`, `<7.0.0-rc12,<6.7.22`, `All`, `TBD`). O comparador do script devolve `afetada`, `nao-afetada` ou `indeterminada`. Na dúvida ele nunca diz `nao-afetada`. Faixa ambígua é desempatada por `patched_versions`: versão instalada maior ou igual à corrigida da mesma major.minor conta como não afetada. Sem desempate vira `indeterminada` e pede triagem humana. Os casos reais estão em `--autoteste`.
+
+## Rodar localmente
+
+Comandos do script, na raiz do repositório:
 
 ```bash
 node scripts/checar-advisories.mjs                    # relatório markdown no stdout
-node scripts/checar-advisories.mjs --json /tmp/a.json # + resultado em JSON
-node scripts/checar-advisories.mjs --autoteste        # comparador, offline
+node scripts/checar-advisories.mjs --json /tmp/a.json # também grava o resultado em JSON
+node scripts/checar-advisories.mjs --autoteste        # testa o comparador, offline
 node scripts/checar-advisories.mjs --informativo      # pendência não quebra (só exit 2)
 node scripts/checar-advisories.mjs --config <cópia.json> --lockfile <outro-lock.json>  # simulação
 ```
 
-Token: `GITHUB_TOKEN` → `GH_TOKEN` → `gh auth token` → sem token. **Sem token não cabe** (60 req/h;
-são 63 repos = 63 requisições por rodada em 25/09, nenhum com mais de 100 advisories) → faça
-`gh auth login` antes. **Exit:** `0` nada pendente · `1`
-pendência · `2` falha de consulta/config (API fora, rede, repo renomeado sem config atualizado).
+A variável `CHECAR_ADVISORIES_CONFIG` troca o config padrão, como o `--config`.
 
-**O Node local NÃO conta:** o runtime avaliado é o do `FROM node:26.13.1-bookworm-slim` do estágio
-final de `apps/gateway/Dockerfile` (undici 8.12.4); `ARG` e espelho de registry são resolvidos. Se o
-estágio final voltar a uma tag móvel (ou digest puro), a rodada sai com **exit 2** — a versão de
-produção ficaria ao acaso do cache do build. Advisory novo do undici ou release de segurança do Node
-(`security: true` em `nodejs.org/dist/index.json`) mais nova que a fixada → **subir o `FROM` nos DOIS
-estágios** (não há aceite para isso) e conferir o `Runtime: Node …` no log de boot depois do deploy.
-Release comum mais nova vira **aviso**: a tag exata deixa de receber rebuild da base Debian.
+O token vem de `GITHUB_TOKEN`, depois `GH_TOKEN`, depois `gh auth token`. Sem token o limite é de 60 requisições por hora e uma rodada faz uma requisição por repositório da lista (64 entradas no config em 02/12/2026), então faça `gh auth login` antes.
 
-Comando manual equivalente para UM repo (útil para conferir o script):
+Códigos de saída:
+
+| Código | Significado                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `0`    | Nada pendente.                                                                                                               |
+| `1`    | Pendência: advisory afetando ou indeterminado sem aceite válido, ou advisory de infra high/critical novo e não reconhecido.  |
+| `2`    | Falha de consulta ou de config (API fora, rede, repositório renomeado sem config atualizado). Nunca fica verde por silêncio. |
+
+O Node da sua máquina não conta. O runtime avaliado é o do `FROM node:26.13.1-bookworm-slim` do estágio final de `apps/gateway/Dockerfile`, que traz o undici 8.12.4. O script resolve `ARG`, espelho de registry (`mirror.gcr.io/library/node`) e estágio que herda de outro.
+
+Quando sair advisory novo do undici ou release de segurança do Node (`security: true` em `nodejs.org/dist/index.json`) mais nova que a fixada, suba o `FROM` nos dois estágios do `apps/gateway/Dockerfile` (não existe aceite para isso) e confira `Runtime: Node ...` no log de boot depois do deploy. Release comum mais nova vira só aviso: a tag exata deixa de receber rebuild da base Debian.
+
+Comando manual equivalente para um repositório, útil para conferir o script:
 
 ```bash
 gh api 'repos/nestjs/nest/security-advisories?state=published&per_page=100' --paginate \
@@ -70,142 +74,110 @@ gh api 'repos/nestjs/nest/security-advisories?state=published&per_page=100' --pa
         (.vulnerabilities[]? | "\(.package.name) \(.vulnerable_version_range) → \(.patched_versions)")] | @tsv'
 ```
 
-### Prova nativa de sharp (P-105, 02/10/2026)
+## Provar o binário nativo de sharp
 
-Advisory e lock corrigidos precisam da prova do binário utilizado: Baileys carrega sharp
-somente ao executar helpers de imagem. `scripts/smoke-sharp.cjs` exige sharp >= 0.35.5 e
-librsvg >= 2.63.2, processa PNG/SVG sintéticos sem recursos externos e confere seis JPEGs
-por formato, dimensões e pixels. O Dockerfile executa após prune, como node e sem rede;
-o script temporário é removido da imagem final. Execute a partir de `apps/gateway`
-para resolver as dependências do workspace; para repetir no artefato final, forneça o
-script pela entrada padrão a partir da raiz, sem iniciar o entrypoint do gateway:
+O Baileys só carrega o sharp ao processar imagens, então o import sozinho não prova que o binário funciona. O script `scripts/smoke-sharp.cjs` exige sharp no mínimo 0.35.5 e librsvg no mínimo 2.63.2, processa PNG e SVG sintéticos e confere seis JPEGs por formato, dimensões e pixels. O `apps/gateway/Dockerfile` o executa depois do `npm prune`, como usuário `node` e com `--network=none`, e remove o script da imagem final.
+
+Para repetir fora do Docker, rode a partir de `apps/gateway`, que resolve as dependências do workspace:
 
 ```bash
 (cd apps/gateway && node ../../scripts/smoke-sharp.cjs)
-docker run --rm -i --platform linux/amd64 --network none --user node \
-  --entrypoint node -w /app/apps/gateway conexozenvo:p105-amd64 < scripts/smoke-sharp.cjs
 ```
 
-A tag acima é a imagem local testada, substituível por outro artefato recém-construído.
-Prova de 02/10: darwin/arm64 e Linux x64/glibc 2.36, sharp 0.35.5/rsvg 2.63.2/vips 8.18.7;
-outros targets não testados. Advisories estrito passou de uma pendência para zero sem
-aceite novo; npm audit permaneceu exit 1 com residual idêntico, acompanhado em P-106.
-[Fontes/gates/limites](../sessions/DONE-2026-10-02-1043-e21-sharp-p105.md). Não comprova deploy
-ou versão produtiva.
+## Ler o relatório
 
-## 3. Ler o relatório
+- Resultado, no topo: `nada pendente`, `N pendência(s)` ou `falha de consulta`.
+- Runtime: qual Node e qual undici entraram na conta. É o do `FROM` do Dockerfile. A imagem em produção só segue esse pin depois do deploy que o levar: confira `Runtime: Node ...` no log de boot ou `node -p process.versions` no container.
+- Achados: linha `PENDENTE` é afetada ou indeterminada sem aceite válido. `aceito até ...` é aceite vigente, com o motivo. A coluna `onde` mostra o caminho no lockfile, `N cópias` ou `(só dev)`.
+- Infra sem versão de produção: as `Novas` falham (publicadas ou atualizadas depois do reconhecimento, marcadas como atualizadas após o reconhecimento). As `Reconhecidas` ficam recolhidas, pendentes da B-007 em [docs/STATUS.md](../STATUS.md).
+- Cobertura: dependência direta de runtime de `apps/gateway/package.json` sem repositório no config.
+- Avisos: aceite vencido, inválido ou sem uso; repositório redirecionado (renomeado); token recusado; advisories de pacote fora do lockfile (por exemplo `@nestjs/microservices`); Node fixado atrás da linha corrente.
 
-Aparece no stdout e no **resumo do job** (Actions → execução → Summary).
+## Aceitar um advisory
 
-- **Resultado** (topo): `✅ nada pendente`, `❌ N pendência(s)` ou `⚠️ falha de consulta`.
-- **Runtime**: qual Node/undici entrou na conta — o do `FROM` do Dockerfile (produção a partir do
-  deploy que levar o pin; a imagem de 15/09 usou a tag móvel: conferir `Runtime: Node …` no log de
-  boot ou `node -p process.versions` no container — B-007).
-- **Achados**: linha `PENDENTE` = afetada/indeterminada sem aceite válido; `aceito até …` = aceite
-  vigente (com o motivo). `onde` mostra o caminho no lockfile, `N cópias` ou `(só dev)`.
-- **Infra sem versão de produção**: `Novas` falham (publicadas ou **atualizadas** depois do
-  reconhecimento — `⚠️ atualizado após o reconhecimento — releia`); `Reconhecidas` (recolhidas) são
-  advisories já lidos, pendentes da B-007.
-- **Cobertura**: dependência direta de runtime de `apps/gateway/package.json` sem repo no config.
-- **Avisos**: aceite vencido/inválido/sem uso, repo redirecionado (renomeado), token recusado,
-  advisories de pacote fora do lockfile (ex.: `@nestjs/microservices`), Node fixado atrás da linha.
+A decisão é do dono. Só aceite quando o advisory não se aplica ao uso do gateway ou quando a correção exige uma major fora do escopo. A entrada vai no campo `aceitos` do config. O campo está vazio em 02/12/2026.
 
-## 4. Aceitar um advisory (npm/runtime) — decisão do **dono**
-
-Só quando o advisory **não se aplica** ao uso do gateway ou o fix exige major fora do escopo. Entrada
-em `aceitos` do config:
+Formato da entrada (valores de exemplo, sem aceite vigente):
 
 ```json
 {
   "ghsa": "GHSA-p68q-wchp-6fh7",
   "pacote": "fastify",
-  "motivo": "por que não se aplica AQUI (com arquivo:linha/grep) + o que libera o fix",
+  "motivo": "por que não se aplica AQUI (com arquivo e grep) e o que libera a correção",
   "revisarAte": "2026-11-30"
 }
 ```
 
-- `pacote` = nome npm; no runtime, `undici`; em infra com `producao`, o `owner/repo`.
-- `revisarAte` (AAAA-MM-DD, vale o dia inteiro): **vencido ou inválido volta a falhar**. Prazo curto
-  (≤ ~2 meses) — o objetivo é revisar, não esquecer.
-- Motivo técnico **verificável**, não "baixo risco". Os sete aceites de Fastify 5.11.3
-  foram removidos na E18 (D-044): Fastify 5.12.5 cobre as versões corrigidas conferidas
-  nos advisories oficiais. O JSON acima é apenas exemplo, não aceite vigente.
-- Aceite sem achado correspondente aparece em **Avisos** → remova do config.
-- **Antes de propor aceite**, veja se existe correção patch/minor do transitivo que o pai pina: um
-  override escopado no `package.json` raiz resolve sem esperar o mantenedor. Armadilha (P-112,
-  01/12/2026): o npm 11.12.1 **não aplica** override novo a dependência de workspace quando o lock já
-  existe, e apagar a entrada do lock re-resolve a versão velha. Confira sempre com `npm ls <pacote>`.
-  Se não pegou, edite a entrada do lock (`version`/`resolved`/`integrity` do registry, só com deps
-  iguais), prove com `npm ci` + `npm install` (não pode voltar) e ponha um piso na guarda
-  `scripts/verificar-deps-runtime.cjs`. O `npm ls` passa a acusar `invalid` nessa entrada.
+- `pacote` é o nome npm. No runtime é `undici`. Em infra com `producao`, é `owner/repo`.
+- `revisarAte` (AAAA-MM-DD) vale o dia inteiro. Aceite vencido ou inválido volta a falhar. Use prazo curto, de até cerca de dois meses: o objetivo é revisar, não esquecer.
+- O motivo precisa ser técnico e verificável, não "baixo risco".
+- Aceite sem achado correspondente aparece em Avisos: remova do config.
 
-## 5. Infra: reconhecer e, depois da B-007, preencher `producao`
+Antes de propor aceite, veja se existe correção patch ou minor do pacote transitivo que o pai fixa. Um override escopado no `package.json` da raiz resolve sem esperar o mantenedor. Armadilha registrada como P-112 em [docs/PLANO.md](../PLANO.md): o npm 11.12.1 não aplica um override novo a dependência de workspace quando o lock já existe, e apagar a entrada do lock re-resolve a versão velha. Confira sempre com `npm ls <pacote>`. Se o override não pegou:
 
-Cada repo `infra` tem `producao` (versão ou `null`), `devCi` (informativo), `reconhecidoEm` e
-`motivoReconhecimento`.
+1. Edite a entrada do lock (`version`, `resolved` e `integrity` do registry), só se as dependências forem iguais.
+2. Prove com `npm ci` e depois `npm install`: a versão não pode voltar.
+3. Ponha um piso na guarda `scripts/verificar-deps-runtime.cjs`.
 
-- **`producao: null`** (hoje, todos): high/critical dos últimos 180 dias aparecem. `reconhecidoEm` é o
-  **instante** (ISO em UTC, ex.: `"2026-09-25T16:21:13Z"`) em que a lista foi lida: publicados **e**
-  atualizados até ele ficam em "Reconhecidas" sem falhar; publicados ou atualizados **depois** (mesmo
-  no mesmo dia, ou um antigo que o mantenedor mexeu) falham. Data no futuro é erro de config.
-  Leu o relatório e decidiu? Copie o instante da linha **Rodada** do relatório lido para
-  `reconhecidoEm` e atualize o motivo.
-- **Quando a B-007 trouxer as versões** (`traefik version`, versão do painel Dokploy, `INFO server` do
-  Redis, imagem do MinIO): preencha `"producao": "3.6.7"` (sem `v`). A partir daí o repo é avaliado
-  como npm: **toda** faixa que pega a versão falha até atualizar a infra ou aceitar
-  (`"pacote": "traefik/traefik"`). O `reconhecidoEm` deixa de ser usado.
-- MinIO: a produção é o community arquivado (`minio/minio`, B-006). O fork do dev/CI (`pgsty/minio`,
-  hoje redirecionado para `pgsty/silo`) não publica advisories — correções saem nas release notes.
+O `npm ls` passa a acusar `invalid` nessa entrada. As decisões de dependência estão em [docs/DECISOES_TECNICAS.md](../DECISOES_TECNICAS.md).
 
-## 6. Node e undici
+## Infra e reconhecimento das versões de produção
 
-`nodejs/node` **não publica** advisories de repositório (0 em 25/09/2026, `gh api
-repos/nodejs/node/security-advisories`). A fonte oficial de segurança do Node é
-<https://nodejs.org/en/blog/vulnerability> (há feed RSS). O undici embutido é coberto pelo tipo
-`runtime` (advisories de `nodejs/undici`), na versão que vem com o Node fixado no Dockerfile, e as
-releases de segurança do próprio Node são lidas de `nodejs.org/dist/index.json` (campo `security`).
-**Troca assumida com o pin (D-023):** o Node de produção não sobe mais sozinho com o cache do build —
-o gatilho para subir o `FROM` é esse alerta. Tabela útil (conferida em 25/09 em
-`deps/undici/src/package.json` de cada tag): Node 26.8.0/26.8.1 → undici 8.10.0; 26.8.2, 26.9.0 e
-26.10.0 → 8.10.2; 26.13.1 → 8.12.4 (conferido em 30/11 nas notas da
-[v26.13.1](https://github.com/nodejs/node/releases/tag/v26.13.1), release de segurança).
+Cada repositório `infra` tem `producao` (versão ou `null`), `devCi` (informativo), `reconhecidoEm` e `motivoReconhecimento`. Em 02/12/2026 os cinco repositórios de infra do config (traefik, Dokploy, redis, MinIO e o fork do MinIO do dev) têm `producao: null`.
 
-## 7. Quando revisar a lista de repos
+Com `producao: null`, a regra é esta:
 
-- Entrou dependência de **runtime** nova em `apps/gateway/package.json` → a seção **Cobertura** avisa;
-  inclua `{ "repo": "owner/repo", "tipo": "npm", "pacotes": ["nome"] }` (o owner/repo está no campo
-  `repository` de `node_modules/<pkg>/package.json` — confira com `gh api repos/<o>/<r>`, porque o
-  campo às vezes aponta nome antigo: `prisma/prisma` → `prisma/orm`, `siimon/prom-client` →
-  `prometheus/client_js`).
-- **Aviso de redirecionamento (HTTP 301)** → repo renomeado/transferido: troque pelo nome novo.
-- Nova peça de infra em produção → novo repo `infra`.
+- Aparecem os advisories high e critical dos últimos 180 dias.
+- `reconhecidoEm` é o instante (ISO em UTC) em que a lista foi lida. Advisories publicados ou atualizados até esse instante ficam em "Reconhecidas" sem falhar. Os publicados ou atualizados depois falham, mesmo no mesmo dia. Data no futuro é erro de config.
 
-## 8. Notificação de falha (cron)
+### Como reconhecer a lista de infra
 
-- O e-mail de falha de workflow agendado vai para **quem criou o workflow ou alterou o `cron` por
-  último** (quem reativar um workflow desativado passa a receber).
-- Só chega se essa pessoa ligou o e-mail de Actions (o padrão é não notificar): **Settings →
-  Notifications → System → Actions → marcar "Email" e "Only notify for failed workflows" → Save**.
-- Em repositório **público**, workflow agendado é desativado após 60 dias sem atividade no repo.
-- `schedule` e `workflow_dispatch` só funcionam com o arquivo na **branch padrão** (`main`).
+1. Rode o script e leia as linhas `Novas` do relatório.
+2. Copie o instante da linha Rodada do relatório lido para `reconhecidoEm`.
+3. Atualize `motivoReconhecimento`.
 
-## Fontes (conferidas em 25/09/2026)
+### Como preencher a versão de produção
 
-- REST — List repository security advisories (parâmetros `state`, `per_page`, cursor; campos
-  `vulnerable_version_range`/`patched_versions`; `ecosystem` documentado como enum, mas os dados
-  reais trazem `''` e `typescript`): <https://docs.github.com/en/rest/security-advisories/repository-advisories>
-- Paginação pelo header `link` (`rel="next"`): <https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api>
-- Rate limit (60/h sem token; 1.000/h por repo com `GITHUB_TOKEN`; 403/429 ao estourar):
-  <https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api>
-- `gh api` (`--paginate`, `--jq`, `--slurp`): <https://cli.github.com/manual/gh_api>
-- `schedule` (branch padrão, atrasos na virada da hora, 60 dias, quem recebe) e `workflow_dispatch`:
-  <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows>
+Quando o dono trouxer as versões de produção (B-007, em [docs/STATUS.md](../STATUS.md): `traefik version`, versão do painel Dokploy, `INFO server` do Redis, imagem do MinIO):
+
+1. Preencha `"producao": "3.6.7"` (formato de exemplo, sem o `v`).
+2. A partir daí o repositório é avaliado como `npm`: toda faixa que pega a versão falha até atualizar a infra ou aceitar (`"pacote": "traefik/traefik"`).
+3. O `reconhecidoEm` deixa de ser usado.
+
+O MinIO de produção é o community arquivado (`minio/minio`, B-006). O fork do dev e do CI (`pgsty/minio`, redirecionado para `pgsty/silo`) não publica advisories: as correções saem nas release notes.
+
+## Node e undici
+
+O repositório `nodejs/node` não publica advisories de repositório. A fonte oficial de segurança do Node é <https://nodejs.org/en/blog/vulnerability>, que tem feed RSS. O undici embutido é coberto pelo tipo `runtime` (advisories de `nodejs/undici`), na versão que acompanha o Node fixado no Dockerfile. As releases de segurança do próprio Node são lidas de `nodejs.org/dist/index.json` (campo `security`).
+
+O Node de produção não sobe mais sozinho com o cache do build (decisão D-023 em [docs/DECISOES_TECNICAS.md](../DECISOES_TECNICAS.md)): o gatilho para subir o `FROM` é o alerta deste script. Relação conferida entre a tag do Node e o undici embutido (arquivo `deps/undici/src/package.json` de cada tag):
+
+| Node                     | undici |
+| ------------------------ | ------ |
+| 26.8.0 e 26.8.1          | 8.10.0 |
+| 26.8.2, 26.9.0 e 26.10.0 | 8.10.2 |
+| 26.13.1                  | 8.12.4 |
+
+## Quando revisar a lista de repositórios
+
+- Entrou dependência de runtime nova em `apps/gateway/package.json`: a seção Cobertura avisa. Inclua `{ "repo": "owner/repo", "tipo": "npm", "pacotes": ["nome"] }`. O owner e o repositório estão no campo `repository` de `node_modules/<pacote>/package.json`. Confira com `gh api repos/<owner>/<repo>`, porque o campo às vezes aponta nome antigo (`prisma/prisma` virou `prisma/orm`; `siimon/prom-client` virou `prometheus/client_js`).
+- Aviso de redirecionamento (HTTP 301): o repositório foi renomeado ou transferido. Troque pelo nome novo.
+- Peça nova de infra em produção: inclua um repositório `infra`.
+
+## Notificação de falha do cron
+
+- O e-mail de falha de workflow agendado vai para quem criou o workflow ou alterou o `cron` por último. Quem reativar um workflow desativado passa a receber.
+- Só chega se essa pessoa ligou o e-mail de Actions (o padrão é não notificar). No GitHub: Settings, Notifications, System, Actions, marcar "Email" e "Only notify for failed workflows", Save.
+- Em repositório público, o GitHub desativa o workflow agendado após 60 dias sem atividade no repositório.
+- `schedule` e `workflow_dispatch` só funcionam com o arquivo na branch padrão (`main`).
+
+## Fontes
+
+- REST, List repository security advisories (parâmetros `state` e `per_page`, campos `vulnerable_version_range` e `patched_versions`; `ecosystem` documentado como enum, mas os dados reais trazem vazio e `typescript`): <https://docs.github.com/en/rest/security-advisories/repository-advisories>
+- Paginação pelo header `link`: <https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api>
+- Rate limit (60 por hora sem token; 1.000 por hora por repositório com `GITHUB_TOKEN`): <https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api>
+- `gh api` (`--paginate`, `--jq`): <https://cli.github.com/manual/gh_api>
+- `schedule` e `workflow_dispatch`: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows>
 - Notificações de workflow: <https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs>
-  e <https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications>
-- `permissions` (não listadas viram `none`) e `concurrency`:
-  <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax>
-- Resumo do job (`GITHUB_STEP_SUMMARY`, 1 MiB por step):
-  <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands>
-- `setup-node` `check-latest` (sem ele, usa a versão em cache do runner):
-  <https://github.com/actions/setup-node/blob/v4.4.0/docs/advanced-usage.md#check-latest-version>
+- Resumo do job (`GITHUB_STEP_SUMMARY`, 1 MiB por step): <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands>
 - Segurança do Node: <https://nodejs.org/en/blog/vulnerability>

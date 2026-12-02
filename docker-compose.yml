@@ -2,7 +2,7 @@ name: whatsapp-gateway-dev
 
 # Infraestrutura local de desenvolvimento (Postgres + Redis + MinIO).
 # A aplicação (gateway) e o dashboard rodam no host via `npm run dev`.
-# Em produção, o deploy é no Dokploy (ver PROMPT-MESTRE-WHATSAPP-GATEWAY.md §19).
+# Em produção, o deploy é no Dokploy (ver docs/MANUTENCAO.md, seção "Deploy e volta de versão").
 
 services:
   postgres:

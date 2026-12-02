@@ -100,7 +100,7 @@ RUN --network=none cd /app/apps/gateway && gosu node node /tmp/guardas/smoke-sha
     && rm -rf /tmp/guardas
 
 EXPOSE 3000
-# Healthcheck da imagem. Manter Health Check do Swarm VAZIO (B-004; docs/deploy-dokploy.md).
+# Healthcheck da imagem. Manter Health Check do Swarm VAZIO (B-004; docs/MANUTENCAO.md, seção "Deploy e volta de versão").
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -fsS http://127.0.0.1:3000/health || exit 1
 
