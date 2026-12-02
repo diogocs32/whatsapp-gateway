@@ -2497,7 +2497,7 @@ export class WWebJSEngine implements IEngine {
 
   // Merge automático @lid → telefone (como o WAHA): resolve via Store interno do WhatsApp Web e, ao
   // descobrir o número, funde a conversa (retroativo) e registra o par no diretório. Mantém o @lid
-  // puro se o Store não souber o número (contato anônimo). Ver docs/motores-whatsapp.md.
+  // puro se o Store não souber o número (contato anônimo). Ver docs/FSD.md (Motores de WhatsApp).
   private async resolveNumberJid(rawId: string): Promise<string> {
     if (!rawId.endsWith('@lid')) return rawId;
     const cached = this.lidToPnCache.get(rawId);

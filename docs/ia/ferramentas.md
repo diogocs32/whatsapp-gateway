@@ -1,12 +1,14 @@
 # Ferramentas para function calling
 
-> Como usar [ferramentas.json](ferramentas.json) com OpenAI, Anthropic e Gemini. As regras de uso
-> (cold, idempotência, 423, handoff) estão no [guia](README.md#4-regras-que-a-ia-deve-seguir) e
-> também nas `description` de cada ferramenta, que são o que o modelo lê.
->
-> Dono: equipe do gateway · Conferido em 01/12/2026.
+> Última revisão: 02/12/2026 · Responsável: Diogo · Vale para: main no commit 2516b5b
 
-## 1. O formato neutro
+Para quem liga um modelo da OpenAI, da Anthropic ou do Gemini ao ConexoZenvo por function calling.
+Responde como usar [ferramentas.json](ferramentas.json) em cada provedor e como escrever o executor
+que chama o gateway. As regras de uso (cold, idempotência, 423, handoff) estão no
+[guia, seção 4](README.md) e também nas `description` de cada ferramenta, que são o que o modelo
+lê.
+
+## 1 O formato neutro
 
 Cada item de `ferramentas[]` tem:
 
@@ -16,7 +18,7 @@ Cada item de `ferramentas[]` tem:
 | `description`  | o que faz, quando usar e o que fazer em cada erro                                          |
 | `input_schema` | JSON Schema dos argumentos que o **modelo** preenche                                       |
 | `http`         | rota real: `method`, `path`, `path_params`, `query_params`, `body_params` e `body_fixed`   |
-| `source`       | arquivo:linha do controller no gateway                                                     |
+| `source`       | arquivo e método do handler no controller do gateway, na data de `conferido_em`            |
 
 `body_fixed` é o que o **executor** sempre manda e o modelo nunca escolhe. Hoje ele fixa o `cold`:
 `conexozenvo_responder_texto` e `conexozenvo_enviar_midia_url` mandam `cold: false`, e
@@ -24,29 +26,32 @@ Cada item de `ferramentas[]` tem:
 (responder ou abrir conversa), nunca a flag. Mescle `body_fixed` **por último** para que nenhum
 argumento do modelo o sobrescreva.
 
-As 11 ferramentas (o campo `http.escopo` diz o escopo de chave de API que libera cada rota —
-P-121; todas cabem no preset **Atendimento / IA**, provado no e2e
-`apps/gateway/test/api-key-scopes.e2e-spec.ts`):
+As 11 ferramentas (o campo `http.escopo` de cada uma diz o escopo de chave de API que libera a rota,
+P-121; a tabela rota e escopo está no [INTEGRACAO, seção 1.1](../INTEGRACAO.md); todas cabem no
+preset **Atendimento / IA**, provado no e2e `apps/gateway/test/api-key-scopes.e2e-spec.ts`):
 
-| Ferramenta                           | Rota                                                             | Escopo                  |
-| ------------------------------------ | ---------------------------------------------------------------- | ----------------------- |
-| `conexozenvo_listar_sessoes`         | `GET /api/sessions`                                              | `sessoes:ler`           |
-| `conexozenvo_saude_sessao`           | `GET /api/sessions/{sessao}/health`                              | `saude:ler`             |
-| `conexozenvo_listar_conversas`       | `GET /api/sessions/{sessao}/messages/conversations`              | `mensagens:ler`         |
-| `conexozenvo_listar_mensagens`       | `GET /api/sessions/{sessao}/messages`                            | `mensagens:ler`         |
-| `conexozenvo_verificar_numeros`      | `POST /api/sessions/{sessao}/contacts/check`                     | `contatos:verificar`    |
-| `conexozenvo_buscar_contato`         | `GET /api/sessions/{sessao}/contacts/directory`                  | `contatos:ler`          |
-| `conexozenvo_marcar_lida`            | `POST /api/sessions/{sessao}/messages/{msgId}/read`              | `mensagens:marcar-lida` |
-| `conexozenvo_digitando`              | `POST /api/sessions/{sessao}/presence`                           | `presenca`              |
-| `conexozenvo_responder_texto`        | `POST /api/sessions/{sessao}/messages/text` (`cold: false`)      | `mensagens:enviar`      |
-| `conexozenvo_primeiro_contato_texto` | `POST /api/sessions/{sessao}/messages/text` (`cold: true`)       | `mensagens:enviar`      |
-| `conexozenvo_enviar_midia_url`       | `POST /api/sessions/{sessao}/messages/media-url` (`cold: false`) | `mensagens:enviar`      |
+| Ferramenta                           | Rota                                                             |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `conexozenvo_listar_sessoes`         | `GET /api/sessions`                                              |
+| `conexozenvo_saude_sessao`           | `GET /api/sessions/{sessao}/health`                              |
+| `conexozenvo_listar_conversas`       | `GET /api/sessions/{sessao}/messages/conversations`              |
+| `conexozenvo_listar_mensagens`       | `GET /api/sessions/{sessao}/messages`                            |
+| `conexozenvo_verificar_numeros`      | `POST /api/sessions/{sessao}/contacts/check`                     |
+| `conexozenvo_buscar_contato`         | `GET /api/sessions/{sessao}/contacts/directory`                  |
+| `conexozenvo_marcar_lida`            | `POST /api/sessions/{sessao}/messages/{msgId}/read`              |
+| `conexozenvo_digitando`              | `POST /api/sessions/{sessao}/presence`                           |
+| `conexozenvo_responder_texto`        | `POST /api/sessions/{sessao}/messages/text` (`cold: false`)      |
+| `conexozenvo_primeiro_contato_texto` | `POST /api/sessions/{sessao}/messages/text` (`cold: true`)       |
+| `conexozenvo_enviar_midia_url`       | `POST /api/sessions/{sessao}/messages/media-url` (`cold: false`) |
 
 **Chave do executor:** crie no painel uma chave **Atendimento / IA** (recomendada) só para o agente.
 Ela recebe 403 em ciclo de vida de sessão, webhooks, proxies, guard-rail, grupos e campanhas, então
 uma ferramenta inventada ou um prompt injetado não apaga sessão nem cadastra webhook. Para o
 "Só leitura" abaixo, a chave **Somente leitura** basta (ela não tem `contatos:verificar`: tire
-`conexozenvo_verificar_numeros`). Escopos e regra: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
+`conexozenvo_verificar_numeros`). Nenhuma ferramenta usa a caixa única (`/api/inbox/*`), que a
+chave "Atendimento / IA" não alcança. Escopos e regra: [INTEGRACAO, seção 1.1](../INTEGRACAO.md).
+Até o próximo deploy do gateway, a produção não tem escopos e toda chave é Completa
+([guia](README.md)).
 
 ### Quais expor a cada agente
 
@@ -57,14 +62,14 @@ uma ferramenta inventada ou um prompt injetado não apaga sessão nem cadastra w
   pedido explícito do operador (está na `description`).
 - **Só leitura** (resumos, relatórios): as seis primeiras.
 
-### O que ficou de fora, de propósito
+### O que ficou de fora de propósito
 
 Ciclo de vida da sessão (start/stop/restart/logout/QR/apagar), guard-rail (quarentena, ativar,
 config), webhooks, campanhas, grupos e perfil. São ações do operador, com risco para o número ou
 para a operação; uma chamada errada de um modelo derruba sessão ou muda a proteção. Se precisar,
 chame essas rotas fora do modelo (painel ou script revisado).
 
-## 2. Executor mínimo (Node 22+)
+## 2 Executor mínimo em Node 22 ou mais novo
 
 O modelo só devolve `name` e argumentos; quem chama o gateway é o seu código. Exemplo:
 
@@ -121,9 +126,9 @@ export async function executar(nome, args) {
 
 Nunca devolva ao modelo os headers da requisição (a chave está neles) e não registre `init` em log.
 
-## 3. OpenAI
+## 3 OpenAI
 
-**Chat Completions** — `tools[]` com o objeto `function`:
+**Chat Completions:** `tools[]` com o objeto `function`:
 
 ```js
 const tools = ferramentas.map((f) => ({
@@ -138,7 +143,7 @@ const tools = ferramentas.map((f) => ({
 // resposta: choices[0].message.tool_calls[i].function.{name, arguments (string JSON)}
 ```
 
-**Responses API** — a mesma definição sem o objeto `function` aninhado:
+**Responses API:** a mesma definição sem o objeto `function` aninhado:
 
 ```js
 const tools = ferramentas.map((f) => ({
@@ -152,9 +157,9 @@ const tools = ferramentas.map((f) => ({
 `strict: true` exige `additionalProperties: false` em todo objeto e **todos** os campos em
 `required` (os opcionais viram `["tipo", "null"]`); o schema daqui deixa os opcionais fora de
 `required`. Use sem `strict` ou converta antes. O ChatGPT (GPT com Actions) é outro caminho e
-precisa de OpenAPI: ver [outros-agentes.md](outros-agentes.md#chatgpt-gpt-com-actions).
+precisa de OpenAPI: ver [outros-agentes.md, seção ChatGPT com Actions](outros-agentes.md).
 
-## 4. Anthropic (Claude)
+## 4 Anthropic e Claude
 
 ```js
 const tools = ferramentas.map((f) => ({
@@ -169,7 +174,7 @@ const tools = ferramentas.map((f) => ({
 
 O nome precisa casar com `^[a-zA-Z0-9_-]{1,128}$` (os daqui casam).
 
-## 5. Gemini
+## 5 Gemini
 
 Na API `generateContent`, as declarações ficam em `tools[].function_declarations`. Use
 `parametersJsonSchema`, que aceita JSON Schema; o campo `parameters` segue o subconjunto do OpenAPI
@@ -191,7 +196,7 @@ const tools = [
 
 Nome da função: letras, números, `_`, `:`, `.` e `-`, até 128 caracteres.
 
-## 6. Conferir o arquivo
+## 6 Conferir o arquivo
 
 ```bash
 node -e "const f=JSON.parse(require('fs').readFileSync('docs/ia/ferramentas.json','utf8')).ferramentas; console.log(f.length, f.map(x=>x.name).join(' '))"
@@ -202,8 +207,8 @@ onde conferir).
 
 ## Fontes
 
-- Rotas, limites e campos: ver `source` de cada ferramenta e as [Fontes do guia](README.md#fontes).
-  `cold` e gate: `apps/gateway/src/modules/messaging/interface/messages.controller.ts:254-264`.
+- Rotas, limites e campos: ver `source` de cada ferramenta e a seção Fontes do [guia](README.md).
+  `cold` e trava do guard-rail: `apps/gateway/src/modules/messaging/interface/messages.controller.ts`.
 - OpenAI Chat Completions, `tools[].function` (`name` até 64 caracteres, `parameters`, `strict`):
   <https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create>;
   Responses API e regras do `strict`: <https://developers.openai.com/api/docs/guides/function-calling>

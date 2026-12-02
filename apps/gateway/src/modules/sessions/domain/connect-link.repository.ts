@@ -49,7 +49,7 @@ export interface ConnectLinkRepository {
   ): Promise<boolean>;
   touchSeen(id: string, now: Date): Promise<void>;
   // Houve WORKING na timeline da sessão desde `since`? (leitura dedicada de wa_session_events,
-  // tabela da observabilidade — permitido pela ARQUITETURA: só leitura.)
+  // tabela da observabilidade — permitido pelas regras de docs/MANUTENCAO.md: só leitura.)
   hasWorkingSince(sessionId: string, since: Date): Promise<boolean>;
 }
 

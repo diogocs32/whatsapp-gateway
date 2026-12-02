@@ -1,11 +1,12 @@
 # ConexoZenvo no Hermes Agent
 
-> Instalar, configurar e testar a skill
-> [`conexozenvo-whatsapp`](../../integracoes/hermes/conexozenvo-whatsapp/SKILL.md) no Hermes Agent.
-> Conferido contra o Hermes **v0.23.2** instalado em `~/.hermes/hermes-agent` (código e docs do
-> próprio Hermes, seção [Fontes](#fontes)). Regras de uso do gateway: [guia](README.md).
->
-> Dono: equipe do gateway · 01/12/2026.
+> Última revisão: 02/12/2026 · Responsável: Diogo · Vale para: main no commit 2516b5b
+
+Para quem usa o Hermes Agent e quer operar WhatsApp pelo ConexoZenvo. Responde como instalar,
+configurar e testar a skill
+[`conexozenvo-whatsapp`](../../integracoes/hermes/conexozenvo-whatsapp/SKILL.md). Conferido em
+01/12/2026 contra o Hermes **v0.23.2**, no código e na documentação do próprio Hermes (seção
+[Fontes](#fontes)). Regras de uso do gateway: [guia](README.md).
 
 ## O que a skill faz
 
@@ -20,16 +21,16 @@ Requisitos: toolset `terminal` ativo (a skill declara `requires_toolsets: [termi
 `CONEXOZENVO_API_KEY`. O campo `prerequisites.commands` é só informativo na v0.23.2 (o Hermes não
 o verifica).
 
-## 1. Instalar
+## 1 Instalar
 
 Escolha **uma** das duas formas. Se as duas existirem, a cópia local vence (precedência do Hermes:
 projeto → `~/.hermes/skills/` → `skills.create_dir` → `skills.external_dirs`), e a outra fica
 escondida com um aviso no log.
 
-### Forma A — copiar para `~/.hermes/skills/social-media/`
+### Forma A cópia na pasta de skills do Hermes
 
 ```bash
-REPO=~/Projects/conexozenvo   # onde está o checkout do ConexoZenvo
+REPO=<caminho-do-checkout-do-conexozenvo>
 mkdir -p ~/.hermes/skills/social-media
 cp -R "$REPO/integracoes/hermes/conexozenvo-whatsapp" ~/.hermes/skills/social-media/
 ```
@@ -37,14 +38,14 @@ cp -R "$REPO/integracoes/hermes/conexozenvo-whatsapp" ~/.hermes/skills/social-me
 Para atualizar, copie de novo depois de um `git pull`. A cópia é sua: o Hermes pode editá-la (por
 exemplo, quando o curador ou o agente fazem `skill_manage`).
 
-### Forma B — apontar o diretório externo para o repo
+### Forma B diretório externo apontando para o repositório
 
 Em `~/.hermes/config.yaml`:
 
 ```yaml
 skills:
   external_dirs:
-    - ~/Projects/conexozenvo/integracoes/hermes
+    - <caminho-do-checkout-do-conexozenvo>/integracoes/hermes
 ```
 
 - Aponte para `integracoes/hermes`, **não** para a raiz do repo: o Hermes varre a pasta inteira
@@ -63,7 +64,7 @@ hermes skills list | grep conexozenvo
 
 Dentro de uma sessão, a skill também aparece como comando `/conexozenvo-whatsapp`.
 
-## 2. Guardar a URL e a chave
+## 2 Guardar a URL e a chave
 
 O Hermes trata as variáveis de `required_environment_variables` assim: pede o valor com segurança
 quando a skill é carregada na **CLI local**, guarda em `~/.hermes/.env`, nunca mostra o valor ao
@@ -72,9 +73,14 @@ com ambiente limpo: só passam as variáveis declaradas pela skill ou listadas e
 `terminal.env_passthrough`.
 
 1. **Crie uma chave só para o Hermes** no painel do ConexoZenvo: **API keys** → **+ Nova chave** →
-   nome `hermes-<seu-nome>` → deixe marcado **Atendimento / IA (recomendado)** → **Criar**. Copie
-   na hora; ela não aparece de novo. Essa chave alcança as rotas das 11 ferramentas da skill e
-   poucas leituras vizinhas, e mais nada; nunca use a **Completo** no Hermes (ela é ADMIN). Escopos: [INTEGRACAO §1.1](../INTEGRACAO.md#11-chave-com-permissão--escopos-p-121--d-055-aditivo).
+   nome `hermes-atendimento` → deixe marcado **Atendimento / IA (recomendado)** → **Criar**. Copie
+   na hora; ela não aparece de novo. Essa chave alcança as rotas que a skill usa e poucas leituras
+   vizinhas, e mais nada. A caixa única (`/api/inbox/*`) fica de fora: exige o escopo `inbox:ler`,
+   que esse preset não tem, e por isso a skill lê as pendências sessão por sessão. Nunca use a
+   **Completo** no Hermes (ela é ADMIN). Escopos: [INTEGRACAO, seção 1.1](../INTEGRACAO.md). Até o
+   próximo deploy do gateway, o painel de produção não oferece essa opção e toda chave é Completa
+   ([guia](README.md)): nesse caso, não ligue a skill em produção sem aprovação manual de cada
+   comando (passo 2 da seção 3).
 2. **Forma recomendada:** abra o Hermes na CLI local e carregue a skill (`/conexozenvo-whatsapp`).
    Ele pede `CONEXOZENVO_API_URL` (ex.: `https://api.conexozenvo.com`, sem `/api`) e
    `CONEXOZENVO_API_KEY`. Sessões por mensageria (Telegram, Discord…) não coletam segredo na
@@ -90,7 +96,7 @@ com ambiente limpo: só passam as variáveis declaradas pela skill ou listadas e
 
 Nunca coloque a chave no `SKILL.md`, no `config.yaml`, em prompt ou em memória do agente.
 
-## 3. Testar com segurança
+## 3 Testar com segurança
 
 O gateway está em produção. Com a chave **Atendimento / IA** o Hermes não consegue parar, deslogar
 nem apagar sessão (403), mas envia mensagens de verdade. Teste em degraus:
@@ -103,7 +109,8 @@ nem apagar sessão (403), mas envia mensagens de verdade. Teste em degraus:
 
    Lista JSON = URL e chave certas. 401 = chave errada ou revogada. Para conferir o limite:
    `curl -sS -o /dev/null -w '%{http_code}\n' "$CONEXOZENVO_API_URL/api/webhooks" -H "X-Api-Key: $CONEXOZENVO_API_KEY"`
-   deve dar **403** (se der 200, a chave é Completa: revogue e crie a "Atendimento / IA").
+   deve dar **403**. Se der 200, a chave é Completa: revogue e crie a "Atendimento / IA". Enquanto
+   a produção não recebe o deploy com escopos, toda chave dá 200 aqui.
 
 2. **Aprovação manual durante o teste.** Em `~/.hermes/config.yaml`, `approvals.mode: manual`; não
    use `--yolo` nem `/yolo` com esta skill. No modo `smart` (padrão), um LLM auxiliar decide quais
@@ -123,50 +130,49 @@ configurado no Hermes. Peça leituras com `limit` pequeno.
 
 **Revogar:** painel → **API keys** → revogar a chave do Hermes. Depois, apague a linha do `.env`.
 
-## 4. Limitações hoje
+## 4 Limitações hoje
 
 - **Eventos em tempo real não chegam direto ao Hermes.** O adaptador de webhooks do Hermes aceita a
   assinatura `X-Webhook-Signature-V2` + `X-Webhook-Timestamp` (HMAC-SHA256 com timestamp) ou o
   padrão Standard Webhooks, e recusa com 404 a assinatura só do corpo em `X-Webhook-Signature`. O
   ConexoZenvo assina `x-webhook-signature: sha512=<hex>` só do corpo. Não use
-  `secret: "INSECURE_NO_AUTH"` como atalho. Até a [P-120](../PENDENCIAS.md), use leitura sob
-  demanda (procedimento "Ver o que está pendente" da skill) ou um intermediário (n8n) que valide a
-  assinatura do ConexoZenvo.
-- **Sem servidor MCP próprio.** A skill usa `curl`; um servidor MCP com as mesmas ferramentas está
-  proposto na [P-118](../PENDENCIAS.md) ([outros-agentes.md](outros-agentes.md#clientes-mcp-hermes-claude-cursor)).
+  `secret: "INSECURE_NO_AUTH"` como atalho. Até a P-120 ([PLANO.md](../PLANO.md)), use leitura sob
+  demanda (procedimento "Ver o que está pendente" da skill, que lê as conversas sessão por sessão)
+  ou um intermediário (n8n) que valide a assinatura do ConexoZenvo.
+- **Sem servidor MCP próprio.** A skill usa `curl`; um servidor MCP com as mesmas ferramentas é a
+  P-118, em [PLANO.md](../PLANO.md) ([outros-agentes.md, seção Clientes MCP](outros-agentes.md)).
 - **A chave não limita a sessão.** A "Atendimento / IA" (P-121) barra ciclo de vida, webhooks,
-  proxies, guard-rail, grupos e campanhas, mas alcança todas as sessões e envia para qualquer número
-  ([P-123](../PENDENCIAS.md)); o resto do limite é a skill.
+  proxies, guard-rail, grupos, campanhas e a caixa única, mas alcança todas as sessões e envia para
+  qualquer número (P-123, em [PLANO.md](../PLANO.md)); o resto do limite é a skill. Se o preset
+  deve ganhar `inbox:ler` é pendência registrada em [PLANO.md](../PLANO.md).
 
 ## Fontes
 
-Hermes v0.23.2 (`~/.hermes/hermes-agent`):
+Hermes v0.23.2, caminhos relativos ao código do Hermes (instalado por padrão em
+`~/.hermes/hermes-agent`):
 
 - Formato do `SKILL.md` (frontmatter, `platforms`, `metadata.hermes`, `required_environment_variables`,
-  passthrough ao terminal): `website/docs/developer-guide/creating-skills.md:44-184`.
-- Valores guardados em `~/.hermes/.env` e nunca mostrados ao modelo:
-  `website/docs/developer-guide/creating-skills.md:168-181` e `:236`; leitura do frontmatter em
-  `tools/skills_tool_setup.py:46-80`; captura segura e aviso para sessões de mensageria em
-  `tools/skills_tool_setup.py:87-120`.
-- Descrição cortada em 60 caracteres no índice: `agent/skill_utils.py:846-865`. Nome válido:
-  `tools/skill_manager_tool.py:105-109`. `prerequisites.commands` não verificado:
-  `tools/skills_tool.py:525` (`required_commands: []`).
+  repasse ao terminal) e valores guardados em `~/.hermes/.env` sem aparecer ao modelo:
+  `website/docs/developer-guide/creating-skills.md`; leitura do frontmatter, captura segura e aviso
+  para sessões de mensageria: `tools/skills_tool_setup.py`.
+- Descrição cortada em 60 caracteres no índice: `agent/skill_utils.py`. Nome válido:
+  `tools/skill_manager_tool.py`. `prerequisites.commands` não verificado: `tools/skills_tool.py`
+  (`required_commands: []`).
 - `skills.external_dirs` (varredura recursiva de `SKILL.md`, precedência, sem proteção de escrita,
-  caminho inexistente ignorado): `cli-config.yaml.example:1216-1229`,
-  `website/docs/user-guide/features/skills.md:408-446`, `agent/skill_utils.py:340-366` e
-  `:878-887`. Skills de projeto só em `.hermes/skills/` e `.agents/skills/`:
-  `website/docs/user-guide/features/skills.md:466-473`.
-- `hermes config set` grava `UPPER_SNAKE` no `.env`; gateway relê o `.env` a cada turno:
-  `website/docs/user-guide/configuration.md:50-54` e `:86`.
-- Ambiente limpo no terminal e gerenciadores de segredo: `website/docs/user-guide/secrets/index.md:1-9`
-  e `:46-48`.
-- Modos de aprovação e YOLO: `website/docs/user-guide/security.md:24-93`.
-- Webhooks do Hermes (esquemas aceitos, V1 recusado com 404):
-  `website/docs/user-guide/messaging/webhooks.md:82-83` e `:605-611`.
-- Toolset `terminal`: `cli-config.yaml.example:1585` e `:1612`.
+  caminho inexistente ignorado): `cli-config.yaml.example`, `website/docs/user-guide/features/skills.md`
+  e `agent/skill_utils.py`. Skills de projeto só em `.hermes/skills/` e `.agents/skills/`:
+  `website/docs/user-guide/features/skills.md`.
+- `hermes config set` grava `UPPER_SNAKE` no `.env`; o gateway do Hermes relê o `.env` a cada turno:
+  `website/docs/user-guide/configuration.md`.
+- Ambiente limpo no terminal e gerenciadores de segredo: `website/docs/user-guide/secrets/index.md`.
+- Modos de aprovação e YOLO: `website/docs/user-guide/security.md`.
+- Webhooks do Hermes (esquemas aceitos, assinatura só do corpo recusada com 404):
+  `website/docs/user-guide/messaging/webhooks.md`.
+- Toolset `terminal`: `cli-config.yaml.example`.
 
-ConexoZenvo: assinatura do webhook em
-`apps/gateway/src/modules/webhooks/infrastructure/webhook-queue.ts:166-177`; escopos da chave em
-`apps/gateway/src/modules/iam/domain/api-key-scope.ts:18-114`, aplicados em
-`apps/gateway/src/modules/iam/interface/roles.guard.ts:54-67` (P-121, D-055). A função `cz` da skill foi testada
-em bash e zsh contra um servidor HTTP local de eco (chave falsa, sem tocar produção) em 01/12/2026.
+ConexoZenvo: assinatura do webhook em `WebhookQueue`
+(`apps/gateway/src/modules/webhooks/infrastructure/webhook-queue.ts`); escopos da chave em
+`apps/gateway/src/modules/iam/domain/api-key-scope.ts`, aplicados por `RolesGuard` em
+`apps/gateway/src/modules/iam/interface/roles.guard.ts` (P-121, D-055). A função `cz` da skill foi
+testada em bash e zsh contra um servidor HTTP local de eco (chave falsa, sem tocar produção) em
+01/12/2026.
